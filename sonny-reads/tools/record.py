@@ -56,11 +56,12 @@ for k,v in vids.items():
     for w in man['words']:jobs.append((k,v,'bit','w:'+w,w[0].upper()+w[1:]+'.'))
     for s in man['says']:jobs.append((k,v,'bit','s:'+s,s))
     for n,l in man['lines'][k].items():jobs.append((k,v,'bit','l:'+n,l))
+    for key,l in man.get('extra',{}).items():jobs.append((k,v,'bit',key,l))
 def run(j):
     k,v,kind,key,text=j
     r=tts(v,text,True)
     if kind=='bit':
-        x=trim(pcm(base64.b64decode(r['audio_base64'])));limit=(2.2 if key[0]=='w' else 1.2+len(text)*.16)
+        x=trim(pcm(base64.b64decode(r['audio_base64'])));limit=(2.2 if key[0]=='w' else 1.6+len(text)*.16)
         for attempt in range(1,4):
             if .15<len(x)/SR<limit:break
             r=tts(v,text,True,f'retry{attempt}');x=trim(pcm(base64.b64decode(r['audio_base64'])))
@@ -77,7 +78,7 @@ for (k,v,kind,key,text),r in results:
     else:
         t0=sum(len(b) for b in bits[k])/SR
         d['bits'][key]=[round(t0,2),round(t0+len(r)/SR,2)]
-        if len(r)/SR>(2.2 if key[0]=='w' else 1.2+len(text)*.16):odd.append((k,key,'long %.1fs'%(len(r)/SR)))
+        if len(r)/SR>(2.2 if key[0]=='w' else 1.6+len(text)*.16):odd.append((k,key,'long %.1fs'%(len(r)/SR)))
         bits[k]+= [r,np.zeros(int(.45*SR),dtype=np.int16)]
 for k,parts in bits.items():
     subprocess.run(['ffmpeg','-v','quiet','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','pipe:0','-b:a','64k',os.path.join(out,k,'bits.mp3')],input=np.concatenate(parts).tobytes(),check=True)

@@ -4,6 +4,10 @@ A 12-night bedtime reading adventure for a three-and-a-half-year-old, played on 
 
 Each night takes about five minutes: meet one letter sound, trace it, hunt for it, pick the picture that starts with it, then read a short story starring Sonny, Meadow, Dada and Momma with dragons, dinosaurs and monsters. Every few nights the sounds get pushed together into real words.
 
+## ABC Land
+
+All 26 letters, open any time from the home screen. Each egg hatches a creature (a bat for b, a robot for r, a T-rex for t) that says its letter, its sound and its word. Then he traces the big and the little letter with a rainbow crayon, and feeds Grumble the monster the right letter cookie by sound. Hatched creatures stay in the grid.
+
 ## The plan
 
 | Night | Focus | Story |
@@ -40,4 +44,4 @@ Stickers and optional family photos are saved in the phone's browser only. No ph
 
 ## Next up
 
-Letters o, g, c, k, e, u, r, h, b, f, l, then the first tricky words (the, I, to), in the same pattern of three sound nights followed by a blending night. Each night is one entry in the `NIGHTS` list in `app.html`.
+Story nights for o, g, c, k, e, u, r, h, b, f, l (ABC Land already covers their sounds), then the first tricky words (the, I, to), in the same pattern of three sound nights followed by a blending night. Each night is one entry in the `NIGHTS` list in `app.html`.

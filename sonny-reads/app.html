@@ -160,6 +160,36 @@ p{margin:0;line-height:1.5}
 .bud{background:var(--night-2);border:2px solid var(--line);border-radius:18px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px;color:var(--ink-soft)}
 .bud .pic{font-size:36px;line-height:1.1}
 .bud.on{border-color:var(--glow);color:var(--ink)}
+/* ABC Land */
+.abc-card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.abc-card .eggrow{font-size:40px;line-height:1;flex:none}
+.abc-card h2{font-size:22px}
+.abc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.abc-egg{aspect-ratio:.82;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:var(--ink);color:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:30px;line-height:1}
+.abc-egg small{font-size:13px;font-weight:400;opacity:.7}
+.abc-egg.open{background:var(--panel);border:2px solid var(--glow);color:var(--glow)}
+.abc-egg.open .cr{font-size:34px;line-height:1.1}
+.abc-egg.open b{font-size:18px}
+.hatch{width:220px;height:270px;flex:none;position:relative;display:flex;align-items:center;justify-content:center}
+.hatch .shell{position:absolute;inset:0;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:var(--ink);color:var(--night);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:96px;transition:opacity .4s,transform .4s}
+.hatch .shell small{font-size:64px;opacity:.6}
+.hatch .crack{position:absolute;inset:0;pointer-events:none}
+.hatch.open .shell{opacity:0;transform:scale(1.3)}
+.hatch.open .crack{opacity:0;transition:opacity .3s}
+.hatch .cr{font-size:150px;line-height:1;opacity:0;transform:scale(.2);transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.hatch.open .cr{opacity:1;transform:scale(1)}
+.pair-big{font-weight:700;font-size:72px;line-height:1;color:var(--glow);display:flex;gap:22px;align-items:baseline}
+.pair-big small{font-size:56px;color:var(--ink)}
+.feed{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+.mouth{font-size:130px;line-height:1;position:relative}
+.mouth.chomp{animation:chomp .5s 2}
+.cookies{display:flex;gap:14px;justify-content:center}
+.cookie{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e6b877,#b97a3d);border:3px dashed #8a5528;color:#3b2410;font-weight:700;font-size:52px;display:flex;align-items:center;justify-content:center}
+.cookie.no{animation:wob .4s;opacity:.45}
+.dots{display:flex;gap:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--line)}
+.dots i.on{background:var(--glow);border-color:var(--glow)}
+@keyframes chomp{0%,100%{transform:scale(1)}30%{transform:scale(1.25,.8)}60%{transform:scale(.9,1.15)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes jump{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-34px) scale(1.15)}60%{transform:translateY(0) scale(1.08,.9)}}
 @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.3)}100%{transform:rotate(360deg) scale(1)}}
@@ -181,6 +211,7 @@ p{margin:0;line-height:1.5}
     <div class="scroll">
       <div class="family" id="family"></div>
       <div class="tonight" id="tonight"></div>
+      <button class="abc-card" id="toAbc"></button>
       <h3>Who reads tonight? Tap to hear them</h3>
       <div class="buddies" id="buddies"></div>
       <h3>Sticker trail</h3>
@@ -199,6 +230,17 @@ p{margin:0;line-height:1.5}
     <div class="foot">
       <button class="back" id="prev" aria-label="Go back one step">‹</button>
       <button class="go quiet" id="next">Next</button>
+    </div>
+  </section>
+
+  <section class="view" id="abc" hidden>
+    <div class="top">
+      <h1>ABC Land</h1>
+      <button class="x" id="closeAbc" aria-label="Back to the start">✕</button>
+    </div>
+    <div class="scroll">
+      <p class="soft">Every egg has a letter creature inside. Tap an egg to hatch it.</p>
+      <div class="abc-grid" id="abcGrid"></div>
     </div>
   </section>
 
@@ -223,6 +265,7 @@ const store={
 };
 let progress=store.get('progress',{done:{},voice:true});
 if(!progress.done)progress.done={};
+if(!progress.abc)progress.abc={};
 const save=()=>store.set('progress',progress);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
@@ -462,6 +505,30 @@ const NIGHTS=[
    {e:'🌙⭐',cast:['sonny'],t:`And then it was time for one more [nap]. The longest [nap] of all. Night night, super reader.`}]}
 ];
 
+/* ---------- ABC Land: one creature per letter ----------
+   word: the key word, e: its picture, s: the key word with its first sound
+   stretched or bounced, which is how the voices say the sound. */
+const ABC={
+  a:{word:'alligator',e:'🐊',s:'a-a-alligator'},  b:{word:'bat',e:'🦇',s:'b-b-bat'},
+  c:{word:'cat',e:'🐱',s:'c-c-cat'},              d:{word:'dinosaur',e:'🦕',s:'d-d-dinosaur'},
+  e:{word:'elephant',e:'🐘',s:'e-e-elephant'},    f:{word:'frog',e:'🐸',s:'fff-frog'},
+  g:{word:'gorilla',e:'🦍',s:'g-g-gorilla'},      h:{word:'hippo',e:'🦛',s:'h-h-hippo'},
+  i:{word:'iguana',e:'🦎',s:'i-i-iguana'},        j:{word:'jellyfish',e:'🪼',s:'j-j-jellyfish'},
+  k:{word:'kangaroo',e:'🦘',s:'k-k-kangaroo'},    l:{word:'lion',e:'🦁',s:'lll-lion'},
+  m:{word:'monster',e:'👾',s:'mmm-monster'},      n:{word:'ninja',e:'🥷',s:'nnn-ninja'},
+  o:{word:'octopus',e:'🐙',s:'o-o-octopus'},      p:{word:'penguin',e:'🐧',s:'p-p-penguin'},
+  q:{word:'quack',e:'🦆',s:'qu-qu-quack'},        r:{word:'robot',e:'🤖',s:'rrr-robot'},
+  s:{word:'snake',e:'🐍',s:'sss-snake'},          t:{word:'T-rex',e:'🦖',s:'t-t-T-rex'},
+  u:{word:'up',e:'🚀',s:'u-u-up'},                v:{word:'volcano',e:'🌋',s:'vvv-volcano'},
+  w:{word:'whale',e:'🐳',s:'w-w-whale'},          x:{word:'fox',e:'🦊',s:'fox, fokss'},
+  y:{word:'yo-yo',e:'🪀',s:'y-y-yo-yo'},          z:{word:'zebra',e:'🦓',s:'zzz-zebra'}
+};
+const abcLine=L=>L==='x'?`X! X is at the end of fox. Fokss! Fox!`:`${L.toUpperCase()}! ${L.toUpperCase()} is for ${ABC[L].word}. ${ABC[L].s}!`;
+const feedLine=L=>L==='x'?`Feed me the letter at the end of fox. Fokss!`:`Feed me the letter for ${ABC[L].s}!`;
+const YUM=['Yum! Crunchy letters!','Nom nom nom! Delicious!','Mmm! More please!'];
+const NOPE='Hmm. Not that one. Try again!';
+const known=()=>{const k=new Set(Object.keys(progress.abc||{}));NIGHTS.forEach((n,i)=>{if(progress.done[i]&&n.letter)k.add(n.letter);});return k;};
+
 /* ---------- story text ---------- */
 function clean(w){return w.replace(/[^A-Za-z'-]/g,'');}
 function storyHTML(t){
@@ -476,8 +543,8 @@ function storyHTML(t){
 const plain=t=>t.replace(/[*\[\]]/g,'');
 
 /* ---------- views ---------- */
-const views=['home','play','grown'];
-function show(v){views.forEach(id=>{$('#'+id).hidden=id!==v;});if(v==='home')renderHome();if(v==='grown')renderGrown();stopAudio();try{speechSynthesis.cancel();}catch(e){}}
+const views=['home','play','abc','grown'];
+function show(v){views.forEach(id=>{$('#'+id).hidden=id!==v;});if(v==='home')renderHome();if(v==='abc')renderAbc();if(v==='grown')renderGrown();stopAudio();try{speechSynthesis.cancel();}catch(e){}}
 
 function renderHome(){
   $('#family').innerHTML=Object.keys(FAMILY).map(k=>`<figure>${avatar(k,64)}<figcaption>${FAMILY[k].name}</figcaption></figure>`).join('');
@@ -489,6 +556,8 @@ function renderHome(){
     <p class="soft">${N.kind==='letter'?'New sound: '+N.letter:'Slide sounds together to read words'} · about 5 minutes</p></div></div>
     <button class="go" id="start">Start the story</button>`;
   $('#start').onclick=()=>startNight(next);
+  const got=Object.keys(progress.abc).length;
+  $('#toAbc').innerHTML=`<span class="eggrow">🥚</span><span><h2>ABC Land</h2><span class="soft">All 26 letters. Hatch a creature, trace it, feed the monster · ${got} of 26 hatched</span></span>`;
   const bs=$('#buddies');bs.innerHTML='';
   Object.keys(BUDDIES).forEach(k=>{
     const B=BUDDIES[k],b=el(`<button class="bud ${k===progress.buddy?'on':''}"><span class="pic">${B.e}</span>${B.name}</button>`);
@@ -503,12 +572,29 @@ function renderHome(){
   });
 }
 
+/* ---------- ABC Land ---------- */
+function renderAbc(){
+  const g=$('#abcGrid');g.innerHTML='';
+  Object.keys(ABC).forEach(L=>{
+    const open=!!progress.abc[L];
+    const b=el(open?`<button class="abc-egg open" aria-label="${L}, ${ABC[L].word}"><span class="cr">${ABC[L].e}</span><b>${L.toUpperCase()} ${L}</b></button>`
+                   :`<button class="abc-egg" aria-label="Egg ${L}">${L.toUpperCase()}<small>${L}</small></button>`);
+    b.onclick=()=>startLetter(L);g.appendChild(b);
+  });
+}
+function startLetter(L){
+  const steps=[{t:'hatch'},{t:'trace',ch:L.toUpperCase()},{t:'trace',ch:L},{t:'feed'},{t:'feed'},{t:'feed'},{t:'reward'}];
+  cur={abc:true,N:{kind:'abc',letter:L,sticker:ABC[L].e,stickerName:ABC[L].word},steps,at:0};show('play');renderStep();
+}
+$('#toAbc').onclick=()=>show('abc');
+$('#closeAbc').onclick=()=>show('home');
+
 /* ---------- a night ---------- */
 let cur=null;
 const stage=$('#stage'),nextBtn=$('#next');
 function startNight(i){
   const N=NIGHTS[i],steps=[];
-  if(N.kind==='letter'){steps.push({t:'meet'},{t:'trace'},{t:'find'});N.sort.forEach(r=>steps.push({t:'sort',r}));}
+  if(N.kind==='letter'){steps.push({t:'meet'},{t:'trace'},{t:'find'});N.sort.forEach(r=>steps.push({t:'sort',r}));steps.push({t:'feed'},{t:'feed'});}
   else{steps.push({t:'review'});N.blend.forEach(b=>steps.push({t:'blend',b}));}
   N.story.forEach(p=>steps.push({t:'page',p}));
   steps.push({t:'reward'},{t:'sleep'});
@@ -522,13 +608,13 @@ function renderStep(){
   stage.innerHTML='';stage.scrollTop=0;
   $('#barFill').style.width=(100*(cur.at+1)/cur.steps.length)+'%';
   nextBtn.className='go quiet';
-  nextBtn.textContent=cur.at===cur.steps.length-1?'Lights out':'Next';
+  nextBtn.textContent=cur.at===cur.steps.length-1?(cur.abc?'Back to ABC Land':'Lights out'):'Next';
   $('#prev').style.visibility=cur.at?'visible':'hidden';
   STEP[s.t](s,cur.N);
 }
-nextBtn.onclick=()=>{if(cur.at<cur.steps.length-1){cur.at++;renderStep();}else show('home');};
+nextBtn.onclick=()=>{if(cur.at<cur.steps.length-1){cur.at++;renderStep();}else show(cur.abc?'abc':'home');};
 $('#prev').onclick=()=>{if(cur.at>0){cur.at--;renderStep();}};
-$('#quit').onclick=()=>show('home');
+$('#quit').onclick=()=>show(cur&&cur.abc?'abc':'home');
 $('#buddy').onclick=()=>{const b=$('#buddy'),y=buddy().yay,n=Math.floor(Math.random()*y.length);anim(b,'jump');sfx.boing();burst(b);say('l:yay'+n,y[n]);};
 const add=(html)=>{const n=el(html);stage.appendChild(n);return n;};
 const cue=(txt)=>add(`<div class="cue"><b>Grown-up</b>${txt}</div>`);
@@ -550,12 +636,13 @@ const STEP={
     cue(N.cue+' Then say each picture word and stretch the first sound.');
   },
   trace(s,N){
-    const L=N.letter;
-    add(`<p class="ask">Trace the <span class="hl">${L}</span> with your finger</p>`);
+    const L=s.ch||N.letter;
+    add(`<p class="ask">Trace the ${L===L.toUpperCase()&&L!==L.toLowerCase()?'big':'little'} <span class="hl">${L}</span> with your finger</p>`);
     const size=Math.min(stage.clientWidth,290),dpr=Math.min(window.devicePixelRatio||1,3);
     const wrap=add(`<div class="trace" style="width:${size+6}px;height:${size+6}px"><canvas width="${size*dpr}" height="${size*dpr}" style="width:${size}px;height:${size}px"></canvas></div>`);
     const again=add(`<button class="mini">Start again</button>`);
-    cue('Say the sound each time his finger moves. Any wobbly line counts. Tracing links the shape to the sound.');
+    cue('Say the sound each time his finger moves. Any wobbly line counts. Tracing links the shape to the sound. Letters start at the top.');
+    let hue=Math.random()*360;
     const cv=$('canvas',wrap),ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
     const off=document.createElement('canvas');off.width=off.height=size;const o=off.getContext('2d',{willReadFrequently:true});
     const css=getComputedStyle(document.documentElement),glow=css.getPropertyValue('--glow').trim(),ink=css.getPropertyValue('--ink').trim();
@@ -574,13 +661,14 @@ const STEP={
       for(const q of pts){if(!q.h&&Math.abs(q.x-p.x)<17&&Math.abs(q.y-p.y)<17){q.h=true;hits++;}}
       if(!fin&&pts.length&&hits/pts.length>=.7){
         fin=true;o.globalCompositeOperation='source-in';o.fillStyle=glow;o.fillRect(0,0,size,size);
-        ctx.clearRect(0,0,size,size);ctx.drawImage(off,0,0);wrap.classList.add('pop');sfx.win();burst(wrap);ready();
+        ctx.clearRect(0,0,size,size);ctx.drawImage(off,0,0);wrap.classList.add('pop');sfx.win();burst(wrap,ABC[L.toLowerCase()]?ABC[L.toLowerCase()].e:'⭐');
+        if(ABC[L.toLowerCase()])say('abc:'+L.toLowerCase(),abcLine(L.toLowerCase()));ready();
       }
     }
     cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}last=pos(e);mark(last);};
     cv.onpointermove=e=>{
       if(!last||fin)return;const p=pos(e);
-      ctx.strokeStyle=glow;ctx.lineWidth=20;ctx.lineCap='round';ctx.lineJoin='round';
+      hue=(hue+4)%360;ctx.strokeStyle=`hsl(${hue},90%,65%)`;ctx.lineWidth=20;ctx.lineCap='round';ctx.lineJoin='round';
       ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;mark(p);
     };
     cv.onpointerup=cv.onpointercancel=()=>{last=null;};
@@ -697,14 +785,62 @@ const STEP={
     cue((gold.length?'Tap a gold word to open it up. He taps each letter while you say its sound together, then it snaps into the word. ':'Run your finger under the words as you read. Tap any picture or word and it answers back. ')+(p.q?`Ask: "${p.q}"`:''));
     if(!gold.length&&!hunt)ready();
   },
+  hatch(s,N){
+    const L=N.letter,A=ABC[L];
+    const askEl=add(`<p class="ask">Tap the egg to hatch it!</p>`);
+    const h=add(`<button class="hatch" aria-label="Egg with the letter ${L}"><span class="shell">${L.toUpperCase()}<small>${L}</small></span><svg class="crack" viewBox="0 0 220 270"></svg><span class="cr">${A.e}</span></button>`);
+    const info=add(`<div class="pair-big" hidden>${L.toUpperCase()}<small>${L}</small></div>`);
+    const word=add(`<p class="text" style="text-align:center" hidden><b class="hl">${A.word[0]}</b>${A.word.slice(1)}</p>`);
+    const css=getComputedStyle(document.documentElement).getPropertyValue('--night').trim();
+    const cracks=['M110 40 L98 80 L118 104 L104 140','M104 140 L80 160 L92 196 L70 224','M104 140 L132 170 L120 200 L150 232'];
+    let taps=0;
+    h.onclick=()=>{
+      if(taps<3){
+        $('.crack',h).insertAdjacentHTML('beforeend',`<path d="${cracks[taps]}" stroke="${css}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+        anim($('.shell',h),'wiggle');sfx.pop(taps);taps++;
+        if(taps<3)return;
+        setTimeout(()=>{
+          h.classList.add('open');sfx.win();burst(h,'✨');setTimeout(()=>burst(h,A.e),250);
+          info.hidden=false;word.hidden=false;anim(info,'grow');
+          askEl.innerHTML=`Tap the ${A.word.replace(/-/g,' ')} to hear it again`;
+          say('abc:'+L,abcLine(L));progress.abc[L]=true;save();ready();
+        },350);
+        return;
+      }
+      anim($('.cr',h));sfx.boing();burst(h,A.e);say('abc:'+L,abcLine(L));
+    };
+    cue(`Crack the egg together. Then say the sound with the creature: "${A.s}". Letter names and sounds are both fine to say, but make sure he hears the sound.`);
+  },
+  feed(s,N){
+    const L=N.letter,pool=[...known()].filter(c=>c!==L&&ABC[c]);
+    const fill=shuffle(Object.keys(ABC).filter(c=>c!==L&&!pool.includes(c)&&!'qxy'.includes(c)));
+    const opts=shuffle([L].concat(shuffle(pool).concat(fill).slice(0,2)));
+    add(`<p class="ask">Grumble is hungry! Feed him the letter for <b class="hl">${ABC[L].word}</b></p>`);
+    const f=add(`<div class="feed"><button class="mouth actor" aria-label="Grumble the monster">👾</button><div class="cookies">${opts.map(c=>`<button class="cookie" data-c="${c}">${c}</button>`).join('')}</div><button class="hear">🔊 Hear it again</button></div>`);
+    const m=$('.mouth',f),ask=()=>say('feed:'+L,feedLine(L));
+    let doneIt=false;
+    setTimeout(ask,350);
+    $('.hear',f).onclick=ask;
+    m.onclick=()=>{anim(m,'wiggle');sfx.boing();ask();};
+    f.querySelectorAll('.cookie').forEach(c=>c.onclick=()=>{
+      if(doneIt)return;
+      if(c.dataset.c!==L){sfx.nope();c.classList.remove('no');void c.offsetWidth;c.classList.add('no');say('l:nope',NOPE);return;}
+      doneIt=true;
+      const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();
+      const go=()=>{c.style.visibility='hidden';m.classList.remove('chomp');void m.offsetWidth;m.classList.add('chomp');sfx.chime();burst(m,'🍪');const n=Math.floor(Math.random()*YUM.length);say('l:yum'+n,YUM[n]);ready();};
+      if(c.animate&&!calm){c.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.3)`}],{duration:500,easing:'ease-in'}).onfinish=go;}
+      else go();
+    });
+    cue('Let him find it by the sound. If he picks a different cookie, say that letter\'s sound and the word together and let him try again.');
+  },
   reward(s,N){
-    progress.done[cur.i]=true;save();
+    if(!cur.abc){progress.done[cur.i]=true;save();}
     add(`<p class="ask">You did it, Sonny!</p>`);
     const st=add(`<button class="sticker actor">${N.sticker}</button>`);
     st.onclick=()=>{anim(st);sfx.boing();burst(st);};
     sfx.win();setTimeout(()=>{burst(st);say('l:yay0',buddy().yay[0]);},350);
     add(`<p class="text" style="text-align:center">You earned the <b class="hl">${N.stickerName}</b> sticker.</p>`);
-    add(`<p class="soft">${Object.keys(progress.done).length} of ${NIGHTS.length} stickers on the trail</p>`);
+    add(cur.abc?`<p class="soft">${Object.keys(progress.abc).length} of 26 letter creatures hatched</p>`:`<p class="soft">${Object.keys(progress.done).length} of ${NIGHTS.length} stickers on the trail</p>`);
     ready();
   },
   sleep(s,N){
@@ -745,7 +881,8 @@ function renderGrown(){
   const body=$('#grownBody');body.innerHTML='';
   const card=(html)=>{const c=el(`<div class="card">${html}</div>`);body.appendChild(c);return c;};
   card(`<h2>How a night works</h2><p class="soft">One night is about five minutes. Do one, then stop, even if he asks for more. Wanting more tomorrow is the goal.</p>
-  <ul><li><b>Meet a sound.</b> One new letter sound, tied to someone or something he loves.</li><li><b>Trace it, find it, hear it.</b> Finger tracing, an egg hunt, and picking the picture that starts with the sound.</li><li><b>Story.</b> You read, or tap the story friend to have them read while the words light up. He can tap every picture and word. Tonight's sound glows gold, and he hunts for the words that start with it.</li><li><b>Blending nights</b> (4, 8, 11, 12). He slides the dragon under the letters to push sounds together into words, then taps the gold words in the story to open them up and sound them out letter by letter.</li></ul>`);
+  <ul><li><b>Meet a sound.</b> One new letter sound, tied to someone or something he loves.</li><li><b>Trace it, find it, hear it.</b> Finger tracing, an egg hunt, picking the picture that starts with the sound, and feeding Grumble the right letter cookie.</li>
+  <li><b>ABC Land</b> has all 26 letters to explore any time. Each egg hatches a creature that says its letter, its sound and its word. Then he traces the big and little letter and feeds Grumble by sound. Do one or two eggs a night, alongside the stories or instead of them.</li><li><b>Story.</b> You read, or tap the story friend to have them read while the words light up. He can tap every picture and word. Tonight's sound glows gold, and he hunts for the words that start with it.</li><li><b>Blending nights</b> (4, 8, 11, 12). He slides the dragon under the letters to push sounds together into words, then taps the gold words in the story to open them up and sound them out letter by letter.</li></ul>`);
   card(`<h2>What helps most</h2><ul>
   <li><b>Sounds, not letter names.</b> Say "sss", not "ess". Names can come later.</li>
   <li><b>Keep sounds pure.</b> "mmm" not "muh", a clipped "t" not "tuh". It makes blending far easier.</li>
@@ -771,10 +908,10 @@ function renderGrown(){
     ph.appendChild(row);
   });
   const set=card(`<h2>Settings</h2><div class="toggle"><span>Voices and sounds</span><button class="btn" id="voiceBtn">${progress.voice?'On':'Off'}</button></div>
-    <div class="toggle"><span>Clear all stickers and start over</span><button class="btn" id="resetBtn">Reset</button></div>`);
+    <div class="toggle"><span>Clear all stickers and hatched eggs</span><button class="btn" id="resetBtn">Reset</button></div>`);
   $('#voiceBtn',set).onclick=()=>{progress.voice=!progress.voice;save();renderGrown();};
   const rb=$('#resetBtn',set);
-  rb.onclick=()=>{if(rb.dataset.sure){progress.done={};save();renderGrown();}else{rb.dataset.sure='1';rb.textContent='Tap again to reset';}};
+  rb.onclick=()=>{if(rb.dataset.sure){progress.done={};progress.abc={};save();renderGrown();}else{rb.dataset.sure='1';rb.textContent='Tap again to reset';}};
 }
 $('#toGrown').onclick=$('#toGrown2').onclick=()=>show('grown');
 $('#closeGrown').onclick=()=>show('home');

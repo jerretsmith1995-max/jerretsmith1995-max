@@ -5,6 +5,10 @@ const cut=(a,b,close)=>{const i=src.indexOf(a),j=src.indexOf(b,i);return src.sli
 const NIGHTS=new Function('return '+cut('const NIGHTS=[','\n];',']'))();
 const SAYS=new Function('return '+cut('const SAYS={','};\n','}'))();
 const BUDDIES=new Function('return '+cut('const BUDDIES={','\n};','}'))();
+const abcSrc=src.slice(src.indexOf('const ABC={'),src.indexOf('const known='));
+const X=new Function(abcSrc+';return {ABC,abcLine,feedLine,YUM,NOPE};')();
+const extra={'l:nope':X.NOPE};X.YUM.forEach((y,n)=>extra['l:yum'+n]=y);
+Object.keys(X.ABC).forEach(L=>{extra['abc:'+L]=X.abcLine(L);extra['feed:'+L]=X.feedLine(L);});
 const plain=t=>t.replace(/[*\[\]]/g,'');
 const pages=[],words=new Set();
 NIGHTS.forEach((N,i)=>{
@@ -15,4 +19,4 @@ NIGHTS.forEach((N,i)=>{
 });
 const says=[...new Set(Object.values(SAYS).concat(['Sonny!','Meadow!','Dada!','Momma!']))];
 const lines={};Object.keys(BUDDIES).forEach(k=>{lines[k]={hi:BUDDIES[k].hi};BUDDIES[k].yay.forEach((y,n)=>lines[k]['yay'+n]=y);});
-process.stdout.write(JSON.stringify({pages,words:[...words].sort(),says,lines},null,1));
+process.stdout.write(JSON.stringify({pages,words:[...words].sort(),says,lines,extra},null,1));
