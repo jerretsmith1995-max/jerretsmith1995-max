@@ -6,9 +6,9 @@ const NIGHTS=new Function('return '+cut('const NIGHTS=[','\n];',']'))();
 const SAYS=new Function('return '+cut('const SAYS={','};\n','}'))();
 const BUDDIES=new Function('return '+cut('const BUDDIES={','\n};','}'))();
 const abcSrc=src.slice(src.indexOf('const ABC={'),src.indexOf('const known='));
-const X=new Function(abcSrc+';return {ABC,abcLine,feedLine,YUM,NOPE};')();
+const X=new Function(abcSrc+';return {ABC,abcLine,feedLine,parkLine,YUM,NOPE};')();
 const extra={'l:nope':X.NOPE};X.YUM.forEach((y,n)=>extra['l:yum'+n]=y);
-Object.keys(X.ABC).forEach(L=>{extra['abc:'+L]=X.abcLine(L);extra['feed:'+L]=X.feedLine(L);});
+Object.keys(X.ABC).forEach(L=>{extra['abc:'+L]=X.abcLine(L);extra['feed:'+L]=X.feedLine(L);extra['park:'+L]=X.parkLine(L);});
 const plain=t=>t.replace(/[*\[\]]/g,'');
 const pages=[],words=new Set();
 NIGHTS.forEach((N,i)=>{

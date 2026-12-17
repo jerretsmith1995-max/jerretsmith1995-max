@@ -10,12 +10,15 @@ All 26 letters, open any time from the home screen. Each egg hatches a creature 
 
 ## More to play
 
+- **Creature Park**: his hatched creatures wander a moonlit meadow. Tap one to hear its sound, tap three times to tickle it, drag it anywhere, and tap the grass to grow flowers. **Hide and seek** hides them behind bushes with only the plain letter peeking out, then asks "Where is sss-snake?". **Dance** gets everyone bouncing to a little tune.
 - **Snack time**: a quick review where Grumble asks for letters he has already met. The app keeps track of each letter, brings shaky ones back sooner and known ones back less often (spaced review). Story nights start with three of these.
 - **Write my name**: trace S-o-n-n-y.
 - **Stomp it, Rhyme time, Guess my word**: sound games with no letters. Stomp the parts of a word, find the rhyme, and hear a word split in two ("b... ed") then guess it. These listening skills come before reading.
 
 ## Story extras
 
+- The creatures are alive everywhere: they breathe, blink, follow his finger with their eyes and bounce while they talk. Grumble is a cartoon monster whose mouth opens when a cookie comes near; cookies can be tapped or dragged into his mouth.
+- Story scenes have a moonlit backdrop and each animal has its own moves: dragons flap and breathe fire, dinosaurs stomp and shake the screen, the snake slithers and hisses little s letters, z's float out of 💤.
 - Tapping a picture in the story lights up its word in the text.
 - A "Can you find" box asks him to match a family name to the same word in the story.
 - After the story he puts three pictures in order, then the grown-up asks two questions: one about the story, one about him.

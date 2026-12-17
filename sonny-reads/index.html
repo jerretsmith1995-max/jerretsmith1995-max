@@ -234,6 +234,8 @@ p{margin:0;line-height:1.5}
 .lgrid i.k3{background:var(--leaf);color:var(--night)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink-soft)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+/* the gold first letter would vanish on the gold highlight */
+.text .w.match *{color:inherit!important}
 @keyframes match{0%,100%{background:transparent}20%,70%{background:var(--glow);color:var(--night)}}
 /* ABC Land */
 .abc-card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px;text-align:left;width:100%}
@@ -275,6 +277,88 @@ p{margin:0;line-height:1.5}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,92,.5)}50%{box-shadow:0 0 0 12px rgba(255,201,92,0)}}
 @keyframes breathe{0%,100%{transform:scale(.7)}45%{transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- living creatures: breathing, blinking, eyes that follow his finger ---------- */
+svg[data-alive]{overflow:visible;transform-origin:50% 92%;animation:idle 3.4s ease-in-out var(--d,0s) infinite}
+svg[data-alive] .eye{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
+svg[data-alive].talking{animation:chatter .26s ease-in-out infinite}
+svg[data-alive].hop{animation:hop .55s cubic-bezier(.3,1.4,.5,1)}
+svg[data-alive].tickle{animation:tickle .12s linear 8}
+svg[data-alive].held{animation:dangle .5s ease-in-out infinite}
+@keyframes idle{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes chatter{0%,100%{transform:scale(1,1) rotate(0)}50%{transform:scale(1.06,.93) rotate(-2deg)}}
+@keyframes hop{0%{transform:scale(1,1)}20%{transform:scale(1.15,.8)}50%{transform:translateY(-22%) scale(.92,1.1)}80%{transform:scale(1.1,.88)}100%{transform:scale(1,1)}}
+@keyframes tickle{0%,100%{transform:rotate(-7deg) scale(1.05,.95)}50%{transform:rotate(7deg) scale(.95,1.05)}}
+@keyframes dangle{0%,100%{transform:rotate(-9deg) scale(1.08)}50%{transform:rotate(9deg) scale(1.08)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%,96%{transform:scaleY(.08)}}
+
+/* Grumble the monster */
+.mouth{width:170px;height:170px;font-size:0}
+.mouth svg{width:100%;height:100%;display:block}
+.mouth .jaw{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.42);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.mouth.hungry .jaw{transform:scaleY(1)}
+.mouth.chomp{animation:none}
+.mouth.chomp .jaw{animation:munch .22s ease-in-out 5}
+@keyframes munch{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(.9)}}
+.cookie.drag{position:relative;z-index:30;transition:none;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+
+/* story scenes: a moonlit backdrop and animals with their own moves */
+.scene{position:relative;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 88% 16%,#fff3c4 0 13px,rgba(255,243,196,.22) 14px,transparent 34px),
+    radial-gradient(ellipse 75% 34% at 18% 108%,#2f5e55 97%,transparent 100%),
+    radial-gradient(ellipse 85% 38% at 88% 114%,#264c48 97%,transparent 100%),
+    linear-gradient(#2c2766,#3a3478)}
+.scene::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(1.6px 1.6px at 14% 20%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 40% 12%,#fff 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 66% 28%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 28% 40%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 74% 8%,#fff 50%,transparent 51%);
+  animation:twinkle 3s ease-in-out infinite}
+.scene.shake{animation:shake .45s}
+.actor.p-flap{animation:flap 1.6s ease-in-out infinite}
+.actor.p-stomp{animation:stomp 1.4s ease-in-out infinite}
+.actor.p-slither{animation:slither 2.2s ease-in-out infinite}
+.actor.p-waddle{animation:waddle 1s ease-in-out infinite}
+.actor.p-sway{animation:sway 3s ease-in-out infinite}
+.actor.p-twinkle{animation:glowy 2.4s ease-in-out infinite}
+.actor.p-drift{animation:drift 3s ease-in-out infinite}
+.actor.p-jiggle{animation:jiggle 2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.9}50%{opacity:.35}}
+@keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(4px,-1px)}}
+@keyframes flap{0%,100%{transform:translateY(0) rotate(-4deg) scaleY(1)}50%{transform:translateY(-10px) rotate(4deg) scaleY(.92)}}
+@keyframes stomp{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-6px) rotate(-5deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(-6px) rotate(5deg)}}
+@keyframes slither{0%,100%{transform:skewX(-8deg) translateX(-4px)}50%{transform:skewX(8deg) translateX(4px)}}
+@keyframes waddle{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg) translateX(-3px)}50%{transform:rotate(3deg) translateX(3px)}}
+@keyframes glowy{0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #ffc95c)}50%{transform:scale(1.1);filter:drop-shadow(0 0 10px #ffc95c)}}
+@keyframes drift{0%,100%{transform:translate(0,0);opacity:1}50%{transform:translate(6px,-12px);opacity:.6}}
+@keyframes jiggle{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.92)}60%{transform:scale(.95,1.06)}}
+.bit.txt{font-family:var(--read);font-weight:700;color:var(--glow);font-size:26px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.trail{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:60;background:radial-gradient(circle,#fff 0,#ffc95c 45%,transparent 70%)}
+
+/* Creature Park */
+.meadow{position:relative;flex:1;min-height:300px;border-radius:28px;overflow:hidden;touch-action:none;isolation:isolate;
+  background:radial-gradient(circle at 82% 14%,#fff3c4 0 22px,rgba(255,243,196,.18) 23px,transparent 60px),
+    linear-gradient(#232057 0%,#3a3478 48%,#2f5e55 48.2%,#285246 100%)}
+.meadow .hills{position:absolute;left:0;right:0;top:30%;height:26%;z-index:-1;pointer-events:none}
+.meadow .ff{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#fffbd0,#ffe26b 50%,transparent 72%);pointer-events:none;animation:ff 7s ease-in-out infinite}
+@keyframes ff{0%,100%{transform:translate(0,0);opacity:.2}25%{transform:translate(24px,-18px);opacity:1}50%{transform:translate(48px,4px);opacity:.4}75%{transform:translate(18px,16px);opacity:1}}
+.pk{position:absolute;left:0;top:0;width:88px;height:88px;touch-action:none;will-change:transform}
+.pk .cl{width:100%;height:100%;display:block;pointer-events:none}
+.pk .cl svg{filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
+.flower{position:absolute;font-size:28px;pointer-events:none;transform:translate(-50%,-80%);animation:bloom .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bloom{from{transform:translate(-50%,-80%) scale(0)}}
+.bush{position:absolute;width:104px;height:116px;transform:translateX(-50%);animation:bloom2 .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bloom2{from{transform:translateX(-50%) scale(0)}}
+.bush .peekl{position:absolute;left:19px;top:0;width:66px;height:66px;animation:peek 1.6s ease-in-out infinite}
+.bush .peekl .cl{width:100%;height:100%;display:block}
+.bush>svg{position:absolute;left:0;bottom:0;width:104px;height:72px}
+.bush.rustle>svg{animation:wob .12s 4}
+.bush.no .peekl{animation:wob .15s 3}
+.bush.found .peekl{animation:none;transform:translateY(-34px) scale(1.25);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes peek{0%,100%{transform:translateY(14px)}50%{transform:translateY(2px)}}
+.parkbar{display:flex;gap:10px;flex:none}
+.parkbar .go{flex:1;font-size:18px;padding:14px 10px}
+.parkask{position:absolute;left:12px;right:12px;top:10px;text-align:center;font-family:var(--display);font-size:22px;color:var(--ink);text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none}
+.abc-park{align-self:flex-start}
 </style>
 
 <div id="app">
@@ -316,8 +400,18 @@ p{margin:0;line-height:1.5}
     </div>
     <div class="scroll">
       <p class="soft">Every egg has a letter creature inside. Tap an egg to hatch it.</p>
+      <button class="go quiet abc-park" id="abcPark" hidden>🌳 Visit Creature Park</button>
       <div class="abc-grid" id="abcGrid"></div>
     </div>
+  </section>
+
+  <section class="view" id="park" hidden>
+    <div class="top">
+      <h1>Creature Park</h1>
+      <button class="x" id="closePark" aria-label="Back to the start">✕</button>
+    </div>
+    <div class="meadow" id="meadow"></div>
+    <div class="parkbar"><button class="go" id="hideBtn">🙈 Hide and seek</button><button class="go quiet" id="danceBtn">💃 Dance</button></div>
   </section>
 
   <section class="view" id="grown" hidden>
@@ -449,12 +543,18 @@ if(!BUDDIES[progress.buddy])progress.buddy='hero';
 const buddy=()=>BUDDIES[progress.buddy];
 if(canSpeak){try{speechSynthesis.getVoices();}catch(e){}}
 let speakId=0;
-function talking(on){const b=document.getElementById('buddy');if(b)b.classList.toggle('talk',on);}
+let nextTalk=null,curTalk=null;
+function talking(on){
+  const b=document.getElementById('buddy');if(b)b.classList.toggle('talk',on);
+  document.querySelectorAll('svg.talking').forEach(n=>n.classList.remove('talking'));
+  if(on&&curTalk)document.querySelectorAll(`svg[data-cr="${curTalk}"]`).forEach(n=>{if(n.getClientRects().length)n.classList.add('talking');});
+}
+const takeTalk=()=>{curTalk=nextTalk;nextTalk=null;};
 function speak(text,opt){
   opt=opt||{};
   if(!canSpeak||!progress.voice){if(opt.onend)opt.onend();return false;}
   try{
-    stopAudio();speechSynthesis.cancel();
+    stopAudio();speechSynthesis.cancel();takeTalk();
     const B=buddy(),id=++speakId,u=new SpeechSynthesisUtterance(text);
     const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
     const v=vs.find(v=>B.pref.test(v.name))||vs.find(v=>/^en[-_](CA|US|GB)/i.test(v.lang))||vs[0];
@@ -476,7 +576,7 @@ const players={};let playing=null,playId=0;
 function getAudio(url){let a=players[url];if(!a){a=players[url]=new Audio();a.preload='auto';a.src=url;}return a;}
 function stopAudio(){playId++;if(playing){try{playing.pause();}catch(e){}playing=null;}talking(false);}
 function playSeg(url,from,to,opt){
-  opt=opt||{};stopAudio();try{speechSynthesis.cancel();}catch(e){}
+  opt=opt||{};stopAudio();try{speechSynthesis.cancel();}catch(e){}takeTalk();
   const a=getAudio(url),id=playId;let seeked=false;playing=a;
   const fail=()=>{if(id!==playId)return;stopAudio();if(opt.onfail)opt.onfail();};
   const seek=()=>{try{a.currentTime=Math.max(0,from);}catch(e){}a.muted=false;seeked=true;};
@@ -493,6 +593,7 @@ function playSeg(url,from,to,opt){
 const recorded=()=>(AUD&&progress.voice&&AUD[progress.buddy])||null;
 /* say a word ('w:sat'), a picture phrase ('s:Boop!') or a friend's own line ('l:hi') */
 function say(key,text,opt){
+  const tm=/^(abc|feed|park):(.)$/.exec(key);nextTalk=tm?(tm[1]==='feed'?'grumble':tm[2]):/^l:(yum|nope)/.test(key)?'grumble':/^l:(tickle|found)/.test(key)?(opt&&opt.who)||null:null;
   const d=recorded(),seg=d&&d.bits[key];
   if(!seg)return speak(text,opt);
   playSeg(`audio/${progress.buddy}/bits.mp3`,seg[0],seg[1],{onend:opt&&opt.onend,onfail:()=>speak(text,opt)});
@@ -512,12 +613,29 @@ function tone(f1,f2,dur,type,vol){
     o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur);
   }catch(e){}
 }
+function noise(dur,freq,vol){
+  if(!progress.voice)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    const n=Math.floor(actx.sampleRate*dur),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+    const src=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();
+    src.buffer=buf;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol||.05;
+    src.connect(f);f.connect(g);g.connect(actx.destination);src.start();
+  }catch(e){}
+}
 const sfx={
   pop:(n)=>tone(520*(1+(n||0)*.2),880*(1+(n||0)*.2),.09),
   boing:()=>tone(180,520,.22,'triangle'),
   nope:()=>tone(300,220,.15,'triangle',.06),
   chime:()=>{tone(880,880,.35);setTimeout(()=>tone(1320,1320,.45),110);},
   thud:()=>tone(150,55,.22,'sine',.22),
+  roar:()=>{tone(140,70,.55,'sawtooth',.05);tone(90,50,.6,'triangle',.12);},
+  snap:()=>{tone(1200,500,.05,'square',.04);setTimeout(()=>tone(1200,500,.05,'square',.04),120);},
+  hiss:()=>noise(.6,5000,.05),
+  giggle:()=>{[0,1,2,3,4].forEach(i=>setTimeout(()=>tone(700+i*60+(i%2)*120,600+i*60,.08,'sine',.07),i*85));},
+  whoosh:()=>noise(.35,1500,.06),
+  note:(n)=>tone(392*Math.pow(2,n/12),392*Math.pow(2,n/12),.22,'triangle',.08),
   win:()=>{[660,880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,f,.3),i*110));}
 };
 
@@ -526,6 +644,7 @@ const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matc
 function anim(n,name){
   const moves=['jump','spin','wiggle','grow'];name=name||moves[Math.floor(Math.random()*moves.length)];
   moves.forEach(m=>n.classList.remove('a-'+m));void n.offsetWidth;n.classList.add('a-'+name);
+  const off=e=>{if(e.target!==n)return;n.classList.remove('a-'+name);n.removeEventListener('animationend',off);};n.addEventListener('animationend',off);
 }
 function burst(target,emo){
   if(calm||!target.animate)return;
@@ -538,8 +657,86 @@ function burst(target,emo){
       {duration:750,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>b.remove();
   }
 }
+/* little things flying out of whatever he taps: emoji, or letters like 's' from the snake */
+function spray(target,items,o){
+  if(calm||!target.animate)return;o=o||{};
+  const r=target.getBoundingClientRect(),cx=r.left+r.width*(o.x==null?.5:o.x),cy=r.top+r.height*(o.y==null?.5:o.y),n=o.n||6;
+  for(let i=0;i<n;i++){
+    const it=items[i%items.length],b=document.createElement('span');b.className='bit'+(/^[a-z]+$/i.test(it)?' txt':'');b.textContent=it;document.body.appendChild(b);
+    const a=(o.angle==null?Math.random()*Math.PI*2:o.angle+(Math.random()-.5)*(o.spread||.8)),d=(o.dist||90)*(.6+Math.random()*.6);
+    b.animate([{transform:`translate(${cx-10}px,${cy-10}px) scale(.5)`,opacity:1},
+      {transform:`translate(${cx-10+Math.cos(a)*d}px,${cy-10+Math.sin(a)*d}px) scale(${o.grow||1.3})`,opacity:0}],
+      {duration:o.dur||900,delay:i*(o.stagger||60),easing:'cubic-bezier(.2,.7,.3,1)',fill:'backwards'}).onfinish=()=>b.remove();
+  }
+}
+/* creature letters wake up: eyes blink together and follow his finger */
+const SVGNS='http://www.w3.org/2000/svg';
+function enliven(root){
+  (root||document).querySelectorAll('svg[data-cr]:not([data-alive])').forEach(svg=>{
+    svg.setAttribute('data-alive','');
+    const delay=(-Math.random()*6).toFixed(2)+'s';
+    svg.style.setProperty('--d',(-Math.random()*3).toFixed(2)+'s');
+    [...svg.querySelectorAll('circle,rect')].forEach(w=>{
+      if(w.getAttribute('fill')!=='#fff'||w.parentNode.classList.contains('eye'))return;
+      const p=w.nextElementSibling;if(!p||p.getAttribute('fill')!=='#1d1b3a'||p.tagName!==w.tagName)return;
+      const big=w.tagName==='circle'?+w.getAttribute('r'):+w.getAttribute('width')/2;if(big<1.8)return;
+      const hl=p.nextElementSibling,g=document.createElementNS(SVGNS,'g'),pg=document.createElementNS(SVGNS,'g');
+      g.setAttribute('class','eye');pg.setAttribute('class','pupil');g.style.animationDelay=delay;
+      w.parentNode.insertBefore(g,w);g.appendChild(w);pg.appendChild(p);
+      if(hl&&hl.tagName==='circle'&&hl.getAttribute('fill')==='#fff'&&+hl.getAttribute('r')<1.5)pg.appendChild(hl);
+      g.appendChild(pg);
+      const small=p.tagName==='circle'?+p.getAttribute('r'):+p.getAttribute('width')/2;
+      pg.dataset.max=Math.max(.5,(big-small)*.85).toFixed(2);
+    });
+  });
+}
+if(window.MutationObserver)new MutationObserver(()=>enliven()).observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
+let lookX=innerWidth/2,lookY=innerHeight/2,lookQ=false,lastTrail=0;
+function look(){
+  lookQ=false;
+  document.querySelectorAll('svg[data-alive] .pupil').forEach(pg=>{
+    const r=pg.parentNode.getBoundingClientRect();if(!r.width)return;
+    const dx=lookX-(r.left+r.width/2),dy=lookY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,m=+pg.dataset.max*Math.min(1,d/50);
+    pg.setAttribute('transform',`translate(${(dx/d*m).toFixed(2)} ${(dy/d*m).toFixed(2)})`);
+  });
+}
+function lookAt(e){lookX=e.clientX;lookY=e.clientY;if(!lookQ){lookQ=true;requestAnimationFrame(look);}}
+addEventListener('pointerdown',lookAt,{passive:true});
+addEventListener('pointermove',e=>{
+  lookAt(e);
+  if(calm||!e.buttons&&e.pointerType!=='touch')return;
+  if(!e.target.closest||!e.target.closest('.scene,.meadow'))return;
+  const t=performance.now();if(t-lastTrail<35)return;lastTrail=t;
+  const b=document.createElement('span');b.className='trail';document.body.appendChild(b);
+  b.animate([{transform:`translate(${e.clientX-5}px,${e.clientY-5}px) scale(1.4)`,opacity:1},{transform:`translate(${e.clientX-5}px,${e.clientY+14}px) scale(.2)`,opacity:0}],{duration:600,easing:'ease-out'}).onfinish=()=>b.remove();
+},{passive:true});
+function hop(svg,cls){if(!svg)return;cls=cls||'hop';['hop','tickle'].forEach(c=>svg.classList.remove(c));void svg.getBoundingClientRect();svg.classList.add(cls);svg.addEventListener('animationend',()=>svg.classList.remove(cls),{once:true});}
+/* Grumble, drawn so his mouth can open and chomp */
+const GRUMBLE=`<svg data-cr="grumble" viewBox="0 0 120 120"><g class="feat">
+<path d="M36 36 L24 8 L50 28Z" fill="#ffc95c"/><path d="M84 36 L96 8 L70 28Z" fill="#ffc95c"/>
+<ellipse cx="14" cy="78" rx="9" ry="15" fill="#6a4ec4" transform="rotate(20 14 78)"/><ellipse cx="106" cy="78" rx="9" ry="15" fill="#6a4ec4" transform="rotate(-20 106 78)"/>
+<ellipse cx="40" cy="114" rx="14" ry="6" fill="#6a4ec4"/><ellipse cx="80" cy="114" rx="14" ry="6" fill="#6a4ec4"/></g>
+<path d="M18 112 Q6 64 28 36 Q60 4 92 36 Q114 64 102 112Z" fill="#8a6ae0"/>
+<circle cx="30" cy="92" r="5" fill="#7b5bd2"/><circle cx="92" cy="58" r="4" fill="#7b5bd2"/><circle cx="86" cy="96" r="6" fill="#7b5bd2"/>
+<g class="feat"><circle cx="44" cy="50" r="11" fill="#fff"/><circle cx="44" cy="51" r="5.5" fill="#1d1b3a"/><circle cx="42.5" cy="49" r="1.4" fill="#fff"/>
+<circle cx="76" cy="50" r="11" fill="#fff"/><circle cx="76" cy="51" r="5.5" fill="#1d1b3a"/><circle cx="74.5" cy="49" r="1.4" fill="#fff"/></g>
+<g class="jaw"><path d="M32 70 Q60 76 88 70 Q84 104 60 104 Q36 104 32 70Z" fill="#2a1240"/><ellipse cx="60" cy="96" rx="14" ry="6" fill="#ff7a9c"/>
+<path d="M38 71 L44 71 L41 79Z M52 73 L58 73 L55 81Z M64 73 L70 73 L67 81Z M76 71 L82 71 L79 79Z" fill="#fff"/></g></svg>`;
 /* what each picture says when he taps it */
 const SAYS={'🌙':'Moon. Goodnight, moon.','🏠':'Home','🐍':'Snake! Sssss!','💤':'Zzzzz. Shhh.','🧦':'Sock! So soft.','✨':'Sparkle!','⭐':'Twinkle, twinkle.','🌳':'Tree','🐊':'Alligator! Snap, snap!','💭':'Hmmmm.','🍎':'Apple! Crunch!','💛':'Love you.','⛺':'Tent','🦖':'T-rex! Rawr!','🌮':'Taco! Yum yum.','🪥':'Brush, brush, brush.','🐉':'Dragon! Roar!','🪑':'Chair. Sit down.','💨':'Zoom!','✋':'Stop!','🚪':'Knock, knock!','👾':'Monster! Blargh!','🍕':'Pizza! Yum yum.','🐧':'Penguin! Waddle, waddle.','🦎':'Iguana!','👃':'Nose. Boop!','🦶':'Toes. Tickle, tickle!','😖':'So itchy!','🪺':'Nest','🐲':'Baby dragon! Rawr!','💋':'Mwah!','🎵':'La la la.','🤚':'Pat, pat, pat.','👆':'Boop!','🍳':'Pan. Sizzle!','🤗':'Big hug!','🔔':'Ding dong!','🦕':'Dinosaur! Stomp, stomp!','💃':'Dance, dance!','💫':'Whoa. Dizzy!','🟫':'Mat','💧':'Boo hoo.','💢':'Grrrr!','🧸':'Teddy!','📖':'Book','👏':'Clap, clap! Hooray!'};
+const MOVES={'🐉':'flap','🐲':'flap','🦇':'flap','🦖':'stomp','🦕':'stomp','🐍':'slither','🐊':'sway','🦎':'slither','🐧':'waddle','🦆':'waddle','⭐':'twinkle','✨':'twinkle','🌙':'twinkle','💫':'twinkle','💤':'drift','💭':'drift','🎵':'drift','👾':'jiggle','🧸':'jiggle','💃':'waddle','🌳':'sway','🔔':'sway'};
+function personality(a,g,scene){
+  if(g==='🐉'||g==='🐲'){sfx.roar();spray(a,['🔥'],{angle:0,spread:.5,dist:120,n:7,x:.8,stagger:40});return true;}
+  if(g==='🦖'||g==='🦕'){sfx.thud();setTimeout(sfx.thud,180);scene.classList.remove('shake');void scene.offsetWidth;scene.classList.add('shake');spray(a,['👣'],{angle:Math.PI/2,spread:1.6,dist:60,n:4});return true;}
+  if(g==='🐍'){sfx.hiss();spray(a,['s'],{angle:-Math.PI/2,spread:1.4,dist:90,n:6});return true;}
+  if(g==='🐊'){sfx.snap();a.animate&&a.animate([{transform:'scale(1)'},{transform:'scale(1.3,.75)'},{transform:'scale(.9,1.15)'},{transform:'scale(1)'}],{duration:450});return true;}
+  if(g==='💤'){spray(a,['z','Z'],{angle:-Math.PI/2,spread:.6,dist:110,n:5,stagger:120,dur:1300});return true;}
+  if(g==='🎵'){[0,4,7,12].forEach((n,i)=>setTimeout(()=>sfx.note(n),i*150));spray(a,['🎵','🎶'],{angle:-Math.PI/2,spread:1.2});return true;}
+  if(g==='⭐'||g==='✨'||g==='🌙'||g==='💫'){sfx.chime();spray(a,['✨','⭐'],{n:8});return true;}
+  if(g==='🔔'){sfx.chime();return false;}
+  if(g==='👏'){[0,1,2].forEach(i=>setTimeout(()=>noise(.06,2500,.12),i*160));return false;}
+  return false;
+}
 const glyphs=t=>{try{return [...new Intl.Segmenter().segment(t)].map(x=>x.segment);}catch(e){return Array.from(t);}};
 
 /* ---------- family ---------- */
@@ -693,6 +890,7 @@ const ABC={
   y:{word:'yo-yo',e:'🪀',s:'y-y-yo-yo'},          z:{word:'zebra',e:'🦓',s:'zzz-zebra'}
 };
 const abcLine=L=>L==='x'?`X! X is at the end of fox. Fokss! Fox!`:`${L.toUpperCase()}! ${L.toUpperCase()} is for ${ABC[L].word}. ${ABC[L].s}!`;
+const parkLine=L=>L==='x'?`Where is x? Fokss, like the end of fox!`:`Where is ${ABC[L].s}?`;
 const feedLine=L=>L==='x'?`Feed me the letter at the end of fox. Fokss!`:`Feed me the letter for ${ABC[L].s}!`;
 const YUM=['Yum! Crunchy letters!','Nom nom nom! Delicious!','Mmm! More please!'];
 const NOPE='Hmm. Not that one. Try again!';
@@ -700,13 +898,13 @@ const NOPE='Hmm. Not that one. Try again!';
 const STOMP=[['sun','☀️','sun'],['dog','🐶','dog'],['taco','🌮','ta-co'],['pizza','🍕','piz-za'],['robot','🤖','ro-bot'],['monster','👾','mon-ster'],['penguin','🐧','pen-guin'],['dragon','🐉','dra-gon'],['dinosaur','🦕','di-no-saur'],['octopus','🐙','oc-to-pus'],['elephant','🐘','el-e-phant'],['volcano','🌋','vol-ca-no'],['alligator','🐊','al-li-ga-tor']];
 const RHYME=[['cat','🐱','hat','🎩','sun','☀️'],['dog','🐶','frog','🐸','cake','🎂'],['bee','🐝','tree','🌳','fish','🐟'],['moon','🌙','spoon','🥄','car','🚗'],['snake','🐍','cake','🎂','bus','🚌'],['star','⭐','car','🚗','hat','🎩'],['mouse','🐭','house','🏠','pig','🐷'],['bear','🐻','chair','🪑','duck','🦆'],['goat','🐐','boat','⛵','shoe','👟'],['sock','🧦','clock','⏰','bed','🛏️']];
 const GUESS=[['dog','🐶'],['sun','☀️'],['cat','🐱'],['pig','🐷'],['fish','🐟'],['bed','🛏️'],['hat','🎩'],['bus','🚌'],['moon','🌙'],['duck','🦆']];
-const LINES2={'l:snack':'Snack time! Grumble wants some letter cookies!','l:guess':'Listen carefully. Can you guess my word?','l:find':'Can you find this word?','l:write':'Now you try. Make it all by yourself!','l:name':"Let's write your name, Sonny!",'l:nameDone':'You wrote your name! Sonny!','l:order':'What happened first?','l:night':'Goodnight, Sonny. Sweet dreams.'};
+const LINES2={'l:snack':'Snack time! Grumble wants some letter cookies!','l:guess':'Listen carefully. Can you guess my word?','l:find':'Can you find this word?','l:write':'Now you try. Make it all by yourself!','l:name':"Let's write your name, Sonny!",'l:nameDone':'You wrote your name! Sonny!','l:order':'What happened first?','l:night':'Goodnight, Sonny. Sweet dreams.','l:park':'Welcome to Creature Park! Tap a creature to say hello.','l:tickle0':'Hee hee hee! That tickles!','l:tickle1':'Ha ha ha! Stop, stop!','l:tickle2':'Ooh! Wiggly giggly!','l:hide':'Hide and seek! Everybody hide!','l:found':'You found me!','l:dance':'Dance party! Everybody dance!'};
 /* END-AUDIO-LINES */
 /* questions for the grown-up after each story: something to remember, something about his own life */
 const TALK=[["Where did the snake sleep in the end?","What do you snuggle with at bedtime?"],["What did Meadow give the alligator?","What is your favourite crunchy snack?"],["Why couldn't Tiny T-rex sleep?","How many tacos do you think you could eat?"],["Who got the dragon to sit down?","When is it hard for you to sit still?"],["Who came to the pizza party?","If a monster knocked on our door, what would you share?"],["Where was Iggy's itch?","Who helps you when you need help?"],["What did Momma dragon do to help the baby sleep?","What song helps you feel sleepy?"],["Where did the dragon have his nap?","What is the silliest place you could nap?"],["Who was the little monster missing?","Who do you miss when they are not here?"],["What dance did Dada do?","Show me your best dino dance move. A tiny one!"],["What did the dragon lose?","What do you do when you feel mad?"],["Who did Sonny read to?","What book would you like to read to Meadow?"]];
 /* easiest letters first: the first-night sounds, then letters whose names hold their sound */
 const ORDER='satpinmdbfvzgockeurhlwjyxq';
-const CR=L=>(typeof CREATURE!=='undefined'&&CREATURE[L])||'';
+const CR=L=>{const c=(typeof CREATURE!=='undefined'&&CREATURE[L])||'';return c&&c.replace('<svg ',`<svg data-cr="${L}" `);};
 /* letter memory: each correct first try moves a letter up a box and spaces it out; a miss brings it back tomorrow */
 const today=()=>Math.floor(Date.now()/864e5);
 const GAP=[0,1,2,4,8];
@@ -738,8 +936,8 @@ function storyHTML(t){
 const plain=t=>t.replace(/[*\[\]]/g,'');
 
 /* ---------- views ---------- */
-const views=['home','play','abc','grown'];
-function show(v){views.forEach(id=>{$('#'+id).hidden=id!==v;});if(v==='home')renderHome();if(v==='abc')renderAbc();if(v==='grown')renderGrown();stopAudio();try{speechSynthesis.cancel();}catch(e){}}
+const views=['home','play','abc','park','grown'];
+function show(v){views.forEach(id=>{$('#'+id).hidden=id!==v;});if(v==='home')renderHome();if(v==='abc')renderAbc();if(v==='grown')renderGrown();if(v==='park')renderPark();stopAudio();try{speechSynthesis.cancel();}catch(e){}}
 
 function renderHome(){
   $('#family').innerHTML=Object.keys(FAMILY).map(k=>`<figure>${avatar(k,64)}<figcaption>${FAMILY[k].name}</figcaption></figure>`).join('');
@@ -753,6 +951,7 @@ function renderHome(){
   $('#start').onclick=()=>startNight(next);
   const got=Object.keys(progress.abc).length,kn=known().size;
   const tiles=[['🥚','ABC Land',`${got} of 26 hatched`,()=>show('abc')],
+    ['🌳','Creature Park',got?`${got} creature${got>1?'s':''} to play with`:'Hatch an egg first',got?()=>show('park'):()=>show('abc')],
     ['🍪','Snack time',kn>=2?'Review his letters':'Hatch 2 eggs first',kn>=2?startSnack:()=>show('abc')],
     ['✍️','Write my name','S o n n y',startName],
     ['🦶','Stomp it','Stomp the parts of words',()=>startGame('stomp')],
@@ -777,6 +976,7 @@ function renderHome(){
 /* ---------- ABC Land ---------- */
 function renderAbc(){
   const g=$('#abcGrid');g.innerHTML='';
+  $('#abcPark').hidden=!Object.keys(progress.abc).length;
   const nx=[...ORDER].find(c=>!progress.abc[c]);
   Object.keys(ABC).forEach(L=>{
     const open=!!progress.abc[L];
@@ -799,6 +999,121 @@ function startGame(g){
   if(g==='guess')playSet(pick(GUESS,5).map(x=>({t:'guess',g:x})).concat([{t:'reward'}]),'🐉','word guessing');
 }
 $('#closeAbc').onclick=()=>show('home');
+$('#abcPark').onclick=()=>show('park');
+
+/* ---------- Creature Park: hatched creatures wander about. Tap, tickle, drag, hide and seek. ---------- */
+let park=null;
+function renderPark(){
+  const md=$('#meadow');md.innerHTML='';
+  md.insertAdjacentHTML('beforeend',`<svg class="hills" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 70 Q60 10 130 55 Q190 85 250 40 Q320 0 400 50 V100 H0Z" fill="#2a4f63"/><path d="M0 85 Q90 45 170 78 Q260 105 330 70 Q370 55 400 68 V100 H0Z" fill="#2c5a52"/></svg>`);
+  for(let i=0;i<9;i++)md.insertAdjacentHTML('beforeend',`<i class="ff" style="left:${5+Math.random()*80}%;top:${8+Math.random()*50}%;animation-delay:${(-Math.random()*7).toFixed(1)}s;animation-duration:${(6+Math.random()*4).toFixed(1)}s"></i>`);
+  const ask=el(`<p class="parkask"></p>`);md.appendChild(ask);
+  const letters=Object.keys(progress.abc).filter(CR).slice(-10);
+  park={md,ask,list:[],busy:false,flowers:[],last:performance.now()};
+  const W=md.clientWidth||340,H=md.clientHeight||400;
+  letters.forEach((L,i)=>{
+    const n=el(`<div class="pk" aria-label="${L}, ${ABC[L].word}"><span class="cl">${CR(L)}</span></div>`);md.appendChild(n);
+    const c={L,n,x:Math.max(4,Math.min(W-92,(i+.5)/letters.length*W-44+(Math.random()-.5)*20)),y:H*.5+Math.random()*(H*.42-80),vx:(Math.random()<.5?-1:1)*(18+Math.random()*16),t:Math.random()*9,mode:'walk',until:0,taps:[]};
+    park.list.push(c);parkCreature(c);
+  });
+  if(!letters.length)ask.textContent='Hatch an egg in ABC Land first!';
+  md.onpointerdown=e=>{
+    if(park.busy||e.target!==md&&!e.target.classList.contains('hills')&&!e.target.closest('.hills'))return;
+    const r=md.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<r.height*.48)return;
+    const f=el(`<span class="flower" style="left:${x}px;top:${y}px">${['🌼','🌷','🍄','🌸','🌻'][Math.floor(Math.random()*5)]}</span>`);md.appendChild(f);park.flowers.push(f);sfx.pop(Math.floor(Math.random()*4));
+    if(park.flowers.length>14)park.flowers.shift().remove();
+  };
+  setTimeout(()=>{if(!$('#park').hidden&&letters.length)say('l:park',LINES2['l:park']);},400);
+  const P=park;requestAnimationFrame(t=>parkTick(P,t));
+}
+function parkCreature(c){
+  const n=c.n;let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
+  n.onpointerdown=e=>{
+    if(park.busy)return;e.stopPropagation();down=true;moved=false;sx=e.clientX;sy=e.clientY;ox=c.x;oy=c.y;try{n.setPointerCapture(e.pointerId);}catch(_){}
+  };
+  n.onpointermove=e=>{
+    if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!moved&&Math.hypot(dx,dy)>8){moved=true;c.mode='held';$('svg',n).classList.add('held');sfx.boing();}
+    if(moved){const W=park.md.clientWidth,H=park.md.clientHeight;c.x=Math.max(-10,Math.min(W-78,ox+dx));c.y=Math.max(0,Math.min(H-84,oy+dy));}
+  };
+  n.onpointerup=n.onpointercancel=e=>{
+    if(!down)return;down=false;const svg=$('svg',n);
+    if(moved){svg.classList.remove('held');const H=park.md.clientHeight;c.mode='fall';c.vy=0;c.floor=Math.max(H*.48,Math.min(H-88,c.y<H*.48?H*.48+Math.random()*30:c.y));return;}
+    const now=performance.now();if(now<(c.calmUntil||0))return;c.taps=c.taps.filter(t=>now-t<1400);c.taps.push(now);
+    if(c.taps.length>=3){c.taps=[];c.calmUntil=now+1100;hop(svg,'tickle');sfx.giggle();spray(n,['💛','✨','😆'],{n:6});const k=Math.floor(Math.random()*3);say('l:tickle'+k,LINES2['l:tickle'+k],{who:c.L});}
+    else{hop(svg);sfx.boing();spray(n,[ABC[c.L].e,'✨'],{n:5,angle:-Math.PI/2,spread:1.6});say('abc:'+c.L,abcLine(c.L));}
+    c.mode='idle';c.until=now+1500;
+  };
+}
+function parkTick(P,now){
+  if(park!==P)return;if($('#park').hidden){park=null;return;}
+  const dt=Math.min(.05,(now-park.last)/1000);park.last=now;
+  const W=park.md.clientWidth,H=park.md.clientHeight,top=H*.48;
+  park.list.forEach(c=>{
+    if(c.hidden)return;
+    let bob=0,lean=0;
+    if(c.mode==='walk'){
+      c.x+=c.vx*dt;c.t+=dt;bob=Math.abs(Math.sin(c.t*7))*7;lean=c.vx>0?5:-5;
+      if(c.x<4){c.x=4;c.vx=Math.abs(c.vx);}if(c.x>W-92){c.x=W-92;c.vx=-Math.abs(c.vx);}
+      if(Math.random()<dt*.25){c.mode='idle';c.until=now+800+Math.random()*2200;}
+    }else if(c.mode==='idle'){if(now>c.until){c.mode='walk';if(Math.random()<.5)c.vx=-c.vx;}}
+    else if(c.mode==='fall'){c.vy=(c.vy||0)+1400*dt;c.y+=c.vy*dt;if(c.y>=c.floor){c.y=c.floor;c.mode='idle';c.until=now+900;sfx.thud();hop($('svg',c.n));}}
+    if(c.mode!=='held'&&c.mode!=='fall'&&c.mode!=='go')c.y=Math.max(top,Math.min(H-88,c.y));
+    if(c.mode==='go'){const dx=c.gx-c.x,dy=c.gy-c.y,d=Math.hypot(dx,dy);if(d<6){c.x=c.gx;c.y=c.gy;}else{c.x+=dx/d*Math.min(d,320*dt);c.y+=dy/d*Math.min(d,320*dt);bob=Math.abs(Math.sin(now/60))*6;}}
+    const sc=.82+.3*Math.max(0,Math.min(1,(c.y-top)/(H-88-top||1)));
+    c.n.style.transform=`translate(${c.x}px,${c.y-bob}px) rotate(${lean}deg) scale(${c.mode==='held'?1.15:sc})`;
+    c.n.style.zIndex=c.mode==='held'?50:Math.round(c.y);
+  });
+  requestAnimationFrame(t=>parkTick(P,t));
+}
+$('#closePark').onclick=()=>show('home');
+$('#danceBtn').onclick=()=>{
+  if(!park||park.busy||!park.list.length)return;park.busy=true;
+  say('l:dance',LINES2['l:dance'],{onend:()=>{
+    const tune=[0,4,7,4,0,4,7,12,7,4,0,-5,0];
+    tune.forEach((n,i)=>setTimeout(()=>{if(!park)return;sfx.note(n);park.list.forEach((c,j)=>{if((i+j)%2===0)hop($('svg',c.n));});if(i%4===0)spray(park.md,['🎵','🎶','⭐'],{n:4,dist:160});},i*300));
+    setTimeout(()=>{if(park)park.busy=false;},tune.length*300+300);
+  }});
+};
+$('#hideBtn').onclick=()=>{
+  if(!park||park.busy)return;
+  let pool=park.list.map(c=>c.L);
+  for(const c of ORDER){if(pool.length>=3)break;if(!pool.includes(c))pool.push(c);}
+  park.busy=true;let round=0;const md=park.md,W=md.clientWidth,H=md.clientHeight;
+  park.list.forEach(c=>{c.mode='go';c.gx=Math.random()<.5?-120:W+40;c.gy=c.y;});
+  sfx.whoosh();
+  say('l:hide',LINES2['l:hide']);
+  const xs=[W*.2,W*.5,W*.8];
+  const play=()=>{
+    md.querySelectorAll('.bush').forEach(b=>b.remove());
+    const three=shuffle(pool).slice(0,3),L=three[Math.floor(Math.random()*3)];let missed=false,done=false;
+    three.forEach((k,i)=>{
+      const b=el(`<button class="bush" style="left:${xs[i]}px;top:${H*.58}px" aria-label="Bush"><span class="peekl"><span class="cl plain">${CR(k)}</span></span><svg viewBox="0 0 118 80"><circle cx="30" cy="50" r="28" fill="#2f7d55"/><circle cx="88" cy="50" r="28" fill="#2f7d55"/><circle cx="59" cy="36" r="32" fill="#3b9566"/><circle cx="44" cy="30" r="4" fill="#ff8fa3"/><circle cx="80" cy="44" r="4" fill="#ffc95c"/><rect x="6" y="62" width="106" height="18" rx="9" fill="#2a6a4a"/></svg></button>`);
+      md.appendChild(b);
+      b.onclick=()=>{
+        if(done)return;
+        b.classList.remove('rustle','no');void b.offsetWidth;b.classList.add('rustle');
+        if(k!==L){missed=true;b.classList.add('no');sfx.nope();say('l:nope',NOPE);return;}
+        done=true;remember(L,!missed);b.classList.add('found');const cl=$('.cl',b);cl.classList.remove('plain');hop($('svg',cl));
+        sfx.win();spray(b,[ABC[L].e,'✨','⭐'],{n:8,angle:-Math.PI/2,spread:2});
+        park.ask.textContent='';
+        say('l:found',LINES2['l:found'],{who:L,onend:()=>say('abc:'+L,abcLine(L),{onend:()=>setTimeout(nextRound,700)})});
+        setTimeout(()=>{if(round===myRound)nextRound();},9000);
+      };
+    });
+    const myRound=round;
+    const askIt=()=>{park.ask.innerHTML=`Where is <span class="hl">${ABC[L].word.replace(/-/g,' ')}</span>?`;say('park:'+L,parkLine(L));};
+    park.ask.onclick=null;setTimeout(()=>{if(park&&!done)askIt();},round?300:1900);
+  };
+  const nextRound=()=>{
+    if(!park)return;round++;
+    if(round<3){play();return;}
+    md.querySelectorAll('.bush').forEach(b=>b.remove());park.ask.textContent='';
+    park.list.forEach(c=>{c.mode='go';c.gx=20+Math.random()*(W-110);c.gy=H*.5+Math.random()*(H*.42-80);setTimeout(()=>{if(c.mode==='go'){c.mode='idle';c.until=performance.now()+600;}},1500);});
+    sfx.win();setTimeout(()=>{if(park){park.busy=false;$('#danceBtn').click();}},1600);
+  };
+  setTimeout(play,900);
+};
 
 /* ---------- a night ---------- */
 let cur=null;
@@ -839,7 +1154,7 @@ const STEP={
     add(`<p class="ask">Tonight's sound</p>`);
     const card=add(`<button class="letter-card" aria-label="The letter ${L}">${CR(L)?`<span class="cl">${CR(L)}</span>`:L}<small>${L.toUpperCase()}</small></button>`);
     add(`<p class="soft">${CR(L)?`The ${ABC[L].word} is hiding in the ${L}! Tap it and say its sound`:'Tap the letter and say its sound'}</p>`);
-    card.onclick=()=>{card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');const c=$('.cl',card);if(c)c.classList.toggle('plain');sfx.pop();burst(card,'✨');if(ABC[L])say('abc:'+L,abcLine(L));ready();};
+    card.onclick=()=>{card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');const c=$('.cl',card);if(c){c.classList.toggle('plain');hop($('svg',c));}sfx.pop();burst(card,'✨');if(ABC[L])say('abc:'+L,abcLine(L));ready();};
     const keys=add(`<div class="keys"></div>`);
     N.keys.forEach(k=>{
       const b=el(`<button class="key">${pic(k,52)}<span><b class="hl">${k.w[0]}</b>${k.w.slice(1)}</span></button>`);
@@ -970,9 +1285,9 @@ const STEP={
   },
   page(s,N){
     const p=s.p,L=N.letter;
-    const scene=add(`<div class="scene">${(p.cast||[]).map(w=>`<button class="actor" data-say="${FAMILY[w].name}!" data-word="${FAMILY[w].name.toLowerCase()}">${avatar(w,76)}</button>`).join('')}${glyphs(p.e).map(g=>`<button class="actor" data-say="${SAYS[g]||''}" data-word="${((SAYS[g]||'').match(/[A-Za-z-]+/)||[''])[0].toLowerCase()}">${g}</button>`).join('')}</div>`);
+    const scene=add(`<div class="scene">${(p.cast||[]).map(w=>`<button class="actor" data-say="${FAMILY[w].name}!" data-word="${FAMILY[w].name.toLowerCase()}">${avatar(w,76)}</button>`).join('')}${glyphs(p.e).map(g=>`<button class="actor${MOVES[g]?' p-'+MOVES[g]:''}" data-g="${g}" data-say="${SAYS[g]||''}" data-word="${((SAYS[g]||'').match(/[A-Za-z-]+/)||[''])[0].toLowerCase()}">${g}</button>`).join('')}</div>`);
     scene.onclick=e=>{
-      const a=e.target.closest('.actor');if(!a)return;anim(a);sfx.boing();burst(a);if(a.dataset.say)say('s:'+a.dataset.say,a.dataset.say);
+      const a=e.target.closest('.actor');if(!a)return;anim(a);if(!personality(a,a.dataset.g,scene)){sfx.boing();burst(a);}if(a.dataset.say)say('s:'+a.dataset.say,a.dataset.say);
       const mw=a.dataset.word;
       if(mw)words.filter(w=>{const x=w.dataset.w.toLowerCase();return x===mw||x===mw+'s';}).forEach(w=>{w.classList.remove('match');void w.offsetWidth;w.classList.add('match');});
     };
@@ -1055,7 +1370,7 @@ const STEP={
         return;
       }
       const c=$('.cl',h);
-      if(c&&h.classList.contains('morph')){c.classList.toggle('plain');anim(c,'grow');}else anim($('.cr',h));
+      if(c&&h.classList.contains('morph')){c.classList.toggle('plain');hop($('svg',c));}else anim($('.cr',h));
       sfx.boing();burst(h,A.e);say('abc:'+L,abcLine(L));
     };
     cue(`Crack the egg together. Then say the sound with the creature: "${A.s}". Letter names and sounds are both fine to say, but make sure he hears the sound.`);
@@ -1215,28 +1530,50 @@ function feedRound(host,L,opts){
   const pool=[...known()].filter(c=>c!==L&&ABC[c]);
   const fill=shuffle(Object.keys(ABC).filter(c=>c!==L&&!pool.includes(c)&&!'qxy'.includes(c)));
   const choices=shuffle([L].concat(shuffle(pool).concat(fill).slice(0,2)));
-  host.innerHTML=`<p class="ask">Feed Grumble the letter for <b class="hl">${ABC[L].word}</b></p><button class="mouth actor" aria-label="Grumble the monster">👾</button><div class="cookies">${choices.map(c=>`<button class="cookie" data-c="${c}">${c}</button>`).join('')}</div><button class="hear">🔊 Hear it again</button>`;
+  host.innerHTML=`<p class="ask">Feed Grumble the letter for <b class="hl">${ABC[L].word}</b></p><button class="mouth" aria-label="Grumble the monster">${GRUMBLE}</button><div class="cookies">${choices.map(c=>`<button class="cookie" data-c="${c}">${c}</button>`).join('')}</div><button class="hear">🔊 Hear it again</button>`;
   const m=$('.mouth',host),ask=()=>say('feed:'+L,feedLine(L));
   let doneIt=false,missed=false,finished=false;
   const fin=()=>{if(finished)return;finished=true;if(opts.onDone)opts.onDone();};
   setTimeout(()=>{if(host.isConnected)opts.intro?say(opts.intro[0],opts.intro[1],{onend:ask}):ask();},350);
   $('.hear',host).onclick=ask;
-  m.onclick=()=>{anim(m,'wiggle');sfx.boing();ask();};
-  host.querySelectorAll('.cookie').forEach(c=>c.onclick=()=>{
+  const gs=()=>$('svg',m);
+  m.onclick=()=>{hop(gs(),'tickle');m.classList.add('hungry');setTimeout(()=>m.classList.remove('hungry'),900);sfx.boing();ask();};
+  const pick=c=>{
     if(doneIt)return;
-    if(c.dataset.c!==L){missed=true;sfx.nope();c.classList.remove('no');void c.offsetWidth;c.classList.add('no');say('l:nope',NOPE);return;}
-    doneIt=true;remember(L,!missed);
+    if(c.dataset.c!==L){missed=true;sfx.nope();c.classList.remove('no');void c.offsetWidth;c.classList.add('no');m.classList.remove('hungry');hop(gs(),'tickle');say('l:nope',NOPE);return false;}
+    return true;
+  };
+  host.querySelectorAll('.cookie').forEach(c=>{
+    let sx=0,sy=0,drag=false,down=false;
+    c.onpointerdown=e=>{if(doneIt)return;delete c.dataset.dragged;down=true;drag=false;sx=e.clientX;sy=e.clientY;try{c.setPointerCapture(e.pointerId);}catch(_){}m.classList.add('hungry');};
+    c.onpointermove=e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!drag&&Math.hypot(dx,dy)>8){drag=true;c.classList.add('drag');}if(drag)c.style.transform=`translate(${dx}px,${dy}px) scale(1.15)`;};
+    c.onpointerup=c.onpointercancel=e=>{
+      if(!down)return;down=false;
+      if(!drag){setTimeout(()=>{if(!doneIt)m.classList.remove('hungry');},600);return;}
+      c.dataset.dragged='1';c.classList.remove('drag');
+      const b=m.getBoundingClientRect(),over=e.clientX>b.left-20&&e.clientX<b.right+20&&e.clientY>b.top-20&&e.clientY<b.bottom+20;
+      if(over&&pick(c)){c.style.transform='';eat(c,true);return;}
+      if(!over)m.classList.remove('hungry');
+      c.animate&&c.animate([{transform:c.style.transform},{transform:'translate(0,0)'}],{duration:300,easing:'cubic-bezier(.3,1.5,.5,1)'});c.style.transform='';
+    };
+  });
+  host.querySelectorAll('.cookie').forEach(c=>c.onclick=()=>{
+    if(c.dataset.dragged){delete c.dataset.dragged;return;}
+    if(pick(c))eat(c,false);
+  });
+  function eat(c,dropped){
+    doneIt=true;remember(L,!missed);m.classList.add('hungry');
     const a=c.getBoundingClientRect(),b=m.getBoundingClientRect();
     const go=()=>{
-      c.style.visibility='hidden';m.classList.remove('chomp');void m.offsetWidth;m.classList.add('chomp');sfx.chime();burst(m,'🍪');
+      c.style.visibility='hidden';m.classList.remove('hungry','chomp');void m.offsetWidth;m.classList.add('chomp');hop(gs());sfx.chime();burst(m,'🍪');
       const n=Math.floor(Math.random()*YUM.length);
       say('l:yum'+n,YUM[n],{onend:()=>say('abc:'+L,abcLine(L),{onend:()=>setTimeout(fin,250)})});
       setTimeout(fin,7000);
       if(opts.onRight)opts.onRight();
     };
-    if(c.animate&&!calm){c.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.3)`}],{duration:500,easing:'ease-in'}).onfinish=go;}
-    else go();
-  });
+    if(dropped||calm||!c.animate)go();
+    else c.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height*.7-a.top-a.height/2}px) scale(.3)`}],{duration:500,easing:'ease-in'}).onfinish=go;
+  }
 }
 function splitSay(w,on,rest){
   const d=recorded(),k='g:'+w,seg=d&&d.bits[k],sp=d&&d.split&&d.split[k],u=`audio/${progress.buddy}/bits.mp3`;
@@ -1299,6 +1636,7 @@ function renderGrown(){
   <li><b>Writing.</b> The dots and arrows show where each stroke starts. Then he writes the letter with no guide, which builds letter memory more than tracing alone. Write my name practises S o n n y.</li>
   <li><b>Sound games.</b> Stomping word parts, rhyming and guessing a word from its two halves are the listening skills that come before reading. At this age they matter as much as letters.</li>
   <li><b>Story.</b> Tapping a picture lights up its word. One page per night asks him to find a word, and every story ends with putting three pictures in order and two questions to talk about.</li>
+  <li><b>Creature Park.</b> His hatched creatures wander a moonlit meadow. Tapping one says its sound, three quick taps tickles it, and he can drag them about. Hide and seek asks for a creature by its sound while only the plain letters peek out of the bushes, so he has to match sound to letter shape.</li>
   <li><b>Bedtime.</b> Screens are best finished about an hour before sleep. If you can, play the games before pyjamas, then use <b>Listen in the dark</b> at the end: the screen goes black and the story friend reads the whole story.</li></ul>`);
   card(`<h2>What helps most</h2><ul>
   <li><b>Sounds, not letter names.</b> Say "sss", not "ess". Names can come later.</li>
