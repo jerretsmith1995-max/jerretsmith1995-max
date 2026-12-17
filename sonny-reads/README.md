@@ -6,7 +6,22 @@ Each night takes about five minutes: meet one letter sound, trace it, hunt for i
 
 ## ABC Land
 
-All 26 letters, open any time from the home screen. Each egg hatches a creature (a bat for b, a robot for r, a T-rex for t) that says its letter, its sound and its word. Then he traces the big and the little letter with a rainbow crayon, and feeds Grumble the monster the right letter cookie by sound. Hatched creatures stay in the grid.
+All 26 letters, open any time from the home screen. Each egg hatches a creature drawn *inside* its own letter: the snake is the s, the T-rex is the t. Tapping it switches between the plain letter and the creature, so the picture helps him remember the shape and the sound. Then he traces the big and little letter (numbered start dots and arrows show where to begin), writes it once from memory on a blank page, and feeds Grumble the right letter cookie by sound. A "next" tag points to the easiest letter he hasn't hatched yet, starting with s a t p i n m d.
+
+## More to play
+
+- **Snack time**: a quick review where Grumble asks for letters he has already met. The app keeps track of each letter, brings shaky ones back sooner and known ones back less often (spaced review). Story nights start with three of these.
+- **Write my name**: trace S-o-n-n-y.
+- **Stomp it, Rhyme time, Guess my word**: sound games with no letters. Stomp the parts of a word, find the rhyme, and hear a word split in two ("b... ed") then guess it. These listening skills come before reading.
+
+## Story extras
+
+- Tapping a picture in the story lights up its word in the text.
+- A "Can you find" box asks him to match a family name to the same word in the story.
+- After the story he puts three pictures in order, then the grown-up asks two questions: one about the story, one about him.
+- **Listen in the dark**: at the end of the night the screen goes black and the story friend reads the whole story aloud while he lies down. Tap to stop. Playing the games before pyjamas and only listening at lights-out keeps the bright screen away from sleep.
+
+The grown-ups page shows which letters he knows, is getting, or is just meeting.
 
 ## The plan
 
@@ -37,7 +52,8 @@ Why it is built this way:
 
 - `app.html` is the app (page body, styles and script in one file).
 - `audio/` holds the recorded story-friend voices (Night Hero, Grumble and Spark), made with ElevenLabs. If they can't load, the app falls back to the phone's own voice.
-- `tools/` re-records the voices after a story changes: `manifest.js` lists every line, `record.py` records them.
+- `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the stroke start points. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
+- `tools/` re-records the voices after a story changes: `manifest.js` lists every line, `record.py` records only lines that are new and reuses the rest.
 - `build.sh` wraps it into `index.html`, a standalone page you can open or host anywhere.
 
 Stickers and optional family photos are saved in the phone's browser only. No photos are stored in this repository.

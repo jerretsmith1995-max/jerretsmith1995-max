@@ -1,11 +1,14 @@
-"""Records every story line in the three story-friend voices with ElevenLabs.
+"""Records every line the story friends say, in all three voices, with ElevenLabs.
 
 Usage:  node tools/manifest.js > manifest.json
         python3 tools/record.py manifest.json voices.json cache_dir audio
 voices.json maps hero/monster/dragon to ElevenLabs voice ids. The API key is
 sent by the environment; set XI_API_KEY to send one yourself.
+
+Lines already in audio/ are reused, so only new lines cost characters.
 Output: audio/<friend>/<page>.mp3, audio/<friend>/bits.mp3 and audio/index.json
-(word timings for each page, and where each short clip sits inside bits.mp3).
+(word timings for each page, where each short clip sits inside bits.mp3, and
+for "guess my word" clips the moment the first sound ends).
 """
 import json,sys,os,re,base64,hashlib,time,subprocess,urllib.request,urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -13,8 +16,10 @@ import numpy as np
 man,vids,cache,out=json.load(open(sys.argv[1])),json.load(open(sys.argv[2])),sys.argv[3],sys.argv[4]
 SR=44100;MODEL='eleven_multilingual_v2'
 os.makedirs(cache,exist_ok=True)
-def tts(voice,text,stamps,tag=''):
-    key=hashlib.sha1(f'{voice}|{MODEL}|{stamps}|{text}|{tag}'.encode()).hexdigest()
+idx_path=os.path.join(out,'index.json')
+old=json.load(open(idx_path)) if os.path.exists(idx_path) else {}
+def tts(voice,text,tag=''):
+    key=hashlib.sha1(f'{voice}|{MODEL}|True|{text}|{tag}'.encode()).hexdigest()
     f=os.path.join(cache,key+'.json')
     if os.path.exists(f):return json.load(open(f))
     url=f'https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_64'
@@ -37,8 +42,8 @@ def pcm(mp3):
     return np.frombuffer(raw,dtype=np.int16)
 def trim(x):
     idx=np.where(np.abs(x.astype(np.int32))>500)[0]
-    if not len(idx):return x
-    pad=int(.06*SR);return x[max(0,idx[0]-pad):idx[-1]+pad]
+    if not len(idx):return x,0
+    pad=int(.06*SR);s=max(0,idx[0]-pad);return x[s:idx[-1]+pad],s
 def word_times(text,al):
     ch,st,en=al['characters'],al['character_start_times_seconds'],al['character_end_times_seconds']
     res=[];pos=0;same=''.join(ch)==text
@@ -49,7 +54,8 @@ def word_times(text,al):
         else:
             T=en[-1];L=len(text);res.append([round(T*a/L,2),round(T*(b+1)/L,2)])
     return res,same
-index={};jobs=[]
+old_pcm={k:pcm(open(os.path.join(out,k,'bits.mp3'),'rb').read()) for k in vids if k in old and os.path.exists(os.path.join(out,k,'bits.mp3'))}
+jobs=[]
 for k,v in vids.items():
     os.makedirs(os.path.join(out,k),exist_ok=True)
     for p in man['pages']:jobs.append((k,v,'page',p['id'],p['text']))
@@ -57,30 +63,50 @@ for k,v in vids.items():
     for s in man['says']:jobs.append((k,v,'bit','s:'+s,s))
     for n,l in man['lines'][k].items():jobs.append((k,v,'bit','l:'+n,l))
     for key,l in man.get('extra',{}).items():jobs.append((k,v,'bit',key,l))
+    for w in man.get('split',[]):jobs.append((k,v,'bit','g:'+w,w[0].upper()+w[1:]+'.'))
+limit=lambda key,text:2.2 if key[0] in 'wg' else 1.6+len(text)*.16
+new_count=[0]
 def run(j):
     k,v,kind,key,text=j
-    r=tts(v,text,True)
-    if kind=='bit':
-        x=trim(pcm(base64.b64decode(r['audio_base64'])));limit=(2.2 if key[0]=='w' else 1.6+len(text)*.16)
-        for attempt in range(1,4):
-            if .15<len(x)/SR<limit:break
-            r=tts(v,text,True,f'retry{attempt}');x=trim(pcm(base64.b64decode(r['audio_base64'])))
-        return j,x
-    return j,r
-with ThreadPoolExecutor(3) as ex:results=list(ex.map(run,jobs))
-bits={k:[] for k in vids};odd=[]
-for (k,v,kind,key,text),r in results:
-    d=index.setdefault(k,{'pages':{},'bits':{}})
+    o=old.get(k,{})
     if kind=='page':
-        open(os.path.join(out,k,key+'.mp3'),'wb').write(base64.b64decode(r['audio_base64']))
-        d['pages'][key],same=word_times(text,r['alignment'])
-        if not same:odd.append((k,key,'alignment text differs'))
+        if key in o.get('pages',{}) and os.path.exists(os.path.join(out,k,key+'.mp3')):return j,('reuse',o['pages'][key])
+        new_count[0]+=1;return j,('new',tts(v,text))
+    if not key.startswith('g:') and key in o.get('bits',{}) and k in old_pcm:
+        a,b=o['bits'][key];return j,(old_pcm[k][int(a*SR):int(b*SR)],None)
+    new_count[0]+=1
+    r=tts(v,text);x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
+    for attempt in range(1,4):
+        if .15<len(x)/SR<limit(key,text):break
+        r=tts(v,text,f'retry{attempt}');x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
+    split=None
+    if key.startswith('g:'):
+        al=r['alignment'];ch=[c.lower() for c in al['characters']]
+        i=next((n for n,c in enumerate(ch) if c in 'aeiou'),None)
+        if i:
+            split=al['character_start_times_seconds'][i]-s0/SR
+            # stops (b, d, t...) are short bursts; s, f, m can be held a little
+            lo,hi=(.07,.15) if ch[0] in 'bcdghkpt' else (.12,.3)
+            split=min(hi,max(lo,split))
+    return j,(x,split)
+with ThreadPoolExecutor(3) as ex:results=list(ex.map(run,jobs))
+bits={k:[] for k in vids};odd=[];index={}
+for (k,v,kind,key,text),r in results:
+    d=index.setdefault(k,{'pages':{},'bits':{},'split':{}})
+    if kind=='page':
+        if r[0]=='reuse':d['pages'][key]=r[1]
+        else:
+            open(os.path.join(out,k,key+'.mp3'),'wb').write(base64.b64decode(r[1]['audio_base64']))
+            d['pages'][key],same=word_times(text,r[1]['alignment'])
+            if not same:odd.append((k,key,'alignment text differs'))
     else:
-        t0=sum(len(b) for b in bits[k])/SR
-        d['bits'][key]=[round(t0,2),round(t0+len(r)/SR,2)]
-        if len(r)/SR>(2.2 if key[0]=='w' else 1.6+len(text)*.16):odd.append((k,key,'long %.1fs'%(len(r)/SR)))
-        bits[k]+= [r,np.zeros(int(.45*SR),dtype=np.int16)]
+        x,split=r;t0=sum(len(b) for b in bits[k])/SR
+        d['bits'][key]=[round(t0,2),round(t0+len(x)/SR,2)]
+        if split is not None:d['split'][key]=round(t0+split,3)
+        elif key.startswith('g:'):odd.append((k,key,'no split'))
+        if len(x)/SR>limit(key,text):odd.append((k,key,'long %.1fs'%(len(x)/SR)))
+        bits[k]+=[x,np.zeros(int(.45*SR),dtype=np.int16)]
 for k,parts in bits.items():
     subprocess.run(['ffmpeg','-v','quiet','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','pipe:0','-b:a','64k',os.path.join(out,k,'bits.mp3')],input=np.concatenate(parts).tobytes(),check=True)
-json.dump(index,open(os.path.join(out,'index.json'),'w'),separators=(',',':'))
-print('done',len(results),'clips; check these:',odd)
+json.dump(index,open(idx_path,'w'),separators=(',',':'))
+print('done',len(results),'clips,',new_count[0],'newly recorded; check these:',odd)

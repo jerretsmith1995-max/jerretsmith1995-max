@@ -19,4 +19,9 @@ NIGHTS.forEach((N,i)=>{
 });
 const says=[...new Set(Object.values(SAYS).concat(['Sonny!','Meadow!','Dada!','Momma!']))];
 const lines={};Object.keys(BUDDIES).forEach(k=>{lines[k]={hi:BUDDIES[k].hi};BUDDIES[k].yay.forEach((y,n)=>lines[k]['yay'+n]=y);});
-process.stdout.write(JSON.stringify({pages,words:[...words].sort(),says,lines,extra},null,1));
+const gSrc=src.slice(src.indexOf('/* AUDIO-LINES'),src.indexOf('/* END-AUDIO-LINES */'));
+const G=new Function(gSrc+';return {STOMP,RHYME,GUESS,LINES2};')();
+G.STOMP.forEach(x=>words.add(x[0]));G.RHYME.forEach(r=>[r[0],r[2],r[4]].forEach(w=>words.add(w)));G.GUESS.forEach(g=>words.add(g[0]));
+Object.assign(extra,G.LINES2);G.RHYME.forEach(r=>{extra['rhyme:'+r[0]]=`Which one rhymes with ${r[0]}?`;});
+const split=G.GUESS.map(g=>g[0]);
+process.stdout.write(JSON.stringify({pages,words:[...words].sort(),says,lines,extra,split},null,1));
