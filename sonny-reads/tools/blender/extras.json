@@ -1,0 +1,565 @@
+{
+ "grumble0": {
+  "items": [
+   {
+    "t": "fill",
+    "d": "M36 36 L24 8 L50 28Z",
+    "fill": "#ffc95c",
+    "small": 14
+   },
+   {
+    "t": "fill",
+    "d": "M84 36 L96 8 L70 28Z",
+    "fill": "#ffc95c",
+    "small": 14
+   },
+   {
+    "t": "ellipse",
+    "cx": 14,
+    "cy": 78,
+    "rx": 9,
+    "ry": 15,
+    "fill": "#6a4ec4",
+    "rot": 20
+   },
+   {
+    "t": "ellipse",
+    "cx": 106,
+    "cy": 78,
+    "rx": 9,
+    "ry": 15,
+    "fill": "#6a4ec4",
+    "rot": -20
+   },
+   {
+    "t": "ellipse",
+    "cx": 40,
+    "cy": 117,
+    "rx": 14,
+    "ry": 7,
+    "fill": "#6a4ec4",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 80,
+    "cy": 117,
+    "rx": 14,
+    "ry": 7,
+    "fill": "#6a4ec4",
+    "rot": 0
+   },
+   {
+    "t": "body",
+    "d": "M16 92 Q10 60 30 34 Q60 6 90 34 Q110 60 104 92 Q102 112 84 113 Q60 116 36 113 Q18 112 16 92Z",
+    "fill": "#8a6ae0"
+   },
+   {
+    "t": "ellipse",
+    "cx": 30,
+    "cy": 92,
+    "rx": 4.5,
+    "ry": 4.5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 93,
+    "cy": 62,
+    "rx": 3.5,
+    "ry": 3.5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 88,
+    "cy": 98,
+    "rx": 5,
+    "ry": 5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "fill",
+    "d": "M32 70 Q60 71.8 88 70 Q84 80.2 60 80.2 Q36 80.2 32 70Z",
+    "fill": "#2a1240",
+    "small": 9
+   },
+   {
+    "t": "fill",
+    "d": "M38 71 L45 71 L41.5 76.5Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M52 72.5 L59 72.5 L55.5 78.0Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M64 72.5 L71 72.5 L67.5 78.0Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M76 71 L83 71 L79.5 76.5Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   }
+  ],
+  "bevel": 15,
+  "depth": 1,
+  "smooth": 14,
+  "plain": false,
+  "view": [
+   60,
+   60,
+   150
+  ],
+  "round": 3
+ },
+ "grumble1": {
+  "items": [
+   {
+    "t": "fill",
+    "d": "M36 36 L24 8 L50 28Z",
+    "fill": "#ffc95c",
+    "small": 14
+   },
+   {
+    "t": "fill",
+    "d": "M84 36 L96 8 L70 28Z",
+    "fill": "#ffc95c",
+    "small": 14
+   },
+   {
+    "t": "ellipse",
+    "cx": 14,
+    "cy": 78,
+    "rx": 9,
+    "ry": 15,
+    "fill": "#6a4ec4",
+    "rot": 20
+   },
+   {
+    "t": "ellipse",
+    "cx": 106,
+    "cy": 78,
+    "rx": 9,
+    "ry": 15,
+    "fill": "#6a4ec4",
+    "rot": -20
+   },
+   {
+    "t": "ellipse",
+    "cx": 40,
+    "cy": 117,
+    "rx": 14,
+    "ry": 7,
+    "fill": "#6a4ec4",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 80,
+    "cy": 117,
+    "rx": 14,
+    "ry": 7,
+    "fill": "#6a4ec4",
+    "rot": 0
+   },
+   {
+    "t": "body",
+    "d": "M16 92 Q10 60 30 34 Q60 6 90 34 Q110 60 104 92 Q102 112 84 113 Q60 116 36 113 Q18 112 16 92Z",
+    "fill": "#8a6ae0"
+   },
+   {
+    "t": "ellipse",
+    "cx": 30,
+    "cy": 92,
+    "rx": 4.5,
+    "ry": 4.5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 93,
+    "cy": 62,
+    "rx": 3.5,
+    "ry": 3.5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 88,
+    "cy": 98,
+    "rx": 5,
+    "ry": 5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "fill",
+    "d": "M32 70 Q60 74.2 88 70 Q84 93.8 60 93.8 Q36 93.8 32 70Z",
+    "fill": "#2a1240",
+    "small": 9
+   },
+   {
+    "t": "ellipse",
+    "cx": 60,
+    "cy": 88.2,
+    "rx": 14,
+    "ry": 4.199999999999999,
+    "fill": "#ff7a9c",
+    "rot": 0,
+    "lift": 1
+   },
+   {
+    "t": "fill",
+    "d": "M38 71 L45 71 L41.5 78.5Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M52 72.5 L59 72.5 L55.5 80.0Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M64 72.5 L71 72.5 L67.5 80.0Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M76 71 L83 71 L79.5 78.5Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   }
+  ],
+  "bevel": 15,
+  "depth": 1,
+  "smooth": 14,
+  "plain": false,
+  "view": [
+   60,
+   60,
+   150
+  ],
+  "round": 3
+ },
+ "grumble2": {
+  "items": [
+   {
+    "t": "fill",
+    "d": "M36 36 L24 8 L50 28Z",
+    "fill": "#ffc95c",
+    "small": 14
+   },
+   {
+    "t": "fill",
+    "d": "M84 36 L96 8 L70 28Z",
+    "fill": "#ffc95c",
+    "small": 14
+   },
+   {
+    "t": "ellipse",
+    "cx": 14,
+    "cy": 78,
+    "rx": 9,
+    "ry": 15,
+    "fill": "#6a4ec4",
+    "rot": 20
+   },
+   {
+    "t": "ellipse",
+    "cx": 106,
+    "cy": 78,
+    "rx": 9,
+    "ry": 15,
+    "fill": "#6a4ec4",
+    "rot": -20
+   },
+   {
+    "t": "ellipse",
+    "cx": 40,
+    "cy": 117,
+    "rx": 14,
+    "ry": 7,
+    "fill": "#6a4ec4",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 80,
+    "cy": 117,
+    "rx": 14,
+    "ry": 7,
+    "fill": "#6a4ec4",
+    "rot": 0
+   },
+   {
+    "t": "body",
+    "d": "M16 92 Q10 60 30 34 Q60 6 90 34 Q110 60 104 92 Q102 112 84 113 Q60 116 36 113 Q18 112 16 92Z",
+    "fill": "#8a6ae0"
+   },
+   {
+    "t": "ellipse",
+    "cx": 30,
+    "cy": 92,
+    "rx": 4.5,
+    "ry": 4.5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 93,
+    "cy": 62,
+    "rx": 3.5,
+    "ry": 3.5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 88,
+    "cy": 98,
+    "rx": 5,
+    "ry": 5,
+    "fill": "#7b5bd2",
+    "rot": 0
+   },
+   {
+    "t": "fill",
+    "d": "M32 70 Q60 76.7 88 70 Q84 108.1 60 108.1 Q36 108.1 32 70Z",
+    "fill": "#2a1240",
+    "small": 9
+   },
+   {
+    "t": "ellipse",
+    "cx": 60,
+    "cy": 99.1,
+    "rx": 14,
+    "ry": 6.720000000000001,
+    "fill": "#ff7a9c",
+    "rot": 0,
+    "lift": 1
+   },
+   {
+    "t": "fill",
+    "d": "M38 71 L45 71 L41.5 80.6Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M52 72.5 L59 72.5 L55.5 82.1Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M64 72.5 L71 72.5 L67.5 82.1Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   },
+   {
+    "t": "fill",
+    "d": "M76 71 L83 71 L79.5 80.6Z",
+    "fill": "#fff",
+    "small": 6,
+    "lift": 1.6
+   }
+  ],
+  "bevel": 15,
+  "depth": 1,
+  "smooth": 14,
+  "plain": false,
+  "view": [
+   60,
+   60,
+   150
+  ],
+  "round": 3
+ },
+ "cookie": {
+  "items": [
+   {
+    "t": "body",
+    "d": "M50 6 Q68 4 80 16 Q95 28 94 48 Q97 68 82 81 Q70 95 50 94 Q30 96 18 82 Q4 70 6 50 Q4 30 18 18 Q30 5 50 6Z",
+    "fill": "#d9a05b"
+   },
+   {
+    "t": "ellipse",
+    "cx": 22,
+    "cy": 30,
+    "rx": 5,
+    "ry": 4.5,
+    "fill": "#4a2a16",
+    "rot": 10
+   },
+   {
+    "t": "ellipse",
+    "cx": 76,
+    "cy": 26,
+    "rx": 5.5,
+    "ry": 4.95,
+    "fill": "#4a2a16",
+    "rot": 40
+   },
+   {
+    "t": "ellipse",
+    "cx": 84,
+    "cy": 56,
+    "rx": 4.5,
+    "ry": 4.05,
+    "fill": "#4a2a16",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 70,
+    "cy": 82,
+    "rx": 5,
+    "ry": 4.5,
+    "fill": "#4a2a16",
+    "rot": 20
+   },
+   {
+    "t": "ellipse",
+    "cx": 30,
+    "cy": 80,
+    "rx": 5.5,
+    "ry": 4.95,
+    "fill": "#4a2a16",
+    "rot": -20
+   },
+   {
+    "t": "ellipse",
+    "cx": 14,
+    "cy": 56,
+    "rx": 4,
+    "ry": 3.6,
+    "fill": "#4a2a16",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 50,
+    "cy": 14,
+    "rx": 4.5,
+    "ry": 4.05,
+    "fill": "#4a2a16",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 50,
+    "cy": 89,
+    "rx": 3.6,
+    "ry": 3.24,
+    "fill": "#4a2a16",
+    "rot": 0
+   }
+  ],
+  "bevel": 9,
+  "smooth": 12,
+  "plain": false
+ },
+ "egg": {
+  "items": [
+   {
+    "t": "body",
+    "d": "M50 3 Q66 4 77 28 Q87 50 86 64 Q83 97 50 97 Q17 97 14 64 Q13 50 23 28 Q34 4 50 3Z",
+    "fill": "#f5eedf"
+   },
+   {
+    "t": "ellipse",
+    "cx": 27,
+    "cy": 40,
+    "rx": 4,
+    "ry": 4,
+    "fill": "#8fe0b0",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 68,
+    "cy": 24,
+    "rx": 3.4,
+    "ry": 3.4,
+    "fill": "#ffc95c",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 75,
+    "cy": 74,
+    "rx": 4.4,
+    "ry": 4.4,
+    "fill": "#ff8f6b",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 26,
+    "cy": 76,
+    "rx": 4.6,
+    "ry": 4.6,
+    "fill": "#b79cf0",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 44,
+    "cy": 14,
+    "rx": 2.6,
+    "ry": 2.6,
+    "fill": "#ff8f6b",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 52,
+    "cy": 89,
+    "rx": 3.2,
+    "ry": 3.2,
+    "fill": "#8fe0b0",
+    "rot": 0
+   },
+   {
+    "t": "ellipse",
+    "cx": 80,
+    "cy": 52,
+    "rx": 2.4,
+    "ry": 2.4,
+    "fill": "#b79cf0",
+    "rot": 0
+   }
+  ],
+  "bevel": 20,
+  "smooth": 14,
+  "plain": false
+ }
+}

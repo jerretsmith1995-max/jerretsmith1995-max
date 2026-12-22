@@ -6,12 +6,14 @@ Each night takes about five minutes: meet one letter sound, trace it, hunt for i
 
 ## ABC Land
 
-All 26 letters, open any time from the home screen. Each egg hatches a creature drawn *inside* its own letter: the snake is the s, the T-rex is the t. Tapping it switches between the plain letter and the creature, so the picture helps him remember the shape and the sound. Then he traces the big and little letter (numbered start dots and arrows show where to begin), writes it once from memory on a blank page, and feeds Grumble the right letter cookie by sound. A "next" tag points to the easiest letter he hasn't hatched yet, starting with s a t p i n m d.
+All 26 letters, open any time from the home screen. Each egg hatches a creature drawn *inside* its own letter: the snake is the s, the T-rex is the t. Tapping it switches between the plain letter and the creature, so the picture helps him remember the shape and the sound. Then he pulls the creature along the big and little letter, writes it once from memory on a blank page, and feeds Grumble the right letter cookie by sound. **No cheating the tracing.** The creature sits where the pen starts and only moves while his finger follows the real pen path, stroke by stroke in school order. Wander off and it stops and waits, so filling the page with scribble does nothing. Writing from memory is checked by shape: a scribble is wiped with a smile, a near miss brings up a faint letter to copy, and the third real try always counts. A quick tap on Next does not skip a letter page or game; holding it for a second does.
+
+A "next" tag points to the easiest letter he hasn't hatched yet, starting with s a t p i n m d.
 
 ## More to play
 
-- **Creature Park**: his hatched creatures wander a moonlit meadow. Tap one to hear its sound, tap three times to tickle it, drag it anywhere, and tap the grass to grow flowers. **Hide and seek** hides them behind bushes with only the plain letter peeking out, then asks "Where is sss-snake?". **Dance** gets everyone bouncing to a little tune.
-- **Snack time**: a quick review where Grumble asks for letters he has already met. The app keeps track of each letter, brings shaky ones back sooner and known ones back less often (spaced review). Story nights start with three of these.
+- **Creature Park**: his hatched creatures wander a moonlit meadow. Tap one to hear its sound, tap three times to tickle it, drag it anywhere, and tap the grass to grow flowers. **Hide and seek**: everyone runs and hides while the friends count to five, then he finds each one by its sound with only the plain letter peeking out. A wrong guess pops up and says its own letter. It grows from three hiding places to five as he improves. **In the dark** is the same game with his finger as the flashlight. In **My turn to hide** he hides a friend and Grumble looks for it. **Dance** gets everyone bouncing to a little tune.
+- **Snack time**: a quick review where Grumble asks for letters he has already met. The app keeps track of each letter, brings shaky ones back sooner and known ones back less often (spaced review), moving a letter up at most one step a day. Story nights start with three of these.
 - **Write my name**: trace S-o-n-n-y.
 - **Stomp it, Rhyme time, Guess my word**: sound games with no letters. Stomp the parts of a word, find the rhyme, and hear a word split in two ("b... ed") then guess it. These listening skills come before reading.
 
@@ -55,7 +57,9 @@ Why it is built this way:
 
 - `app.html` is the app (page body, styles and script in one file).
 - `audio/` holds the recorded story-friend voices (Night Hero, Grumble and Spark), made with ElevenLabs. If they can't load, the app falls back to the phone's own voice.
-- `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the stroke start points. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
+- `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the pen path of every stroke of all 52 letters. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
+- `art/` holds the 3D pictures (creatures, Grumble, hiding places, the park), rendered in Blender. Eyes are drawn by the app on top so they blink and follow his finger. If a picture can't load, the flat drawing is used.
+- `tools/blender/` makes the art from the flat drawings, and `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
 - `tools/` re-records the voices after a story changes: `manifest.js` lists every line, `record.py` records only lines that are new and reuses the rest.
 - `build.sh` wraps it into `index.html`, a standalone page you can open or host anywhere.
 
