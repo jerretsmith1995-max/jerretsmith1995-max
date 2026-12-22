@@ -1,3 +1,7 @@
 # The family's own book: kept out of this public repository, lives only in the private app
 sonny-reads/book/street/
 __pycache__/
+# Dragon pages that show the whole family: private app only
+sonny-reads/book/dragon-blue-*.webp
+sonny-reads/book/dragon-yellow-*.webp
+sonny-reads/book/dragon-orange-*.webp

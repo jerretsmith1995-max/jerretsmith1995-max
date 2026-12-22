@@ -413,7 +413,7 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .bk{position:absolute;left:50%;top:0;transform:translateX(-50%);touch-action:manipulation;overflow:hidden}
 .bk img,.bk canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bk .two{opacity:0;transition:opacity .7s}.bk.on .two{opacity:1}
-.bk canvas{pointer-events:none}
+.bk canvas,.bk .fly{pointer-events:none}.bk .fly{inset:auto;height:auto;z-index:2}
 .bk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9%;background:linear-gradient(rgba(17,61,66,0),#113d42)}
 .bk.shake{animation:bkshake .5s}
 @keyframes bkshake{20%{margin-left:-7px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:3px}}
@@ -423,7 +423,6 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .bktext p{font-size:27px;line-height:1.35;text-align:center;text-wrap:balance;color:#fff8e8}
 .bktext .bw{font:inherit;color:inherit;padding:1px 3px;border-radius:9px;transition:background .15s}
 .bktext .bw.now,.bktext .bw.lit{background:rgba(255,201,92,.3)}
-.bktext .bw.red{color:#ff8a7d;font-weight:700}
 .bkgold{align-self:center;font-family:var(--read);font-weight:700;font-size:46px;line-height:1.1;color:var(--night);background:var(--glow);border-radius:22px;padding:6px 34px 8px;min-height:64px;box-shadow:0 5px 0 #c98a2c;animation:pulse 1.6s ease-in-out infinite}
 .bkgold:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a2c}
 .bkgold.go2{animation:bkzoom .7s}
@@ -1714,8 +1713,8 @@ const STEP={
    Places are in painting pixels: [word, x, y, half width, half height, which painting (0 both, 1, 2)]. First match wins. */
 const BOOK_SIZE=[1024,1536];
 /* AUDIO-BOOKS: tools/record.py records every line and word in this block */
-const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover',tint:'dragon-tint',low:true,note:'1 dragon awake, 7 still sleeping',more:'Seven more dragons are still full of burps.',pages:[
- {id:'red',art:['dragon-red-1','dragon-red-2'],gold:'fire',look:['dragon','red'],
+const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover',tint:'dragon-tint',low:true,more:'Four more dragons are still full of burps.',pages:[
+ {id:'red',tint:'#ff8a7d',fx:{s:'fire',bits:'ember'},art:['dragon-red-1','dragon-red-2'],gold:'fire',look:['dragon','red'],
   before:'Red dragon, red dragon, open wide! Out comes...',after:'Yum! A toasty marshmallow for Sonny!',ask:'What else is red?',
   mouth:[330,600],tummy:[[400,850,150,195],[385,860,85,185]],fire:[450,565,125,135],cape:[905,860,100,85],
   spots:[['fire',445,570,90,115,2],['marshmallow',535,618,42,38],['moon',851,152,92,92],['house',895,492,62,50],
@@ -1724,7 +1723,31 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['tummy',400,850,135,180,1],['tummy',390,850,75,180,2],['wing',95,690,75,150],['wing',440,650,45,85,1],['tail',190,1020,130,60],['claws',370,1015,50,30],['claws',545,1015,50,30],
    ['dragon',330,760,270,320],['river',690,585,130,65],['mountain',900,415,125,45],['mountain',85,435,90,40],
    ['flowers',55,1000,60,110],['flowers',960,985,75,110],['flowers',620,1080,110,35],['flowers',130,1070,60,40],['flowers',395,1068,40,25],['flowers',650,990,60,30],
-   ['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90]]}
+   ['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90]]},
+ {id:'blue',tint:'#93c9ff',art:['dragon-blue-1','dragon-blue-2'],gold:'water',look:['dragon','blue'],
+  before:'Blue dragon, blue dragon, open wide! Out comes...',after:'The flowers grow! Uh-oh, Dada is soaking wet!',ask:'What else is blue?',
+  mouth:[380,600],tummy:[[410,860,150,190],[318,760,60,130]],fire:[540,740,170,190],cape:[960,690,48,130],glow:[.45,.8,1],stir:[.55,0],
+  fx:{s:'splash',joke:'drip',bits:'wet'},
+  spots:[['can',735,770,80,110,1],['flowers',715,980,105,45,1],['boots',885,1005,52,35],['skirt',893,850,92,110,1],['Momma',885,690,95,170,1],
+   ['star',414,940,18,18,2],['boots',390,1035,62,24,2],['cape',312,960,52,58,2],['Sonny',410,915,95,125,2],['flowers',670,965,160,72,2],['can',792,575,42,62,2],['water',465,630,115,65,2],['water',620,790,95,130,2],['skirt',905,810,85,120,2],['Momma',905,640,90,150,2],['Dada',725,620,95,165,2],
+   ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',190,465,65,55,2],['eyes',300,522,50,28,2],['tongue',325,600,34,34,2],['tummy',318,760,48,110,2],['wing',368,725,35,80,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48],
+   ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
+ {id:'yellow',tint:'#ffe566',art:['dragon-yellow-1','dragon-yellow-2'],gold:'bananas',look:['dragon','yellow'],
+  before:'Yellow dragon, yellow dragon, open wide! Out comes...',after:'A banana for Meadow! Uh-oh, Dada slips on a peel!',ask:'What else is yellow?',
+  mouth:[380,600],tummy:[[410,860,150,190],[385,840,80,170]],fire:[480,300,190,250],cape:[695,890,45,75],glow:[1,.85,.3],stir:[0,1],
+  fx:{s:'pop',joke:'slip',bits:'gold',fly:'fly-banana'},
+  spots:[['toes',765,975,72,28],['star',583,848,22,22,1],['cape',695,895,45,65,1],['Sonny',605,835,75,155,1],['Meadow',820,840,100,160,1],['blanket',800,1000,185,38],
+   ['banana',742,868,42,52,2],['peel',590,488,52,38,2],['boots',540,560,34,48,2],['boots',508,690,42,46,2],['banana',515,775,30,34,2],['cape',678,885,32,65,2],['Sonny',610,850,72,140,2],['Meadow',815,850,92,165,2],['Dada',830,620,190,115,2],['Dada',640,660,115,80,2],['bananas',620,130,115,115,2],['bananas',455,330,180,225,2],
+   ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',195,440,65,55,2],['eyes',290,478,50,28,2],['tongue',312,580,34,34,2],['tummy',385,835,65,150,2],['wing',392,690,36,90,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['claws',540,1015,45,28,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48,1],
+   ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
+ {id:'orange',tint:'#ffb665',art:['dragon-orange-1','dragon-orange-2'],gold:'oranges',look:['dragon','orange'],
+  before:'Orange dragon, orange dragon, open wide! Out comes...',after:'Juice for Momma! Uh-oh, bonk goes Dada\'s head!',ask:'What else is orange?',
+  mouth:[380,600],tummy:[[410,860,150,190],[368,850,75,150]],fire:[570,360,230,190],cape:[960,690,45,130],glow:[1,.62,.2],stir:[0,1],
+  fx:{s:'pop',joke:'bonk',bits:'gold',fly:'fly-orange'},
+  spots:[['leaf',341,440,32,34,1],['glass',690,675,28,42,1],['star',585,840,20,20,1],['boots',585,1005,62,28,1],['cape',662,890,38,70,1],['Sonny',605,850,68,150,1],
+   ['leaf',264,445,34,34,2],['juice',688,668,28,44,2],['star',597,825,18,18,2],['boots',590,995,62,30,2],['cape',487,870,52,75,2],['Sonny',575,840,80,150,2],['boots',885,1005,52,35],['table',740,900,95,125],['skirt',905,830,95,110],['Momma',885,680,95,150],['Dada',728,580,75,145,2],['orange',752,410,32,34,2],['oranges',590,310,215,115,2],['oranges',430,435,105,90,2],['oranges',378,545,50,48,2],
+   ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',185,465,65,55,2],['eyes',285,520,50,28,2],['tongue',308,590,34,34,2],['tummy',368,850,60,130,2],['wing',425,700,45,105,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['claws',480,1015,45,28,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48],
+   ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]}
 ]}};
 /* END-AUDIO-BOOKS */
 /* real sounds, played over the voice; the little browser sounds stand in if they can't load */
@@ -1740,7 +1763,7 @@ async function playSfx(k,vol,other){
 }
 /* the painting, gently alive: tummies breathe, fire flickers, capes sway, whatever he presses swells up */
 const VERT='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
-const FRAG=`precision highp float;varying vec2 v;uniform sampler2D A,B;uniform float t,k,pa,hold;uniform vec4 poke,t1,t2,fire,cape;uniform vec2 mouth;
+const FRAG=`precision highp float;varying vec2 v;uniform sampler2D A,B;uniform float t,k,pa,hold;uniform vec4 poke,t1,t2,fire,cape;uniform vec2 mouth,stir;uniform vec3 glow;
 float m(vec2 p,vec4 e){vec2 d=(p-e.xy)/e.zw;float q=max(0.,1.-dot(d,d));return q*q*(3.-2.*q);}
 vec2 swell(vec2 p,vec4 e,float a){return p-(p-e.xy)*a*m(p,e);}
 void main(){
@@ -1749,10 +1772,10 @@ void main(){
   p.x+=smoothstep(.27,.1,p.y)*smoothstep(.1,.16,distance(p*vec2(1.,1.5),vec2(.831,.1485)))*.004*sin(t*.35+p.y*9.);
   p.x+=smoothstep(.62,.66,p.y)*smoothstep(.76,.7,p.y)*.0016*sin(t*1.4+p.x*45.);
   vec2 a=swell(p,t1,.035*br+hold*.13),b=swell(p,t2,.03*br);
-  float f=m(b,fire);b+=f*vec2(sin(t*9.+b.y*70.),cos(t*8.+b.x*60.))*.0045;
-  vec3 ca=texture2D(A,a).rgb,cb=texture2D(B,b).rgb;cb*=1.+f*.16*sin(t*13.)*sin(t*7.3);
+  float f=m(b,fire);b+=f*vec2(sin(t*9.+b.y*70.),cos(t*8.+b.x*60.))*.0045*stir.x;b.y+=f*.006*sin(t*2.2+b.x*14.)*stir.y;
+  vec3 ca=texture2D(A,a).rgb,cb=texture2D(B,b).rgb;cb*=1.+f*.16*stir.x*sin(t*13.)*sin(t*7.3);
   float d=length((v-mouth)*vec2(1.,1.5)),e=k*1.7-.12,w=k<=0.?0.:k>=1.?1.:smoothstep(e,e-.12,d);
-  vec3 c=mix(ca,cb,w);c+=vec3(1.,.62,.22)*exp(-pow((d-e)/.07,2.))*sin(3.1416*clamp(k,0.,1.))*.75;
+  vec3 c=mix(ca,cb,w);c+=glow*exp(-pow((d-e)/.07,2.))*sin(3.1416*clamp(k,0.,1.))*.75;
   c*=1.+.22*pa*m(v,poke);gl_FragColor=vec4(c,1.);}`;
 let bk=null;
 function painter(cv,imgs,P){
@@ -1765,7 +1788,7 @@ function painter(cv,imgs,P){
   imgs.forEach((im,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
     [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(([a,b])=>g.texParameteri(g.TEXTURE_2D,a,b));g.uniform1i(u(i?'B':'A'),i);});
   const el4=(n,e)=>g.uniform4f(u(n),e[0]/BOOK_SIZE[0],e[1]/BOOK_SIZE[1],e[2]/BOOK_SIZE[0],e[3]/BOOK_SIZE[1]);
-  el4('t1',P.tummy[0]);el4('t2',P.tummy[1]);el4('fire',P.fire);el4('cape',P.cape);g.uniform2f(u('mouth'),P.mouth[0]/BOOK_SIZE[0],P.mouth[1]/BOOK_SIZE[1]);
+  el4('t1',P.tummy[0]);el4('t2',P.tummy[1]);el4('fire',P.fire);el4('cape',P.cape);g.uniform2f(u('stir'),...(P.stir||[1,0]));g.uniform3f(u('glow'),...(P.glow||[1,.62,.22]));g.uniform2f(u('mouth'),P.mouth[0]/BOOK_SIZE[0],P.mouth[1]/BOOK_SIZE[1]);
   const U={t:u('t'),k:u('k'),pa:u('pa'),hold:u('hold')};
   return {draw(s){g.viewport(0,0,cv.width,cv.height);g.uniform1f(U.t,s.t);g.uniform1f(U.k,s.k);g.uniform1f(U.pa,s.pa);g.uniform1f(U.hold,s.hold);el4('poke',s.poke);g.drawArrays(g.TRIANGLE_STRIP,0,4);},
     lost:()=>g.isContextLost(),end(){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}};
@@ -1779,7 +1802,7 @@ const picsOf=P=>P.art.map(a=>`book/${a}.webp`);
 function renderBook(id,n,dir){
   closeBook();stepId++;hush();
   const B=BOOKS[id],P=B.pages[n],root=$('#book'),wide=!!B.size,[BW,BH]=B.size||BOOK_SIZE,fx=P.fx||{},last=n===B.pages.length-1;
-  loadSfx('page',...(wide?[fx.s,fx.then,P.open].filter(Boolean):['burp','fire','rumble']));
+  loadSfx('page',...(wide?[fx.s,fx.then,P.open].filter(Boolean):['burp','rumble',fx.s,fx.joke].filter(Boolean)));
   (progress.books=progress.books||{})[id]={...placeIn(id),at:n};save();
   const me=bk={k:0,to:0,on:false,busy:false,poke:[512,768,1,1],pa:0,hold:0,holding:false,bits:[],raf:0,gl:null};
   root.className='view'+(wide?' pic':'')+(dir>0?' turnin':dir<0?' turnback':'');later(()=>root.classList.remove('turnin','turnback'),450);
@@ -1816,7 +1839,7 @@ function renderBook(id,n,dir){
   const line=which=>{
     const s=P[which],key=`b:${P.id}-${which}`;
     txt.innerHTML='';
-    const p=el(`<p>${s.split(' ').map(w=>clean(w)?`<button class="bw${!wide&&/^red\b/i.test(w)?' red':''}" data-w="${clean(w)}">${w}</button>`:`<span class="bw">${w}</span>`).join(' ')}</p>`);txt.appendChild(p);
+    const p=el(`<p>${s.split(' ').map(w=>clean(w)?`<button class="bw${!wide&&clean(w).toLowerCase()===P.id?`" style="color:${P.tint};font-weight:700`:''}" data-w="${clean(w)}">${w}</button>`:`<span class="bw">${w}</span>`).join(' ')}</p>`);txt.appendChild(p);
     const ws=[...p.children],mark=i=>ws.forEach((x,j)=>x.classList.toggle('now',j===i));
     const seg=()=>{const c=clip(key);return c&&c.times?{at:c.at,t:c.times,url:c.url}:null;};
     const read=done=>{const g=seg(),end=()=>{mark(-1);if(done)done();};
@@ -1864,10 +1887,13 @@ function renderBook(id,n,dir){
         if(fx.then)later(()=>{playSfx(fx.then,.9,sfx.boing);if(fx.m==='bounce')move('stomp');},1050);
         later(()=>{me.busy=false;after();},fx.then?2300:fx.at?2000:1500);if(fx.at)later(()=>{cam.style.transform='';},3400);
       }else{
-        playSfx('burp',1,sfx.roar);later(()=>playSfx('fire',.7,sfx.whoosh),260);
+        playSfx('burp',1,sfx.roar);later(()=>playSfx(fx.s,.75,sfx.whoosh),260);if(fx.joke)later(()=>playSfx(fx.joke,.8,sfx.boing),1250);if(fx.fly)fling(fx.fly);
         me.to=1;pg.classList.add('on');if(!calm){pg.classList.add('shake');later(()=>pg.classList.remove('shake'),550);}
-        later(()=>{me.busy=false;after();},2300);
+        later(()=>{me.busy=false;after();},fx.joke?2500:2300);
       }};
+  /* fruit flies out of the mouth and past his nose */
+  const fling=n=>{if(calm)return;const z=SC();for(let i=0;i<9;i++){const w=90+Math.random()*70,f=el(`<img class="fly" src="book/${n}.webp" alt="" style="width:${w*z}px;left:${(P.mouth[0]-w/2)*z}px;top:${(P.mouth[1]-w/2)*z}px">`);pg.appendChild(f);const dx=(120+Math.random()*620)*z,up=(-520+Math.random()*560)*z,r=(Math.random()-.4)*900;
+    f.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(.6)',opacity:1,offset:.12},{transform:`translate(${dx}px,${up}px) rotate(${r}deg) scale(2.6)`,opacity:1,offset:.85},{transform:`translate(${dx*1.2}px,${up*.9}px) rotate(${r*1.2}deg) scale(3.4)`,opacity:0}],{duration:1050+i*50,delay:140+i*75,easing:'cubic-bezier(.2,.6,.5,1)',fill:'both'}).onfinish=()=>f.remove();}};
     if(!wide){me.holding=true;later(()=>{me.holding=false;},900);}
     say(wordKey(P.gold),P.gold+'!',{onend:()=>later(act,120)});later(act,1900);
   };
@@ -1887,7 +1913,7 @@ function renderBook(id,n,dir){
     const z=SC(),tag=el(`<span class="bktag"><b>${s[0][0]}</b>${s[0].slice(1)}</span>`);pg.appendChild(tag);
     const w=tag.offsetWidth,W=pg.clientWidth;tag.style.left=Math.max(8,Math.min(W-w-8,s[1]*z-w/2))+'px';tag.style.top=Math.max(8,(s[2]-Math.min(s[4],150))*z-(wide?30:58))+'px';
     const id=++tagN;later(()=>{if(id===tagN)tag.remove();},1900);
-    sfx.pop();if(s[0]==='tummy')playSfx('rumble',.7,sfx.boing);if(s[0]==='fire')playSfx('fire',.4,sfx.whoosh);
+    sfx.pop();if(s[0]==='tummy')playSfx('rumble',.7,sfx.boing);if(!wide&&s[0]===P.gold)playSfx(fx.s,.4,sfx.whoosh);if(!wide&&me.on&&s[0]==='Dada'&&fx.joke)playSfx(fx.joke,.7,sfx.boing);
     say(wordKey(s[0]),s[0]);
   };
   let px=0,py=0;
@@ -1906,7 +1932,9 @@ function renderBook(id,n,dir){
     const z=air.width/BW;ax.clearRect(0,0,air.width,air.height);ax.globalCompositeOperation=wide?'source-over':'lighter';
     const dot=(x,y,r,c,a)=>{const q=ax.createRadialGradient(x*z,y*z,0,x*z,y*z,r*z);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);ax.fillStyle=q;ax.fillRect((x-r)*z,(y-r)*z,2*r*z,2*r*z);};
     flies.forEach(f=>{const a=.5+.5*Math.sin(t*1.7*f.s+f.p*3);dot(f.x+Math.sin(t*.5*f.s+f.p)*38,f.y+Math.cos(t*.4*f.s+f.p*2)*26,wide?17:15,'255,214,110',a*(wide?.6:.8));});
-    if(P.fire&&me.on&&me.k>.3&&!calm&&R()<dt*16)me.bits.push({x:P.fire[0]+(R()-.4)*170,y:P.fire[1]+(R()-.5)*120,vx:(R()-.3)*50,vy:-60-R()*90,g:-30,l:1,d:.6,r:5+R()*6,c:'255,150,50'});
+    if(P.fire&&me.on&&me.k>.3&&!calm&&R()<dt*16)me.bits.push(fx.bits==='wet'?{x:P.fire[0]+(R()-.4)*300,y:P.fire[1]+(R()-.3)*260,vx:(R()-.5)*120,vy:-120-R()*120,g:420,l:1,d:.9,r:4+R()*5,c:'170,225,255'}
+      :fx.bits==='gold'?{x:P.fire[0]+(R()-.5)*420,y:P.fire[1]+(R()-.5)*400,vx:0,vy:10,g:10,l:1,d:1,r:4+R()*5,c:'255,232,150'}
+      :{x:P.fire[0]+(R()-.4)*170,y:P.fire[1]+(R()-.5)*120,vx:(R()-.3)*50,vy:-60-R()*90,g:-30,l:1,d:.6,r:5+R()*6,c:'255,150,50'});
     me.bits=me.bits.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=b.g*dt;b.l-=dt*b.d;if(b.l>0)dot(b.x,b.y,b.r*(wide?3:2.4),b.c,b.l);return b.l>0;});
   };
   me.raf=requestAnimationFrame(frame);
