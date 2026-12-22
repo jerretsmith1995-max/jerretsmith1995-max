@@ -1,6 +1,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Sonny's Story Quest</title>
 <meta name="claude:search" content="A bedtime reading app for a preschooler, used on a phone. The first screen is a shelf of big illustrated book covers. In the books a child presses a gold word to make each page happen, taps any word or part of the picture to hear it, and turns pages. Games teach letter sounds, first sounds, blending and spelling with a burping 3D dragon, a flashlight hunt, a flying hero and a word machine. ABC Land hatches letter creatures to trace. Also known as a phonics or learn-to-read game.">
+<link rel="preload" as="image" href="art/rex.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fraunces:opsz,wght,SOFT@9..144,700,100&family=Fredoka:wght@500;600&display=swap">
 <style>
 /* Layout: a one-screen bedtime app in a single phone-width column. Slim header,
@@ -507,11 +508,23 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .bud .face{width:76px;height:76px}
 .buddy .face,.hearf{width:100%;height:100%}.buddy{overflow:hidden}
 .hearf{display:inline-block;width:24px;height:24px;vertical-align:-6px;margin-right:4px}
-/* opening titles */
-.splash{position:fixed;inset:0;z-index:60;background:linear-gradient(#15123a,#3f2c6b 62%,#c9705f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;animation:bye .45s 1.75s forwards;overflow:hidden}
-.splash img{width:min(46vw,210px);animation:flyin 1.1s cubic-bezier(.2,.9,.3,1.1) both}
-.splash b{font-family:var(--title);font-weight:700;font-size:clamp(42px,13vw,72px);line-height:.98;color:#fff8e8;letter-spacing:-.02em;animation:rise .7s .3s both}
-@keyframes flyin{from{transform:translate(-90vw,30vh) rotate(-24deg)}}
+/* opening titles: a T. rex stomps up out of the dark and roars the name in */
+.splash{position:fixed;inset:0;z-index:60;overflow:hidden;color:#fff8e8;text-align:center;background:radial-gradient(circle at 60% 30%,rgba(255,196,120,.55),transparent 46%),linear-gradient(#17123a,#3b2566 48%,#8d3f5c 78%,#1c1236)}
+.splash.out{animation:bye .4s forwards}
+.splash .in{position:absolute;inset:0}.splash.go .in{animation:quake .36s .22s 1,quake .4s .62s 1}.splash.roar .in{animation:quake .3s 3}
+.splash .moon{position:absolute;left:62%;top:9%;width:min(58vw,34vh,340px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 42% 40%,#fff6dc,#ffd998 58%,#f3b871)}
+.splash .rx{position:absolute;left:50%;bottom:9%;height:min(74vh,150vw);aspect-ratio:4/5;margin-left:calc(min(74vh,150vw)*-.43);transform:translateY(72%)}
+.splash.go .rx{animation:stompup .95s cubic-bezier(.3,0,.3,1) forwards}
+.splash .rx i{position:absolute;inset:0;background:url(art/rex.webp) 0 0/500% 100%}
+.splash.roar .rx i{transform:scale(1.05) rotate(-2deg);transform-origin:30% 90%}
+.splash .rx i{transition:transform .14s;transform-origin:30% 90%}
+.splash .fade{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(22,13,46,.86) 56%,#160d2e)}
+.splash b{position:absolute;left:0;right:0;bottom:max(7vh,34px);font-family:var(--title);font-weight:700;font-size:clamp(54px,min(17vw,13vh),104px);line-height:.92;letter-spacing:-.025em;opacity:0;text-shadow:0 5px 0 rgba(22,13,46,.55)}
+.splash.named b{opacity:1;animation:slam .42s cubic-bezier(.2,1.5,.4,1)}
+@media (orientation:landscape) and (max-height:560px){.splash .rx{height:104vh;bottom:-12%;left:26%}.splash .fade{display:none}.splash b{left:48%;bottom:30%}.splash .moon{left:26%}}
+@keyframes stompup{0%{transform:translateY(72%)}26%,40%{transform:translateY(38%)}66%,76%{transform:translateY(7%)}100%{transform:none}}
+@keyframes quake{0%,100%{transform:none}20%{transform:translate(5px,-7px)}40%{transform:translate(-6px,5px)}60%{transform:translate(4px,4px)}80%{transform:translate(-3px,-3px)}}
+@keyframes slam{from{transform:scale(1.7);opacity:0}}
 @keyframes rise{from{transform:translateY(26px);opacity:0}}
 @keyframes bye{to{opacity:0;visibility:hidden}}
 /* ================= sound games ================= */
@@ -613,7 +626,7 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 @media (orientation:landscape) and (max-height:560px){#app.wide{max-width:none}.pic .bktext{margin:0;max-width:none;left:auto}}
 </style>
 
-<div class="splash" aria-hidden="true"><img src="art/sonny.webp" alt=""><b>Story<br>Quest</b></div>
+<div class="splash" aria-hidden="true"><div class="in"><div class="moon"></div><div class="rx"><i></i></div><div class="fade"></div><b>Story<br>Quest</b></div></div>
 <div id="app">
   <section class="view" id="home">
     <div class="sky" id="sky"></div>
@@ -631,7 +644,7 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
   <section class="view" id="book" hidden></section>
 
   <section class="view" id="play" hidden>
-    <div class="turnme"><img src="art/sonny.webp" alt=""><p>Turn the phone upright to play</p></div>
+    <div class="turnme"><img src="art/grumble1.webp" alt=""><p>Turn the phone upright to play</p></div>
     <div class="top">
       <button class="x" id="quit" aria-label="Back to the start">✕</button>
       <div class="bar"><i id="barFill"></i></div>
@@ -1181,7 +1194,17 @@ function renderGames(){
 $('#dock').innerHTML=[['home',ICO.book,'Stories'],['games',ICO.play,'Games'],['abc',ICO.abc,'ABC Land']].map(([v,i,t])=>`<button data-v="${v}">${i}${t}</button>`).join('');
 $('#dock').onclick=e=>{const b=e.target.closest('button');if(b){sfx.pop();show(b.dataset.v);}};
 $('#readerBtn').onclick=pickReader;
-{const sp=$('.splash');if(calm)sp.remove();else{setTimeout(()=>sp.remove(),2250);sp.onpointerdown=()=>sp.remove();}}
+{ // the opening: stomp, stomp, ROAR, blink. A tap makes him roar out loud, then lets you in
+  const sp=$('.splash'),fr=$('.rx i',sp);let T=[],tapped=0,over=false;
+  const at=(ms,fn)=>T.push(setTimeout(fn,ms)),pic=n=>{fr.style.backgroundPosition=n*25+'% 0';};
+  const end=()=>{if(over)return;over=true;T.forEach(clearTimeout);sp.classList.add('out');setTimeout(()=>sp.remove(),420);};
+  const roar=t=>{at(t,()=>pic(1));at(t+60,()=>pic(2));at(t+120,()=>{pic(3);sp.classList.add('roar','named');});at(t+950,()=>{pic(2);sp.classList.remove('roar');});at(t+1020,()=>pic(1));at(t+1090,()=>pic(0));at(t+1330,()=>pic(4));at(t+1450,()=>pic(0));at(t+1700,end);};
+  if(calm)sp.remove();else{
+    const im=new Image();im.src='art/rex.webp';
+    Promise.race([im.decode().then(()=>1),new Promise(r=>setTimeout(r,2600))]).then(ok=>{if(over)return;if(!ok){end();return;}sp.classList.add('go');roar(980);}).catch(end);
+    sp.onclick=()=>{if(tapped++||!sp.classList.contains('go')){end();return;}T.forEach(clearTimeout);T=[];sp.classList.remove('roar');loadSfx('roar');playSfx('roar',.7,sfx.roar);roar(60);};
+  }
+}
 
 /* ---------- ABC Land ---------- */
 function renderAbc(){
