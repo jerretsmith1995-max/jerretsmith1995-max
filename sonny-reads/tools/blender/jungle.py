@@ -108,7 +108,7 @@ if PART=='back':
         tx=trunk(x,y,.17,h,U(-1,1),.3);crown(tx,y,h-.45,1.15,17,FR,(-.35,.8))
     for i in range(80):
         y=U(-3,24);x=U(2.0,11)*(1 if i%2 else -1);crown(x*(1+y*.03),y,U(-.1,.15),U(.45,.95),8,FR if U()<.65 else BR,(.15,.95))
-    for i in range(4): x=U(2.5,7)*(1 if i%2 else -1);y=U(1,12);vine((x-U(1,3),y,U(8,11)),(x+U(1,3),y,U(7,11)),U(1,3.4),U(.02,.05))
+    vine((-6.2,3,9.5),(-3.4,4,8.2),2.2,.045);vine((4.6,3,9.8),(7.0,4,8.4),2.6,.05)
     for i in range(26): x=(1 if i%2 else -1)*U(2.6,8);put(BR[i%5] if i%3 else FR[i%5],(x,U(-1,8),U(6.8,9.5)),(U(-.5,.5),U(.5,1.4),U(0,6.28)),U(.9,1.7))
     sun((math.radians(-62),0,math.radians(8)),5.5,(1,.62,.36));sun((math.radians(48),math.radians(-18),0),.55,(.45,.55,1))
 else:
