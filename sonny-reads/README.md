@@ -53,9 +53,10 @@ The grown-ups page shows which letters he knows, is getting, or is just meeting.
 - `app.html` is the app (page body, styles and script in one file).
 - `audio/` holds the recorded story-friend voices (Night Hero, Grumble and Spark), made with ElevenLabs. If they can't load, the app falls back to the phone's own voice.
 - `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the pen path of every stroke of all 52 letters. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
+- The dragon pages that show the whole family (blue, yellow, orange) are kept out of this repository, so those pages have no pictures here.
 - `art/` holds the 3D pictures (creatures, dragons, the T. rexes, Grumble, hiding places, the park), rendered in Blender. Eyes are drawn by the app on top so they blink and follow his finger. If a picture can't load, the flat drawing is used.
 - `book/` holds the paintings for the picture books, and `audio/sfx/` the sound effects.
-- `tools/blender/` makes the art from the flat drawings (`rex.py` sculpts the T. rex who roars in the title and `hero.py` the caped baby one; `book.py` sculpts the dragons and family used as color guides for the paintings), and `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
+- `tools/blender/` makes the art. For the opening movie, `rex.py` sculpts the T. rex, `movie.py` films him (45 frames, a few per run so memory stays free) and `jungle.py` renders the forest and front leaves; the app plays the frames from `art/movie-0..2.webp`. `hero.py` is the caped baby T. rex, `icons.py` the small game icons, `book.py` the dragons and family used as color guides for the paintings. Letter creatures are sculpted from the flat drawings. `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
 - `tools/` re-records the voices after words change: `manifest.js` lists every line, `record.py` records only lines that are new and reuses the rest, and `sounds.py` cuts the single letter sounds.
 - `build.sh` wraps it into `index.html`, a standalone page you can open or host anywhere.
 

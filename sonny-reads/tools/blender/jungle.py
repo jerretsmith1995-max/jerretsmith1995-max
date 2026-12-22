@@ -18,9 +18,9 @@ def mat(name,col,col2,rough=.45,trans=.0,scale=6):
     b.inputs['Roughness'].default_value=rough;bp=N('ShaderNodeBump');bp.inputs['Strength'].default_value=.5;bp.inputs['Distance'].default_value=.04;L(n.outputs[0],bp.inputs['Height']);L(bp.outputs[0],b.inputs['Normal'])
     surf=b.outputs[0]
     if trans:
-        tr=N('ShaderNodeBsdfTranslucent');tr.inputs[0].default_value=(col2[0]*2.4,col2[1]*2.4,col2[2]*1.4,1) if PART=='back' else (.075,.085,.050,1);a=N('ShaderNodeMixShader');a.inputs[0].default_value=trans;L(surf,a.inputs[1]);L(tr.outputs[0],a.inputs[2]);surf=a.outputs[0]
+        tr=N('ShaderNodeBsdfTranslucent');tr.inputs[0].default_value=(col2[0]*2.4,col2[1]*2.4,col2[2]*1.4,1) if PART=='back' else (.030,.105,.060,1);a=N('ShaderNodeMixShader');a.inputs[0].default_value=trans;L(surf,a.inputs[1]);L(tr.outputs[0],a.inputs[2]);surf=a.outputs[0]
     if PART=='back':
-        cd=N('ShaderNodeCameraData');mr=N('ShaderNodeMapRange');mr.interpolation_type='SMOOTHSTEP';L(cd.outputs['View Distance'],mr.inputs[0]);mr.inputs[1].default_value=FOG0;mr.inputs[2].default_value=FOG1;mr.inputs[4].default_value=.97
+        cd=N('ShaderNodeCameraData');mr=N('ShaderNodeMapRange');mr.interpolation_type='SMOOTHSTEP';L(cd.outputs['View Distance'],mr.inputs[0]);mr.inputs[1].default_value=FOG0;mr.inputs[2].default_value=FOG1;mr.inputs[4].default_value=.88
         em=N('ShaderNodeEmission');L(fogcol(t),em.inputs[0]);a=N('ShaderNodeMixShader');L(mr.outputs[0],a.inputs[0]);L(surf,a.inputs[1]);L(em.outputs[0],a.inputs[2]);surf=a.outputs[0]
     L(surf,t.nodes['Material Output'].inputs[0]);return m
 MX,MY=.56,.70                                                           # where the moon sits in the picture
@@ -100,6 +100,8 @@ if PART=='back':
     for y,k,gap in ((0,3,4.4),(4,4,4.2),(9,6,4.0),(15,8,4.2),(22,11,4.6),(30,15,4.0)):
         for i in range(k):
             sd=1 if i%2 else -1;x=sd*(gap+(i//2)*U(2.3,3.6)+U(0,1.3)+y*.05);r=U(.26,.62)*(1.15 if y<5 else 1)
+            
+            if y>5 and -.10<(x-.6)/(y+9)-.07<.17: x=(.30+U(0,.12))*(y+9)*(1 if i%2 else -1)      # never across the moon
             top=trunk(x,y+U(-1,1),r,U(15,18)+y*.95,-sd*U(-.2,.9))
             if y<16 and U()<.8: crown(x,y-.4,U(.2,.6),U(.8,1.2),9,FR if U()<.6 else BR)
     for x,y,h in ((-3.6,7,5.2),(4.6,12,7.6),(-6.6,13,8.8),(2.9,19,6.2),(-2.7,25,7.5),(7.2,6,6.4),(-8,4,7)):
@@ -110,7 +112,7 @@ if PART=='back':
     for i in range(26): x=(1 if i%2 else -1)*U(2.6,8);put(BR[i%5] if i%3 else FR[i%5],(x,U(-1,8),U(6.8,9.5)),(U(-.5,.5),U(.5,1.4),U(0,6.28)),U(.9,1.7))
     sun((math.radians(-62),0,math.radians(8)),5.5,(1,.62,.36));sun((math.radians(48),math.radians(-18),0),.55,(.45,.55,1))
 else:
-    HT=.62  # dark against the light, with a warm edge;co.location=(0,-6,1.35);co.rotation_euler=(math.radians(90),0,0);cam.lens=36;sc.render.film_transparent=True;bg.inputs[0].default_value=(.13,.11,.34,1);bg.inputs[1].default_value=.38
+    HT=.62;co.location=(0,-6,1.35);co.rotation_euler=(math.radians(90),0,0);cam.lens=36;sc.render.film_transparent=True;bg.inputs[0].default_value=(.13,.11,.34,1);bg.inputs[1].default_value=.38
     for sd in (1,-1):                                                      # tall at the sides, low in the middle
         for i in range(17): x=sd*U(1.1,3.7);crown(x,U(-1.2,1.0),U(-.9,-.45)+.16*abs(x),U(.55,.85),7,FR if i%3 else BR,(.35,1.25))
     for i in range(10): crown(U(-1.6,1.6),U(-1.2,.3),U(-1.05,-.8),U(.45,.6),7,FR if i%2 else BR,(.3,1.0))
