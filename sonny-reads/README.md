@@ -4,6 +4,12 @@ A 12-night bedtime reading adventure for a three-and-a-half-year-old, played on 
 
 Each night takes about five minutes: meet one letter sound, trace it, hunt for it, pick the picture that starts with it, then read a short story starring Sonny, Meadow, Dada and Momma with dragons, dinosaurs and monsters. Every few nights the sounds get pushed together into real words.
 
+## Picture books
+
+Books to read together, one painted page at a time. Each page is two paintings of the same moment: pressing the gold word (**FIRE!**) turns the first into the second. Any word can be pressed to hear it, and pressing anything in the picture shows and says its word. The painting moves gently: tummies breathe, fire flickers and capes sway. *The Dragons Who Burped Colors* has its first page.
+
+To add a page: put the two paintings (same size, same view) in `book/` as WebP, then add an entry to `BOOKS` in `app.html` with its words and the places to press.
+
 ## ABC Land
 
 All 26 letters, open any time from the home screen. Each egg hatches a creature drawn *inside* its own letter: the snake is the s, the T-rex is the t. Tapping it switches between the plain letter and the creature, so the picture helps him remember the shape and the sound. Then he pulls the creature along the big and little letter, writes it once from memory on a blank page, and feeds Grumble the right letter cookie by sound. **No cheating the tracing.** The creature sits where the pen starts and only moves while his finger follows the real pen path, stroke by stroke in school order. Wander off and it stops and waits, so filling the page with scribble does nothing. Writing from memory is checked by shape: a scribble is wiped with a smile, a near miss brings up a faint letter to copy, and the third real try always counts. A quick tap on Next does not skip a letter page or game; holding it for a second does.
@@ -59,7 +65,8 @@ Why it is built this way:
 - `audio/` holds the recorded story-friend voices (Night Hero, Grumble and Spark), made with ElevenLabs. If they can't load, the app falls back to the phone's own voice.
 - `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the pen path of every stroke of all 52 letters. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
 - `art/` holds the 3D pictures (creatures, Grumble, hiding places, the park), rendered in Blender. Eyes are drawn by the app on top so they blink and follow his finger. If a picture can't load, the flat drawing is used.
-- `tools/blender/` makes the art from the flat drawings, and `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
+- `book/` holds the paintings for the picture books, and `audio/sfx/` the burp, fire and tummy sounds.
+- `tools/blender/` makes the art from the flat drawings, (`book.py` sculpts the dragons and family used as color guides for the paintings), and `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
 - `tools/` re-records the voices after a story changes: `manifest.js` lists every line, `record.py` records only lines that are new and reuses the rest.
 - `build.sh` wraps it into `index.html`, a standalone page you can open or host anywhere.
 

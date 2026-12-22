@@ -5,7 +5,7 @@ const cut=(a,b,close)=>{const i=src.indexOf(a),j=src.indexOf(b,i);return src.sli
 const NIGHTS=new Function('return '+cut('const NIGHTS=[','\n];',']'))();
 const SAYS=new Function('return '+cut('const SAYS={','};\n','}'))();
 const BUDDIES=new Function('return '+cut('const BUDDIES={','\n};','}'))();
-const abcSrc=src.slice(src.indexOf('const ABC={'),src.indexOf('const known='));
+const abcSrc=src.slice(src.indexOf('const ABC={'),src.indexOf('/* letter memory'));
 const X=new Function(abcSrc+';return {ABC,abcLine,feedLine,parkLine,YUM,NOPE};')();
 const extra={'l:nope':X.NOPE};X.YUM.forEach((y,n)=>extra['l:yum'+n]=y);
 Object.keys(X.ABC).forEach(L=>{extra['abc:'+L]=X.abcLine(L);extra['feed:'+L]=X.feedLine(L);extra['park:'+L]=X.parkLine(L);});
@@ -23,5 +23,7 @@ const gSrc=src.slice(src.indexOf('/* AUDIO-LINES'),src.indexOf('/* END-AUDIO-LIN
 const G=new Function(gSrc+';return {STOMP,RHYME,GUESS,LINES2};')();
 G.STOMP.forEach(x=>words.add(x[0]));G.RHYME.forEach(r=>[r[0],r[2],r[4]].forEach(w=>words.add(w)));G.GUESS.forEach(g=>words.add(g[0]));
 Object.assign(extra,G.LINES2);G.RHYME.forEach(r=>{extra['rhyme:'+r[0]]=`Which one rhymes with ${r[0]}?`;});
+const BOOKS=new Function(src.slice(src.indexOf('/* AUDIO-BOOKS'),src.indexOf('/* END-AUDIO-BOOKS */'))+';return BOOKS;')();
+Object.values(BOOKS).forEach(b=>b.pages.forEach(p=>{['before','after'].forEach(k=>{extra[`b:${p.id}-${k}`]=p[k];});words.add(p.gold);p.spots.forEach(s=>words.add(s[0].toLowerCase()));}));
 const split=G.GUESS.map(g=>g[0]);
 process.stdout.write(JSON.stringify({pages,words:[...words].sort(),says,lines,extra,split},null,1));

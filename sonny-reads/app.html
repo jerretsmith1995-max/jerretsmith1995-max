@@ -424,6 +424,37 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .art .banner{display:flex}
 .banner .cl{width:74px;height:74px;flex:none}
 .banner .gr{width:104px;height:104px;flex:none}
+/* picture book: one painted page fills the screen, words sit on its dark grass */
+#book{position:fixed;inset:0;z-index:5;background:#113d42;gap:0;overflow:hidden}
+.bk{position:absolute;left:50%;top:0;transform:translateX(-50%);touch-action:manipulation;overflow:hidden}
+.bk img,.bk canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bk .two{opacity:0;transition:opacity .7s}.bk.on .two{opacity:1}
+.bk canvas{pointer-events:none}
+.bk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:9%;background:linear-gradient(rgba(17,61,66,0),#113d42)}
+.bk.shake{animation:bkshake .5s}
+@keyframes bkshake{20%{margin-left:-7px}40%{margin-left:6px}60%{margin-left:-4px}80%{margin-left:3px}}
+.bktop{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));z-index:3}
+.bktop .x{background:rgba(21,19,46,.62);color:var(--ink)}
+.bktext{position:absolute;left:0;right:0;bottom:0;z-index:2;max-width:560px;margin:0 auto;padding:4px 20px max(14px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;justify-content:center}
+.bktext p{font-size:27px;line-height:1.35;text-align:center;text-wrap:balance;color:#fff8e8}
+.bktext .bw{font:inherit;color:inherit;padding:1px 3px;border-radius:9px;transition:background .15s}
+.bktext .bw.now,.bktext .bw.lit{background:rgba(255,201,92,.3)}
+.bktext .bw.red{color:#ff8a7d;font-weight:700}
+.bkgold{align-self:center;font-family:var(--read);font-weight:700;font-size:46px;line-height:1.1;color:var(--night);background:var(--glow);border-radius:22px;padding:6px 34px 8px;min-height:64px;box-shadow:0 5px 0 #c98a2c;animation:pulse 1.6s ease-in-out infinite}
+.bkgold:active{transform:translateY(4px);box-shadow:0 1px 0 #c98a2c}
+.bkgold.go2{animation:bkzoom .7s}
+@keyframes bkzoom{45%{transform:scale(1.35) rotate(-3deg)}}
+.bkrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.bkrow button{background:rgba(255,255,255,.12);color:#fff8e8;border-radius:999px;padding:9px 16px;min-height:44px;font-size:15px}
+.bkask{font-size:15px!important;color:#bfe0d8!important}
+.bktag{position:absolute;z-index:3;background:#fff8e8;color:var(--night);font-family:var(--read);font-weight:700;font-size:34px;line-height:1.1;border-radius:16px;padding:6px 16px 8px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;animation:pop .35s}
+.bktag b{color:#c4442c}
+@media (max-height:619px){.bktext{gap:6px;padding-bottom:8px}.bktext p{font-size:23px;line-height:1.25}.bkgold{font-size:34px;min-height:50px;padding:3px 28px 5px}.bkrow button{padding:6px 14px;min-height:40px;font-size:14px}.bkask{font-size:13px!important}}
+@media (min-width:700px) and (min-height:900px){.bktext p{font-size:38px}.bkgold{font-size:60px}.bkrow button{font-size:19px}.bkask{font-size:19px!important}}
+.newbook{position:relative;border-radius:24px;overflow:hidden;min-height:190px;flex:none;width:100%;text-align:left;border:2px solid var(--glow);background:#2a2658 url(book/dragon-red-1.webp) 50% 45%/cover;display:flex;align-items:flex-end}
+.newbook span{display:block;width:100%;padding:44px 16px 14px;background:linear-gradient(transparent,rgba(21,19,46,.93) 55%)}
+.newbook b{display:block;font-family:var(--display);font-weight:600;font-size:21px;line-height:1.15}
+.newbook i{font-style:normal;font-size:14px;color:#e4dcf5}
 </style>
 
 <div id="app">
@@ -434,6 +465,7 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
     </div>
     <div class="scroll">
       <div class="family" id="family"></div>
+      <button class="newbook" id="newBook"><span><b>The Dragons Who Burped Colors</b><i>New picture book · try the first page</i></span></button>
       <div class="tonight" id="tonight"></div>
       <h3>More to play</h3>
       <div class="more" id="more"></div>
@@ -444,6 +476,8 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
       <button class="link" id="toGrown2">How this works (for grown-ups)</button>
     </div>
   </section>
+
+  <section class="view" id="book" hidden></section>
 
   <section class="view" id="play" hidden>
     <div class="top">
@@ -1041,8 +1075,8 @@ const plain=t=>t.replace(/[*\[\]]/g,'');
 let cur=null,stepId=0;
 /* a timer that belongs to the step on screen: if he moves on, it never fires */
 const later=(fn,ms)=>{const id=stepId;return setTimeout(()=>{if(id===stepId)fn();},ms);};
-const views=['home','play','abc','park','grown'];
-function show(v){hush();stepId++;if(v!=='park'&&park){park.timers.forEach(clearTimeout);park=null;}document.querySelectorAll('.over').forEach(o=>o.remove());views.forEach(id=>{$('#'+id).hidden=id!==v;});if(v==='home')renderHome();if(v==='abc')renderAbc();if(v==='grown')renderGrown();if(v==='park')renderPark();}
+const views=['home','book','play','abc','park','grown'];
+function show(v){hush();stepId++;closeBook();if(v!=='park'&&park){park.timers.forEach(clearTimeout);park=null;}document.querySelectorAll('.over').forEach(o=>o.remove());views.forEach(id=>{$('#'+id).hidden=id!==v;});if(v==='home')renderHome();if(v==='abc')renderAbc();if(v==='grown')renderGrown();if(v==='park')renderPark();}
 
 function renderHome(){
   $('#family').innerHTML=Object.keys(FAMILY).map(k=>`<figure>${avatar(k,64)}<figcaption>${FAMILY[k].name}</figcaption></figure>`).join('');
@@ -1762,6 +1796,163 @@ const STEP={
   }
 };
 
+/* ---------- picture books ----------
+   A page is two paintings of the same moment, before and after. The gold word turns the first into the second.
+   Every part of the picture can be pressed: it pops up and shows and says its word.
+   Places are in painting pixels: [word, x, y, half width, half height, which painting (0 both, 1, 2)]. First match wins. */
+const BOOK_SIZE=[1024,1536];
+/* AUDIO-BOOKS: tools/record.py records every line and word in this block */
+const BOOKS={dragons:{title:'The Dragons Who Burped Colors',pages:[
+ {id:'red',art:['dragon-red-1','dragon-red-2'],gold:'fire',look:['dragon','red'],
+  before:'Red dragon, red dragon, open wide! Out comes...',after:'Yum! A toasty marshmallow for Sonny!',ask:'What else is red?',
+  mouth:[330,600],tummy:[[400,850,150,195],[385,860,85,185]],fire:[450,565,125,135],cape:[905,860,100,85],
+  spots:[['fire',445,570,90,115,2],['marshmallow',535,618,42,38],['moon',851,152,92,92],['house',895,492,62,50],
+   ['boots',757,1015,105,38],['star',769,827,24,22],['cape',905,865,100,90],['stick',640,725,32,75],['Sonny',800,850,118,195],
+   ['horns',260,455,80,55],['eyes',370,535,48,34,1],['eyes',335,510,48,34,2],['cheeks',365,602,92,46,1],['teeth',310,645,60,45,2],
+   ['tummy',400,850,135,180,1],['tummy',390,850,75,180,2],['wing',95,690,75,150],['wing',440,650,45,85,1],['tail',190,1020,130,60],['claws',370,1015,50,30],['claws',545,1015,50,30],
+   ['dragon',330,760,270,320],['river',690,585,130,65],['mountain',900,415,125,45],['mountain',85,435,90,40],
+   ['flowers',55,1000,60,110],['flowers',960,985,75,110],['flowers',620,1080,110,35],['flowers',130,1070,60,40],['flowers',395,1068,40,25],['flowers',650,990,60,30],
+   ['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90]]}
+]}};
+/* END-AUDIO-BOOKS */
+/* real sounds, played over the voice; the little browser sounds stand in if they can't load */
+const boom={};
+function loadSfx(...n){n.forEach(k=>{if(!boom[k])boom[k]=fetch(`audio/sfx/${k}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).catch(()=>null);});}
+async function playSfx(k,vol,other){
+  if(!progress.voice)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    let b=await boom[k];if(b instanceof ArrayBuffer){b=await actx.decodeAudioData(b.slice(0));boom[k]=Promise.resolve(b);}
+    if(!b)throw 0;const s=actx.createBufferSource(),g=actx.createGain();s.buffer=b;g.gain.value=vol||.8;s.connect(g);g.connect(actx.destination);s.start();
+  }catch(e){if(other)other();}
+}
+/* the painting, gently alive: tummies breathe, fire flickers, capes sway, whatever he presses swells up */
+const VERT='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}';
+const FRAG=`precision highp float;varying vec2 v;uniform sampler2D A,B;uniform float t,k,pa,hold;uniform vec4 poke,t1,t2,fire,cape;uniform vec2 mouth;
+float m(vec2 p,vec4 e){vec2 d=(p-e.xy)/e.zw;float q=max(0.,1.-dot(d,d));return q*q*(3.-2.*q);}
+vec2 swell(vec2 p,vec4 e,float a){return p-(p-e.xy)*a*m(p,e);}
+void main(){
+  vec2 p=swell(v,poke,pa*.2);float br=.5+.5*sin(t*1.9);
+  p.x+=m(p,cape)*.006*sin(t*2.1+p.y*34.);
+  p.x+=smoothstep(.27,.1,p.y)*smoothstep(.1,.16,distance(p*vec2(1.,1.5),vec2(.831,.1485)))*.004*sin(t*.35+p.y*9.);
+  p.x+=smoothstep(.62,.66,p.y)*smoothstep(.76,.7,p.y)*.0016*sin(t*1.4+p.x*45.);
+  vec2 a=swell(p,t1,.035*br+hold*.13),b=swell(p,t2,.03*br);
+  float f=m(b,fire);b+=f*vec2(sin(t*9.+b.y*70.),cos(t*8.+b.x*60.))*.0045;
+  vec3 ca=texture2D(A,a).rgb,cb=texture2D(B,b).rgb;cb*=1.+f*.16*sin(t*13.)*sin(t*7.3);
+  float d=length((v-mouth)*vec2(1.,1.5)),e=k*1.7-.12,w=k<=0.?0.:k>=1.?1.:smoothstep(e,e-.12,d);
+  vec3 c=mix(ca,cb,w);c+=vec3(1.,.62,.22)*exp(-pow((d-e)/.07,2.))*sin(3.1416*clamp(k,0.,1.))*.75;
+  c*=1.+.22*pa*m(v,poke);gl_FragColor=vec4(c,1.);}`;
+let bk=null;
+function painter(cv,imgs,P){
+  const g=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return null;
+  const sh=(ty,s)=>{const o=g.createShader(ty);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
+  const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,VERT));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FRAG));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;g.useProgram(pr);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+  const at=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(at);g.vertexAttribPointer(at,2,g.FLOAT,false,0,0);
+  const u=n=>g.getUniformLocation(pr,n);
+  imgs.forEach((im,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,im);
+    [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(([a,b])=>g.texParameteri(g.TEXTURE_2D,a,b));g.uniform1i(u(i?'B':'A'),i);});
+  const el4=(n,e)=>g.uniform4f(u(n),e[0]/BOOK_SIZE[0],e[1]/BOOK_SIZE[1],e[2]/BOOK_SIZE[0],e[3]/BOOK_SIZE[1]);
+  el4('t1',P.tummy[0]);el4('t2',P.tummy[1]);el4('fire',P.fire);el4('cape',P.cape);g.uniform2f(u('mouth'),P.mouth[0]/BOOK_SIZE[0],P.mouth[1]/BOOK_SIZE[1]);
+  const U={t:u('t'),k:u('k'),pa:u('pa'),hold:u('hold')};
+  return {draw(s){g.viewport(0,0,cv.width,cv.height);g.uniform1f(U.t,s.t);g.uniform1f(U.k,s.k);g.uniform1f(U.pa,s.pa);g.uniform1f(U.hold,s.hold);el4('poke',s.poke);g.drawArrays(g.TRIANGLE_STRIP,0,4);},
+    lost:()=>g.isContextLost(),end(){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}};
+}
+function openBook(id,n){show('book');renderBook(BOOKS[id],n||0);}
+function closeBook(){if(!bk)return;cancelAnimationFrame(bk.raf);removeEventListener('resize',bk.fit);if(bk.gl)bk.gl.end();bk=null;$('#book').innerHTML='';}
+function renderBook(B,n){
+  closeBook();const P=B.pages[n],root=$('#book');loadSfx('burp','fire','rumble');
+  const me=bk={k:0,to:0,on:false,busy:false,poke:[512,768,1,1],pa:0,hold:0,holding:false,auto:false,bits:[],raf:0,gl:null};
+  const pg=el(`<div class="bk" role="img" aria-label="${B.title}"><img class="one" src="book/${P.art[0]}.webp" alt="" draggable="false"><img class="two" src="book/${P.art[1]}.webp" alt="" draggable="false"><canvas class="paint" hidden></canvas><canvas class="air"></canvas></div>`);
+  const top=el(`<div class="bktop"><button class="x" aria-label="Close the book">✕</button></div>`),txt=el(`<div class="bktext"></div>`);
+  root.append(pg,top,txt);$('.x',top).onclick=()=>show('home');
+  const cv=$('.paint',pg),air=$('.air',pg),ax=air.getContext('2d'),SC=()=>pg.clientWidth/BOOK_SIZE[0];
+  me.fit=()=>{
+    const W=root.clientWidth,H=root.clientHeight,need=H<620?172:205;                      // the words always get this much room
+    const w=Math.min(W,760,(H-need)/(1.5*.735));pg.style.width=w+'px';pg.style.height=w*1.5+'px';
+    const top_=w*1.5*.735;txt.style.top=top_+'px';
+    const r=Math.min(2,devicePixelRatio||1);[cv,air].forEach(c=>{c.width=Math.round(w*r);c.height=Math.round(w*1.5*r);});
+  };
+  me.fit();addEventListener('resize',me.fit);
+  Promise.all([...pg.querySelectorAll('img')].map(i=>i.decode())).then(()=>{if(bk!==me||calm)return;try{me.gl=painter(cv,[...pg.querySelectorAll('img')],P);cv.hidden=!me.gl;}catch(e){me.gl=null;cv.hidden=true;}}).catch(()=>{});
+  /* words */
+  const wordKey=w=>'w:'+w.toLowerCase();
+  const line=which=>{
+    const s=P[which],key=`b:${P.id}-${which}`;
+    txt.innerHTML='';
+    const p=el(`<p>${s.split(' ').map(w=>`<button class="bw${/^red\b/i.test(w)?' red':''}" data-w="${clean(w)}">${w}</button>`).join(' ')}</p>`);txt.appendChild(p);
+    const ws=[...p.children],mark=i=>ws.forEach((x,j)=>x.classList.toggle('now',j===i));
+    const seg=()=>{const d=recorded();return d&&d.bits[key]&&d.times&&d.times[key]?{at:d.bits[key],t:d.times[key]}:null;},url=()=>`audio/${progress.buddy}/bits.mp3`;
+    const read=done=>{const g=seg(),end=()=>{mark(-1);if(done)done();};
+      if(!g){speak(s,{onend:end});return;}
+      playSeg(url(),g.at[0],g.at[1],{ontime:c=>{let i=-1;g.t.forEach((x,j)=>{if(x&&g.at[0]+x[0]<=c+.05)i=j;});mark(i);},onend:end,onfail:()=>speak(s,{onend:end})});};
+    p.onclick=e=>{const w=e.target.closest('.bw');if(!w||me.busy)return;const g=seg(),t=g&&g.t[ws.indexOf(w)];anim(w,'jump');lightUp(w.dataset.w,true);
+      mark(ws.indexOf(w));const off=()=>mark(-1);if(t)playSeg(url(),g.at[0]+t[0]-.03,g.at[0]+t[1]+.05,{onend:off,onfail:()=>speak(w.dataset.w,{onend:off})});else speak(w.dataset.w,{onend:off});};
+    return read;
+  };
+  const hear=(row,read)=>{const b=el(`<button>${buddy().e} Read it to me</button>`);b.onclick=()=>{if(me.busy)return;me.auto=true;read();};row.appendChild(b);};
+  const before=()=>{
+    me.on=false;me.to=0;pg.classList.remove('on');const read=line('before');
+    const g=el(`<button class="bkgold" aria-label="${P.gold}">${P.gold.toUpperCase()}!</button>`);txt.appendChild(g);g.onclick=()=>go(g);
+    const row=el('<div class="bkrow"></div>');txt.appendChild(row);hear(row,read);return read;
+  };
+  const after=()=>{
+    const read=line('after');
+    const row=el(`<div class="bkrow"><button class="again">↺ Burp again!</button></div>`);hear(row,read);txt.appendChild(row);
+    txt.appendChild(el(`<p class="bkask">Ask: ${P.ask}</p>`));
+    $('.again',row).onclick=()=>{if(me.busy)return;hush();playSfx('rumble',.8,sfx.boing);const r=before();if(me.auto)later(r,700);};
+    if(me.auto)later(read,250);
+  };
+  /* the gold word makes the picture happen */
+  const go=g=>{
+    if(me.busy)return;me.busy=true;g.classList.add('go2');me.pa=0;$('.bktag',pg)&&$('.bktag',pg).remove();
+    let done=false;const burp=()=>{if(done||bk!==me)return;done=true;
+      playSfx('burp',1,sfx.roar);later(()=>playSfx('fire',.7,sfx.whoosh),260);
+      me.on=true;me.to=1;pg.classList.add('on');if(!calm){pg.classList.add('shake');later(()=>pg.classList.remove('shake'),550);}
+      if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){}
+      later(()=>{me.busy=false;after();},2300);};
+    me.holding=true;later(()=>{me.holding=false;},900);
+    say(wordKey(P.gold),P.gold+'!',{onend:()=>later(burp,120)});later(burp,1900);
+  };
+  /* pressing the picture */
+  const lightUp=(w,fromText)=>{
+    const s=P.spots.find(x=>x[0].toLowerCase()===w.toLowerCase()&&(!x[5]||x[5]===(me.on?2:1)));
+    if(s){me.poke=[s[1],s[2],s[3]*1.35,s[4]*1.35];me.pa=1;}
+    if(!fromText)txt.querySelectorAll('.bw').forEach(b=>{if(b.dataset.w.toLowerCase()===w.toLowerCase()){b.classList.add('lit');later(()=>b.classList.remove('lit'),1400);}});
+  };
+  let tagN=0;
+  const press=(x,y)=>{
+    const s=P.spots.find(q=>(!q[5]||q[5]===(me.on?2:1))&&((x-q[1])/q[3])**2+((y-q[2])/q[4])**2<=1);
+    if(!s){for(let i=0;i<5;i++)me.bits.push(spark(x,y));return;}
+    me.poke=[s[1],s[2],s[3]*1.35,s[4]*1.35];me.pa=1;lightUp(s[0]);for(let i=0;i<9;i++)me.bits.push(spark(x,y));
+    pg.querySelectorAll('.bktag').forEach(o=>o.remove());
+    const z=SC(),tag=el(`<span class="bktag"><b>${s[0][0]}</b>${s[0].slice(1)}</span>`);pg.appendChild(tag);
+    const w=tag.offsetWidth,W=pg.clientWidth;tag.style.left=Math.max(8,Math.min(W-w-8,s[1]*z-w/2))+'px';tag.style.top=Math.max(8,(s[2]-Math.min(s[4],150))*z-58)+'px';
+    const id=++tagN;later(()=>{if(id===tagN)tag.remove();},1900);
+    sfx.pop();if(s[0]==='tummy')playSfx('rumble',.7,sfx.boing);if(s[0]==='fire')playSfx('fire',.4,sfx.whoosh);
+    say(wordKey(s[0]),s[0]);
+  };
+  pg.addEventListener('pointerdown',e=>{if(me.busy)return;const r=pg.getBoundingClientRect(),z=SC(),y=(e.clientY-r.top)/z;if(y<1120)press((e.clientX-r.left)/z,y);});
+  /* fireflies, sparkles and embers */
+  const R=Math.random,spark=(x,y)=>({x,y,vx:(R()-.5)*260,vy:-R()*220-40,g:260,l:1,d:1.3,r:4+R()*5,c:'255,226,140'});
+  const flies=[...Array(calm?0:12)].map(()=>({x:R()*1024,y:640+R()*430,p:R()*9,s:.4+R()*.6}));
+  let last=performance.now(),skip=0;
+  const frame=now=>{
+    if(bk!==me)return;me.raf=requestAnimationFrame(frame);if(document.hidden||(skip^=1))return;       // 30 a second is plenty, and kinder to the battery
+    const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
+    me.k+=Math.sign(me.to-me.k)*Math.min(Math.abs(me.to-me.k),dt/(me.to?.75:.55));me.pa=Math.max(0,me.pa-dt*1.1);
+    me.hold+=((me.holding?1:0)-me.hold)*Math.min(1,dt*7);
+    if(me.gl){if(me.gl.lost()){me.gl=null;cv.hidden=true;}else me.gl.draw({t:t%1000,k:me.k,pa:me.pa<=0?0:Math.sin(Math.min(1,me.pa)*Math.PI)*1,hold:me.hold,poke:me.poke});}
+    const z=air.width/1024;ax.clearRect(0,0,air.width,air.height);ax.globalCompositeOperation='lighter';
+    const dot=(x,y,r,c,a)=>{const q=ax.createRadialGradient(x*z,y*z,0,x*z,y*z,r*z);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);ax.fillStyle=q;ax.fillRect((x-r)*z,(y-r)*z,2*r*z,2*r*z);};
+    flies.forEach(f=>{const a=.5+.5*Math.sin(t*1.7*f.s+f.p*3);dot(f.x+Math.sin(t*.5*f.s+f.p)*38,f.y+Math.cos(t*.4*f.s+f.p*2)*26,15,'255,214,110',a*.8);});
+    if(me.on&&me.k>.3&&!calm&&R()<dt*16)me.bits.push({x:P.fire[0]+(R()-.4)*170,y:P.fire[1]+(R()-.5)*120,vx:(R()-.3)*50,vy:-60-R()*90,g:-30,l:1,d:.6,r:5+R()*6,c:'255,150,50'});
+    me.bits=me.bits.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=b.g*dt;b.l-=dt*b.d;if(b.l>0)dot(b.x,b.y,b.r*2.4,b.c,b.l);return b.l>0;});
+  };
+  me.raf=requestAnimationFrame(frame);
+  before();
+}
+
 /* ---------- shared game pieces ---------- */
 function feedRound(host,L,opts){
   opts=opts||{};
@@ -1870,6 +2061,7 @@ function renderGrown(){
     <div class="legend"><span><i style="background:var(--night-2)"></i>Not met yet</span><span><i style="background:var(--ember)"></i>Learning</span><span><i style="background:var(--glow)"></i>Getting there</span><span><i style="background:var(--leaf)"></i>Knows it</span></div>
     <p class="soft">Snack time picks letters he missed or hasn't seen for a while. A letter moves up one step a day at most, and turns green after four right first tries on different days.</p>`);
   card(`<h2>The new games, and why</h2><ul>
+  <li><b>Picture books.</b> For reading together. You read the line, and he presses the gold word to make it happen. He can press any word to hear it, and anything in the picture to see and hear its word. Tap <b>Read it to me</b> if you want the story friend to read.</li>
   <li><b>Creature letters.</b> Each creature is drawn inside its letter, like a snake curled into an s. Letters with the picture built into the shape are remembered better than a picture beside the letter.</li>
   <li><b>Snack time.</b> A short review at the start of each night. Seeing a letter again a day or two later beats seeing it many times in one go.</li>
   <li><b>Tracing.</b> He pulls a creature along the real pen path, stroke by stroke in school order. It only moves while his finger stays on the path, so scribbling does not finish a letter.</li>
@@ -1910,6 +2102,7 @@ function renderGrown(){
   rb.onclick=()=>{if(rb.dataset.sure){progress.done={};progress.abc={};progress.mem={};save();renderGrown();}else{rb.dataset.sure='1';rb.textContent='Tap again to reset';}};
 }
 $('#toGrown').onclick=$('#toGrown2').onclick=()=>show('grown');
+$('#newBook').onclick=()=>openBook('dragons');
 $('#closeGrown').onclick=()=>show('home');
 
 loadArt();

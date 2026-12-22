@@ -73,13 +73,15 @@ def run(j):
         if key in o.get('pages',{}) and os.path.exists(os.path.join(out,k,key+'.mp3')):return j,('reuse',o['pages'][key])
         new_count[0]+=1;return j,('new',tts(v,text))
     if not key.startswith('g:') and key in o.get('bits',{}) and k in old_pcm:
-        a,b=o['bits'][key];return j,(old_pcm[k][int(a*SR):int(b*SR)],None)
+        a,b=o['bits'][key];return j,(old_pcm[k][int(a*SR):int(b*SR)],o.get('times',{}).get(key))
     new_count[0]+=1
     r=tts(v,text);x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
     for attempt in range(1,4):
         if .15<len(x)/SR<limit(key,text):break
         r=tts(v,text,f'retry{attempt}');x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
     split=None
+    if key.startswith('b:'):  # picture book lines: when each word is said, from the start of the clip
+        split=[w and [round(max(0,w[0]-s0/SR),2),round(w[1]-s0/SR,2)] for w in word_times(text,r['alignment'])[0]]
     if key.startswith('g:'):
         al=r['alignment'];ch=[c.lower() for c in al['characters']]
         i=next((n for n,c in enumerate(ch) if c in 'aeiou'),None)
@@ -102,7 +104,8 @@ for (k,v,kind,key,text),r in results:
     else:
         x,split=r;t0=sum(len(b) for b in bits[k])/SR
         d['bits'][key]=[round(t0,2),round(t0+len(x)/SR,2)]
-        if split is not None:d['split'][key]=round(t0+split,3)
+        if key.startswith('b:'):d.setdefault('times',{})[key]=split
+        elif split is not None:d['split'][key]=round(t0+split,3)
         elif key.startswith('g:'):odd.append((k,key,'no split'))
         if len(x)/SR>limit(key,text):odd.append((k,key,'long %.1fs'%(len(x)/SR)))
         bits[k]+=[x,np.zeros(int(.45*SR),dtype=np.int16)]
