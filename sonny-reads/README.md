@@ -19,7 +19,7 @@ They climb in the order children usually learn:
 
 1. **Dragon Blast**: hear a sound, tap its letter, and a dragon burps at it. A wrong letter says its own sound so he can compare.
 2. **Flashlight Hunt**: search the dark park for three things that start with the same sound.
-3. **Hero Zoom**: fly over the letters, hear each sound, squash them together and pick the picture of the word.
+3. **Hero Zoom**: fly a caped baby T. rex over the letters, hear each sound, squash them together and pick the picture of the word.
 4. **Word Machine**: build a word, then change one letter at a time (cat, hat, bat).
 
 Single letter sounds are cut from the start or end of real spoken words, so a *t* is never "tuh".
@@ -53,9 +53,9 @@ The grown-ups page shows which letters he knows, is getting, or is just meeting.
 - `app.html` is the app (page body, styles and script in one file).
 - `audio/` holds the recorded story-friend voices (Night Hero, Grumble and Spark), made with ElevenLabs. If they can't load, the app falls back to the phone's own voice.
 - `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the pen path of every stroke of all 52 letters. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
-- `art/` holds the 3D pictures (creatures, dragons, Sonny, Grumble, hiding places, the park), rendered in Blender. Eyes are drawn by the app on top so they blink and follow his finger. If a picture can't load, the flat drawing is used.
+- `art/` holds the 3D pictures (creatures, dragons, the T. rexes, Grumble, hiding places, the park), rendered in Blender. Eyes are drawn by the app on top so they blink and follow his finger. If a picture can't load, the flat drawing is used.
 - `book/` holds the paintings for the picture books, and `audio/sfx/` the sound effects.
-- `tools/blender/` makes the art from the flat drawings (`book.py` sculpts the dragons and family used as color guides for the paintings), and `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
+- `tools/blender/` makes the art from the flat drawings (`rex.py` sculpts the T. rex who roars in the title and `hero.py` the caped baby one; `book.py` sculpts the dragons and family used as color guides for the paintings), and `tools/strokes.py` works out the pen paths. Each file starts with how to run it.
 - `tools/` re-records the voices after words change: `manifest.js` lists every line, `record.py` records only lines that are new and reuses the rest, and `sounds.py` cuts the single letter sounds.
 - `build.sh` wraps it into `index.html`, a standalone page you can open or host anywhere.
 

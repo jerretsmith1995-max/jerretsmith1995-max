@@ -509,19 +509,19 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .buddy .face,.hearf{width:100%;height:100%}.buddy{overflow:hidden}
 .hearf{display:inline-block;width:24px;height:24px;vertical-align:-6px;margin-right:4px}
 /* opening titles: a T. rex stomps up out of the dark and roars the name in */
-.splash{position:fixed;inset:0;z-index:60;overflow:hidden;color:#fff8e8;text-align:center;background:radial-gradient(circle at 60% 30%,rgba(255,196,120,.55),transparent 46%),linear-gradient(#17123a,#3b2566 48%,#8d3f5c 78%,#1c1236)}
-.splash.out{animation:bye .4s forwards}
-.splash .in{position:absolute;inset:0}.splash.go .in{animation:quake .36s .22s 1,quake .4s .62s 1}.splash.roar .in{animation:quake .3s 3}
-.splash .moon{position:absolute;left:62%;top:9%;width:min(58vw,34vh,340px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 42% 40%,#fff6dc,#ffd998 58%,#f3b871)}
-.splash .rx{position:absolute;left:50%;bottom:9%;height:min(74vh,150vw);aspect-ratio:4/5;margin-left:calc(min(74vh,150vw)*-.43);transform:translateY(72%)}
-.splash.go .rx{animation:stompup .95s cubic-bezier(.3,0,.3,1) forwards}
-.splash .rx i{position:absolute;inset:0;background:url(art/rex.webp) 0 0/500% 100%}
-.splash.roar .rx i{transform:scale(1.05) rotate(-2deg);transform-origin:30% 90%}
-.splash .rx i{transition:transform .14s;transform-origin:30% 90%}
-.splash .fade{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(22,13,46,.86) 56%,#160d2e)}
-.splash b{position:absolute;left:0;right:0;bottom:max(7vh,34px);font-family:var(--title);font-weight:700;font-size:clamp(54px,min(17vw,13vh),104px);line-height:.92;letter-spacing:-.025em;opacity:0;text-shadow:0 5px 0 rgba(22,13,46,.55)}
-.splash.named b{opacity:1;animation:slam .42s cubic-bezier(.2,1.5,.4,1)}
-@media (orientation:landscape) and (max-height:560px){.splash .rx{height:104vh;bottom:-12%;left:26%}.splash .fade{display:none}.splash b{left:48%;bottom:30%}.splash .moon{left:26%}}
+.opening{position:fixed;inset:0;z-index:60;overflow:hidden;color:#fff8e8;text-align:center;background:radial-gradient(circle at 60% 30%,rgba(255,196,120,.55),transparent 46%),linear-gradient(#17123a,#3b2566 48%,#8d3f5c 78%,#1c1236)}
+.opening.out{animation:bye .4s forwards}
+.opening .in{position:absolute;inset:0}.opening.rise .in{animation:quake .36s .22s 1,quake .4s .62s 1}.opening.roar .in{animation:quake .3s 3}
+.opening .moon{position:absolute;left:62%;top:9%;width:min(58vw,34vh,340px);aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 42% 40%,#fff6dc,#ffd998 58%,#f3b871)}
+.opening .rx{position:absolute;left:min(-3px,calc(50vw - min(74vh,150vw)*.43));bottom:9%;height:min(74vh,150vw);aspect-ratio:4/5;transform:translateY(72%)}
+.opening.rise .rx{animation:stompup .95s cubic-bezier(.3,0,.3,1) forwards}
+.opening .rx i{position:absolute;inset:0;background:url(art/rex.webp) 0 0/500% 100%}
+.opening.roar .rx i{transform:scale(1.05) rotate(-2deg);transform-origin:30% 90%}
+.opening .rx i{transition:transform .14s;transform-origin:30% 90%}
+.opening .fade{position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(22,13,46,.86) 56%,#160d2e)}
+.opening b{position:absolute;left:0;right:0;bottom:max(7vh,34px);font-family:var(--title);font-weight:700;font-size:clamp(58px,min(22vw,14vh),132px);line-height:.92;letter-spacing:-.025em;opacity:0;text-shadow:0 5px 0 rgba(22,13,46,.55)}
+.opening.named b{opacity:1;animation:slam .42s cubic-bezier(.2,1.5,.4,1)}
+@media (orientation:landscape) and (max-height:560px){.opening .rx{height:108vh;bottom:-12%;left:-3px}.opening .fade{display:none}.opening b{left:48%;bottom:30%}.opening .moon{left:33%}}
 @keyframes stompup{0%{transform:translateY(72%)}26%,40%{transform:translateY(38%)}66%,76%{transform:translateY(7%)}100%{transform:none}}
 @keyframes quake{0%,100%{transform:none}20%{transform:translate(5px,-7px)}40%{transform:translate(-6px,5px)}60%{transform:translate(4px,4px)}80%{transform:translate(-3px,-3px)}}
 @keyframes slam{from{transform:scale(1.7);opacity:0}}
@@ -560,7 +560,8 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .zl{position:absolute;top:38%;width:96px;height:112px;margin:-56px 0 0 -48px;font-weight:700;font-size:92px;line-height:100px;text-align:center;color:rgba(255,255,255,.62);transition:color .2s,transform .3s,left .6s cubic-bezier(.3,1.3,.5,1)}
 .zl.lit{color:#fff;transform:scale(1.12);text-shadow:0 5px 0 #e08a2c,0 0 22px rgba(255,220,120,.9);-webkit-text-stroke:0}
 .zpath{position:absolute;left:9%;right:9%;top:67%;height:0;border-top:7px dotted rgba(255,255,255,.75)}
-.zh{position:absolute;top:67%;width:132px;margin:-74px 0 0 -66px;z-index:3;pointer-events:none;transform:rotate(38deg);filter:drop-shadow(0 8px 6px rgba(10,40,90,.35))}
+.zh{position:absolute;top:67%;width:172px;margin:-46px 0 0 -98px;z-index:3;pointer-events:none;transform:rotate(-5deg);filter:drop-shadow(0 8px 6px rgba(10,40,90,.35))}
+.zh.yay{top:0;width:128px;margin:6px 0 0 -64px;transform:none}
 .zh img{width:100%;display:block;animation:bobb 1.6s ease-in-out infinite}
 .zh.zip{transition:left .55s cubic-bezier(.5,0,.3,1)}
 .zpick{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:10px;justify-content:center;z-index:4;padding:0 10px}
@@ -612,7 +613,7 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .bend p{max-width:32ch;color:#e6dcfa;font-size:17px}
 .bend .big{max-width:330px}
 .bend .q{min-height:50px;padding:0 22px;border-radius:999px;background:rgba(255,255,255,.14);font-size:17px;color:#fff8e8}
-@media (max-height:619px){.pic .bktext p{font-size:21px}.cover .ct{padding-top:14px}.htop h1{font-size:25px}.big{min-height:54px;font-size:20px}#dock button{min-height:48px}.bknav .ar{width:48px;height:48px}.arena{min-height:270px}.bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:48px}.dino{width:160px;height:160px}.a-mach{padding:6px 8px 10px}.mbox{min-height:140px;margin-top:38px;padding-bottom:14px;gap:6px}.mbox .gr{width:88px;height:88px;top:-50px;margin-left:-44px}.mwin{width:84px;height:64px;font-size:42px;line-height:64px;border-radius:18px}.ms{width:54px;height:58px;font-size:42px;line-height:50px;border-radius:16px}.mt{padding-top:10px}.mt button{width:54px;height:54px;font-size:36px;line-height:44px}#play .foot .go{min-height:50px;padding:10px}.zl{font-size:74px;line-height:84px;height:92px;width:80px;margin:-46px 0 0 -40px}.zh{width:104px;margin:-58px 0 0 -52px}.zpick button{max-width:84px;font-size:44px;border-radius:20px}}
+@media (max-height:619px){.pic .bktext p{font-size:21px}.cover .ct{padding-top:14px}.htop h1{font-size:25px}.big{min-height:54px;font-size:20px}#dock button{min-height:48px}.bknav .ar{width:48px;height:48px}.arena{min-height:270px}.bub{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:48px}.dino{width:160px;height:160px}.a-mach{padding:6px 8px 10px}.mbox{min-height:140px;margin-top:38px;padding-bottom:14px;gap:6px}.mbox .gr{width:88px;height:88px;top:-50px;margin-left:-44px}.mwin{width:84px;height:64px;font-size:42px;line-height:64px;border-radius:18px}.ms{width:54px;height:58px;font-size:42px;line-height:50px;border-radius:16px}.mt{padding-top:10px}.mt button{width:54px;height:54px;font-size:36px;line-height:44px}#play .foot .go{min-height:50px;padding:10px}.zl{font-size:74px;line-height:84px;height:92px;width:80px;margin:-46px 0 0 -40px}.zh{width:140px;margin:-38px 0 0 -80px}.zh.yay{width:88px;margin:2px 0 0 -44px}.zpick button{max-width:84px;font-size:44px;border-radius:20px}}
 @media (min-width:700px){.bento{grid-template-columns:repeat(3,1fr)}.small{grid-template-columns:repeat(3,minmax(0,1fr))}.gcard{min-height:210px}.gcard.wide2{min-height:260px}.htop h1{font-size:42px}.pic .bktext p{font-size:34px}}
 @media (min-width:700px){.gcard.g-machine,.gcard.g-park{grid-column:auto}.bento .g-blast{grid-column:span 2}.g-blast .pic{left:4%!important;width:230px!important;height:230px!important}}
 .turnme{display:none}
@@ -626,7 +627,7 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 @media (orientation:landscape) and (max-height:560px){#app.wide{max-width:none}.pic .bktext{margin:0;max-width:none;left:auto}}
 </style>
 
-<div class="splash" aria-hidden="true"><div class="in"><div class="moon"></div><div class="rx"><i></i></div><div class="fade"></div><b>Story<br>Quest</b></div></div>
+<div class="opening" aria-hidden="true"><div class="in"><div class="moon"></div><div class="rx"><i></i></div><div class="fade"></div><b>Story<br>Quest</b></div></div>
 <div id="app">
   <section class="view" id="home">
     <div class="sky" id="sky"></div>
@@ -1182,7 +1183,7 @@ function renderGames(){
   const b=el('<div class="bento"></div>');root.appendChild(b);
   [[`<button class="gcard wide2 g-blast" id="gBlast"><span class="pic" style="left:-6px;bottom:20px;width:200px;height:200px;background:url(art/dragon-red.webp) 66.666% 0/400% 100%"></span><span class="lt" style="right:34px;top:18px;width:82px;height:82px;font-size:48px;padding-bottom:5px">s</span><span class="lt" style="right:112px;top:62px;width:58px;height:58px;font-size:34px;padding-bottom:4px">m</span><span class="lt" style="right:22px;top:106px;width:48px;height:48px;font-size:28px;padding-bottom:3px">t</span><b>Dragon Blast</b><span class="d">Hear a sound, burp at its letter</span></button>`,()=>startSound('blast')],
    [`<button class="gcard g-torch" id="gTorch"><span class="pic" style="left:44%;top:16%;width:42%;aspect-ratio:1">${pal('m')}</span><b>Flashlight Hunt</b><span class="d">Find the things that start the same</span></button>`,()=>startSound('torch')],
-   [`<button class="gcard g-zoom" id="gZoom"><img class="pic" src="art/sonny.webp" alt="" style="width:66%;left:20%;top:2%;transform:rotate(32deg)"><b>Hero Zoom</b><span class="d">Fly over the letters to read</span></button>`,()=>startSound('zoom')],
+   [`<button class="gcard g-zoom" id="gZoom"><img class="pic" src="art/hero-fly.webp" alt="" style="width:94%;left:3%;top:13%;transform:rotate(-9deg)"><b>Hero Zoom</b><span class="d">Fly over the letters to read</span></button>`,()=>startSound('zoom')],
    [`<button class="gcard g-machine" id="gMachine"><img class="pic" src="art/grumble2.webp" alt="" style="width:74%;left:13%;top:-4%"><b>Word Machine</b><span class="d">Build a word, then change it</span></button>`,()=>startSound('machine')],
    [`<button class="gcard g-park" id="gPark"><b>Creature Park</b><span class="d">${got?`${got} friend${got>1?'s':''} and hide and seek`:'Hatch an egg first'}</span></button>`,()=>show(got?'park':'abc')]].forEach(([h,fn])=>b.appendChild(add2(h,fn)));
   root.appendChild(el('<h2 class="gtitle">More to play</h2>'));
@@ -1195,14 +1196,14 @@ $('#dock').innerHTML=[['home',ICO.book,'Stories'],['games',ICO.play,'Games'],['a
 $('#dock').onclick=e=>{const b=e.target.closest('button');if(b){sfx.pop();show(b.dataset.v);}};
 $('#readerBtn').onclick=pickReader;
 { // the opening: stomp, stomp, ROAR, blink. A tap makes him roar out loud, then lets you in
-  const sp=$('.splash'),fr=$('.rx i',sp);let T=[],tapped=0,over=false;
+  const sp=$('.opening'),fr=$('.rx i',sp);let T=[],tapped=0,over=false;
   const at=(ms,fn)=>T.push(setTimeout(fn,ms)),pic=n=>{fr.style.backgroundPosition=n*25+'% 0';};
   const end=()=>{if(over)return;over=true;T.forEach(clearTimeout);sp.classList.add('out');setTimeout(()=>sp.remove(),420);};
   const roar=t=>{at(t,()=>pic(1));at(t+60,()=>pic(2));at(t+120,()=>{pic(3);sp.classList.add('roar','named');});at(t+950,()=>{pic(2);sp.classList.remove('roar');});at(t+1020,()=>pic(1));at(t+1090,()=>pic(0));at(t+1330,()=>pic(4));at(t+1450,()=>pic(0));at(t+1700,end);};
   if(calm)sp.remove();else{
     const im=new Image();im.src='art/rex.webp';
-    Promise.race([im.decode().then(()=>1),new Promise(r=>setTimeout(r,2600))]).then(ok=>{if(over)return;if(!ok){end();return;}sp.classList.add('go');roar(980);}).catch(end);
-    sp.onclick=()=>{if(tapped++||!sp.classList.contains('go')){end();return;}T.forEach(clearTimeout);T=[];sp.classList.remove('roar');loadSfx('roar');playSfx('roar',.7,sfx.roar);roar(60);};
+    Promise.race([im.decode().then(()=>1),new Promise(r=>setTimeout(r,2600))]).then(ok=>{if(over)return;if(!ok){end();return;}sp.classList.add('rise');roar(980);}).catch(end);
+    sp.onclick=()=>{if(tapped++||!sp.classList.contains('rise')){end();return;}T.forEach(clearTimeout);T=[];sp.classList.remove('roar');loadSfx('roar');playSfx('roar',.7,sfx.roar);roar(60);};
   }
 }
 
@@ -2015,7 +2016,7 @@ Object.assign(STEP,{
   },
   zoom(s){
     const w=s.w,ls=[...w],n=ls.length;
-    const ask=add(`<p class="ask">Fly over the letters</p>`),A=add(`<div class="arena a-zoom"><div class="zpath"></div>${ls.map((c,i)=>`<button class="zl" style="left:${20+60*i/(n-1)}%">${c}</button>`).join('')}<div class="zh" style="left:10%"><img src="art/sonny.webp" alt="Sonny flying" draggable="false"></div></div>`);
+    const ask=add(`<p class="ask">Fly over the letters</p>`),A=add(`<div class="arena a-zoom"><div class="zpath"></div>${ls.map((c,i)=>`<button class="zl" style="left:${20+60*i/(n-1)}%">${c}</button>`).join('')}<div class="zh" style="left:10%"><img src="art/hero-fly.webp" alt="Baby T. rex flying" draggable="false"></div></div>`);
     const H=$('.zh',A),Z=[...A.querySelectorAll('.zl')],X=i=>.2+.6*i/(n-1);let at=.1,lit=0,wait=0,down=false,fin=false;loadSfx('swish');
     later(()=>s.first?say('l:zoom',SOUNDLINES['l:zoom']):sfx.whoosh(),350);
     Z.forEach((z,i)=>z.onclick=()=>{if(fin||i<lit){anim(z,'jump');snd(ls[i]);}});
@@ -2040,11 +2041,11 @@ Object.assign(STEP,{
         shuffle([w,near[0],near[near.length-1]]).forEach(x=>{const b=el(`<button aria-label="${x}">${PIX[x]}</button>`);b.onclick=()=>{
           if(done){say('w:'+x,x);return;}
           if(x!==w){miss++;sfx.nope();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');say('w:'+x,x,{onend:()=>later(()=>quick(),250)});return;}
-          done=true;b.classList.add('yes');sfx.chime();burst(b,'⭐');H.classList.remove('zip');H.firstChild.src='art/sonny-yay.webp';H.style.transform='none';put(.5);H.style.top='15%';anim(H.firstChild,'jump');say('w:'+w,w);ready();};box.appendChild(b);});
+          done=true;b.classList.add('yes');sfx.chime();burst(b,'⭐');H.classList.remove('zip');H.firstChild.src='art/hero-yay.webp';H.classList.add('yay');put(.5);anim(H.firstChild,'jump');say('w:'+w,w);ready();};box.appendChild(b);});
         A.appendChild(box);
       }),450);
     }
-    cue(`Pull Sonny along slowly. Each letter says its sound as he passes: "${ls.join('... ')}". Then squash them together and pick the picture. If blending is still hard, you say the sounds and he guesses the word. Many children need until four or five for this.`);
+    cue(`Pull the little T. rex along slowly. Each letter says its sound as it passes: "${ls.join('... ')}". Then squash them together and pick the picture. If blending is still hard, you say the sounds and he guesses the word. Many children need until four or five for this.`);
   },
   machine(s){
     const C=s.c;let k=0,slots=[],busy=false;loadSfx('machine','pop');
@@ -2161,7 +2162,7 @@ function renderGrown(){
   card(`<h2>The sound games, in order</h2><p class="soft">They follow the order children usually learn in. Stay on one for weeks if he likes it.</p><ul>
   <li><b>Dragon Blast.</b> Hear a sound, find its letter. A wrong letter says its own sound, so he can compare.</li>
   <li><b>Flashlight Hunt.</b> Find three things that start with the same sound.</li>
-  <li><b>Hero Zoom.</b> Fly Sonny over the letters, hear each sound, squash them together, and pick the picture of the word. This is real reading.</li>
+  <li><b>Hero Zoom.</b> Fly the baby T. rex over the letters, hear each sound, squash them together, and pick the picture of the word. This is real reading.</li>
   <li><b>Word Machine.</b> Build a word, then change one letter at a time: cat, hat, bat.</li>
   <li><b>Listen first.</b> Please play a few letter sounds yourself in Dragon Blast. They are cut from real spoken words, but your ear is the judge.</li></ul>`);
   card(`<h2>Everything else, and why</h2><ul>
