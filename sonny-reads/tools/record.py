@@ -13,6 +13,7 @@ for "guess my word" clips the moment the first sound ends).
 import json,sys,os,re,base64,hashlib,time,subprocess,urllib.request,urllib.error
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
+from sounds import SOUND,cut
 man,vids,cache,out=json.load(open(sys.argv[1])),json.load(open(sys.argv[2])),sys.argv[3],sys.argv[4]
 SR=44100;MODEL='eleven_multilingual_v2'
 os.makedirs(cache,exist_ok=True)
@@ -58,11 +59,12 @@ old_pcm={k:pcm(open(os.path.join(out,k,'bits.mp3'),'rb').read()) for k in vids i
 jobs=[]
 for k,v in vids.items():
     os.makedirs(os.path.join(out,k),exist_ok=True)
-    for p in man['pages']:jobs.append((k,v,'page',p['id'],p['text']))
+    for p in man.get('pages',[]):jobs.append((k,v,'page',p['id'],p['text']))
     for w in man['words']:jobs.append((k,v,'bit','w:'+w,w[0].upper()+w[1:]+'.'))
-    for s in man['says']:jobs.append((k,v,'bit','s:'+s,s))
-    for n,l in man['lines'][k].items():jobs.append((k,v,'bit','l:'+n,l))
+    for s in man.get('says',[]):jobs.append((k,v,'bit','s:'+s,s))
+    for n,l in man.get('lines',{}).get(k,{}).items():jobs.append((k,v,'bit','l:'+n,l))
     for key,l in man.get('extra',{}).items():jobs.append((k,v,'bit',key,l))
+    for L in man.get('sounds',''):jobs.append((k,v,'bit','p:'+L,SOUND[L][0].capitalize()+'.'))
     for w in man.get('split',[]):jobs.append((k,v,'bit','g:'+w,w[0].upper()+w[1:]+'.'))
 limit=lambda key,text:2.2 if key[0] in 'wg' else 1.6+len(text)*.16
 new_count=[0]
@@ -75,6 +77,8 @@ def run(j):
     if not key.startswith('g:') and key in o.get('bits',{}) and k in old_pcm:
         a,b=o['bits'][key];return j,(old_pcm[k][int(a*SR):int(b*SR)],o.get('times',{}).get(key))
     new_count[0]+=1
+    if key.startswith('p:'):
+        r=tts(v,text);return j,(cut(key[2],pcm(base64.b64decode(r['audio_base64'])),r['alignment'])[0],None)
     r=tts(v,text);x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
     for attempt in range(1,4):
         if .15<len(x)/SR<limit(key,text):break

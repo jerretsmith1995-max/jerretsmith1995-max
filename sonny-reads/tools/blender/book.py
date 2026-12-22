@@ -153,7 +153,7 @@ def person(who,pose):
         if baby:
             pr=[];tube([(s*7,-4,7),(s*14,-14,6),(s*17,-22,6)],(7.5,6),pr,8);blob(pr,K['leg'],1.0);sph((s*17,-25,8),(5,4.5,6),K['skin'])
         else:
-            horn((s*7.5*h,0,bz-8*h),(0,0,-1),6.6*h,leg-2,K['leg'],tip=.92);sph((s*8*h,-4*h,4*h),(6.6*h,10*h,4.6*h),'#4a3226' if who!='sonny' else '#ffc93c')
+            horn((s*7.5*h,0,bz-8*h),(0,0,-1),6.6*h,leg-2+(6 if who=='sonny' else 0),K['leg'],tip=.92);sph((s*8*h,-4*h,4*h),(6.6*h,10*h,4.6*h),'#4a3226' if who!='sonny' else '#ffc93c')
     if who=='sonny':
         me=bpy.data.meshes.new('s');pts=[(math.sin(i*math.pi/5)*(8 if i%2==0 else 3.6),math.cos(i*math.pi/5)*(8 if i%2==0 else 3.6)) for i in range(10)]
         me.from_pydata([(x,0,z) for x,z in pts]+[(0,0,0)],[],[(10,i,(i+1)%10) for i in range(10)]);o=bpy.data.objects.new('s',me);bpy.context.collection.objects.link(o);o.location=(0,-14.6,bz+3);o.rotation_euler.x=-.12
