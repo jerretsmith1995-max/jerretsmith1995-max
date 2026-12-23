@@ -1709,7 +1709,7 @@ const STEP={
    Places are in painting pixels: [word, x, y, half width, half height, which painting (0 both, 1, 2)]. First match wins. */
 const BOOK_SIZE=[1024,1536];
 /* AUDIO-BOOKS: tools/record.py records every line and word in this block */
-const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover',tint:'dragon-tint',low:true,more:'Four more dragons are still full of burps.',pages:[
+const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover',tint:'dragon-tint',low:true,pages:[
  {id:'red',tint:'#ff8a7d',fx:{s:'fire',bits:'ember'},art:['dragon-red-1','dragon-red-2'],gold:'fire',look:['dragon','red'],
   before:'Red dragon, red dragon, open wide! Out comes...',after:'Yum! A toasty marshmallow for Sonny!',ask:'What else is red?',
   mouth:[330,600],tummy:[[400,850,150,195],[385,860,85,185]],fire:[450,565,125,135],cape:[905,860,100,85],
@@ -1743,7 +1743,39 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
   spots:[['leaf',341,440,32,34,1],['glass',690,675,28,42,1],['star',585,840,20,20,1],['boots',585,1005,62,28,1],['cape',662,890,38,70,1],['Sonny',605,850,68,150,1],
    ['leaf',264,445,34,34,2],['juice',688,668,28,44,2],['star',597,825,18,18,2],['boots',590,995,62,30,2],['cape',487,870,52,75,2],['Sonny',575,840,80,150,2],['boots',885,1005,52,35],['table',740,900,95,125],['skirt',905,830,95,110],['Momma',885,680,95,150],['Dada',728,580,75,145,2],['orange',752,410,32,34,2],['oranges',590,310,215,115,2],['oranges',430,435,105,90,2],['oranges',378,545,50,48,2],
    ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',185,465,65,55,2],['eyes',285,520,50,28,2],['tongue',308,590,34,34,2],['tummy',368,850,60,130,2],['wing',425,700,45,105,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['claws',480,1015,45,28,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48],
-   ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]}
+   ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
+ {id:'green',tint:'#8fe86a',art:['dragon-green-1','dragon-green-2'],gold:'slime',look:['dragon','green'],
+  before:'Green dragon, green dragon, open wide! Out comes...',after:'Whee! Sonny slides! Uh-oh, Dada is stuck!',ask:'What else is green?',
+  mouth:[380,600],tummy:[[410,860,150,190],[345,830,95,150]],fire:[480,660,140,140],cape:[950,775,65,85],glow:[.6,1,.25],stir:[.35,1],
+  fx:{s:'slime',joke:'squelch',bits:'slime',fly:'fly-slime'},
+  spots:[['star',797,815,20,20,1],['boots',735,945,42,40,1],['boots',885,925,38,32,1],['cape',945,790,65,80,1],['Sonny',800,810,115,165,1],
+   ['star',598,908,20,20,2],['boots',472,1008,72,50,2],['cape',735,905,70,58,2],['Sonny',625,850,105,130,2],['Dada',850,630,120,165,2],['bubbles',475,594,34,28,2],['bubbles',535,630,24,20,2],['bubbles',565,695,24,20,2],['bubbles',145,1062,50,38,2],['tongue',335,612,32,28,2],['slime',465,650,115,75,2],['slime',560,750,42,80,2],['slime',860,820,160,75,2],['slime',800,960,130,50,2],['slime',300,1085,290,50,2],
+   ['horns',215,455,68,52,2],['eyes',328,525,45,28,2],['tummy',350,830,85,130,2],['claws',365,968,60,32,2],['claws',478,945,35,24,2],['tail',185,985,115,52,2],['wing',100,690,75,150,2],['wing',393,675,36,60,2],['dragon',290,770,240,310,2],['river',650,605,80,45,2],
+   ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
+ {id:'purple',tint:'#d3a6ff',art:['dragon-purple-1','dragon-purple-2'],gold:'poison',look:['dragon','purple'],
+  before:'Purple dragon, purple dragon, open wide! Out comes...',after:'So stinky! The monster runs away! No, Dada! Poison is yucky!',ask:'What else is purple?',
+  mouth:[360,600],tummy:[[410,860,150,190],[335,860,85,150]],fire:[560,300,190,220],cape:[850,715,85,32],glow:[.75,.4,1],stir:[.15,1],
+  fx:{s:'gas',joke:'pop',bits:'gas',fly:'fly-bubble'},
+  spots:[['eye',798,784,44,46,1],['tooth',783,848,14,14,1],['foot',720,945,38,42,1],['foot',840,1020,38,26,1],['monster',835,865,130,180,1],
+   ['bubble',545,570,30,30,2],['bubble',652,358,26,26,2],['bubble',495,105,22,22,2],['bubble',275,290,24,24,2],['bubble',747,232,20,20,2],['star',521,830,18,18,2],['boots',528,985,88,36,2],['cape',620,860,48,45,2],['Sonny',540,810,95,130,2],['eye',928,793,38,38,2],['tongue',912,860,24,24,2],['monster',885,860,130,155,2],['boots',695,948,82,34,2],['Dada',715,700,110,240,2],['tongue',290,612,32,38,2],['poison',595,220,135,125,2],['poison',500,365,120,85,2],['poison',410,500,75,85,2],
+   ['horns',178,465,65,45,2],['eyes',285,508,48,30,2],['tummy',335,860,70,130,2],['claws',325,992,62,32,2],['claws',432,985,32,24,2],['tail',165,1000,110,45,2],['wing',95,690,85,150,2],['wing',357,700,40,85,2],['dragon',265,780,215,320,2],
+   ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
+ {id:'white',tint:'#ffffff',art:['dragon-white-1','dragon-white-2'],gold:'snow',look:['dragon','white'],
+  before:'White dragon, white dragon, open wide! Out comes...',after:'A snowman for Meadow! Uh-oh, Dada is a snowman too!',ask:'What else is white?',
+  mouth:[380,600],tummy:[[410,860,150,190],[352,740,50,120]],fire:[590,340,210,230],cape:[905,722,40,36],glow:[.85,.95,1],stir:[0,1],
+  fx:{s:'snow',joke:'flump',bits:'snow',fly:'fly-snow'},
+  spots:[['mittens',705,790,32,40,1],['mittens',918,815,36,40,1],['buttons',785,905,16,48,1],['boots',715,985,40,40,1],['boots',825,985,45,42,1],['hat',870,745,62,55,1],['Meadow',800,860,115,165,1],
+   ['snowflake',468,160,36,36,2],['snowflake',600,245,42,46,2],['snowflake',617,388,32,32,2],['snowflake',477,463,30,30,2],['snowflake',688,337,28,28,2],['snowflake',412,316,24,24,2],['snowflake',330,264,20,20,2],['carrot',633,858,22,14,2],['snowman',605,905,75,85,2],['mittens',752,838,46,36,2],['buttons',778,920,14,28,2],['boots',715,985,38,38,2],['boots',825,985,44,42,2],['hat',885,740,60,60,2],['Meadow',800,860,110,165,2],['Dada',715,570,70,75,2],['Dada',750,720,140,130,2],['tongue',347,597,30,30,2],['snow',520,1045,430,42,2],['snow',600,330,200,215,2],['snow',480,520,85,70,2],
+   ['horns',208,460,62,45,2],['eyes',330,495,48,24,2],['tummy',352,740,45,110,2],['claws',372,1002,34,26,2],['claws',452,985,35,24,2],['tail',190,1005,135,48,2],['wing',95,680,80,150,2],['wing',430,690,52,110,2],['dragon',280,780,225,310,2],['river',590,625,70,30,2],
+   ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90,1],['flowers',975,975,45,70,1],['flowers',130,1070,75,35,1],['flowers',395,1068,40,25,1],['flowers',610,1085,85,28,1],['flowers',915,1075,55,30,1],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
+ {id:'black',tint:'#ffa45e',ink:'color:#17131f;font-weight:700;text-shadow:2px 0px 0 #fff1d2,-2px 0px 0 #fff1d2,0px 2px 0 #fff1d2,0px -2px 0 #fff1d2,1.5px 1.5px 0 #fff1d2,-1.5px 1.5px 0 #fff1d2,1.5px -1.5px 0 #fff1d2,-1.5px -1.5px 0 #fff1d2',art:['dragon-black-1','dragon-black-2'],gold:'lava',look:['dragon','black'],
+  before:'Black dragon, black dragon, open wide! Out comes...',after:'Dada is warm again! Uh-oh! The floor is lava! Jump, Dada, jump!',ask:'What else is black?',
+  mouth:[380,600],tummy:[[410,860,150,190],[345,850,60,150]],fire:[440,800,110,230],cape:[785,885,50,85],glow:[1,.5,.15],stir:[.55,.6],
+  fx:{s:'lava',joke:'jump',bits:'ember'},
+  spots:[['star',687,847,20,20,1],['boots',685,1012,82,36,1],['cape',790,890,42,75,1],['Sonny',690,850,95,170,1],['snow',860,612,60,35,1],['snow',890,1035,100,22,1],['boots',900,1005,75,32,1],['Dada',900,800,100,230,1],
+   ['star',666,767,18,18,2],['boots',658,848,48,42,2],['cape',758,760,46,55,2],['Sonny',690,740,85,130,2],['boots',890,845,56,42,2],['Dada',885,690,130,170,2],['rock',668,940,92,38,2],['rock',897,945,96,38,2],['tongue',335,612,30,28,2],['lava',395,665,50,60,2],['lava',450,790,52,120,2],['lava',500,940,52,80,2],['lava',760,1005,270,40,2],
+   ['horns',250,455,78,52,2],['eyes',370,535,46,32,2],['tummy',345,840,50,130,2],['claws',400,1012,90,36,2],['tail',210,1010,120,48,2],['wing',95,700,80,150,2],['wing',455,680,38,95,2],['dragon',300,770,220,320,2],['river',630,600,120,48,2],
+   ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]}
 ]}};
 /* END-AUDIO-BOOKS */
 /* real sounds, played over the voice; the little browser sounds stand in if they can't load */
@@ -1835,7 +1867,7 @@ function renderBook(id,n,dir){
   const line=which=>{
     const s=P[which],key=`b:${P.id}-${which}`;
     txt.innerHTML='';
-    const p=el(`<p>${s.split(' ').map(w=>clean(w)?`<button class="bw${!wide&&clean(w).toLowerCase()===P.id?`" style="color:${P.tint};font-weight:700`:''}" data-w="${clean(w)}">${w}</button>`:`<span class="bw">${w}</span>`).join(' ')}</p>`);txt.appendChild(p);
+    const p=el(`<p>${s.split(' ').map(w=>clean(w)?`<button class="bw${!wide&&clean(w).toLowerCase()===P.id?`" style="${P.ink||`color:${P.tint};font-weight:700`}`:''}" data-w="${clean(w)}">${w}</button>`:`<span class="bw">${w}</span>`).join(' ')}</p>`);txt.appendChild(p);
     const ws=[...p.children],mark=i=>ws.forEach((x,j)=>x.classList.toggle('now',j===i));
     const seg=()=>{const c=clip(key);return c&&c.times?{at:c.at,t:c.times,url:c.url}:null;};
     const read=done=>{const g=seg(),end=()=>{mark(-1);if(done)done();};
@@ -1929,6 +1961,9 @@ function renderBook(id,n,dir){
     const dot=(x,y,r,c,a)=>{const q=ax.createRadialGradient(x*z,y*z,0,x*z,y*z,r*z);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);ax.fillStyle=q;ax.fillRect((x-r)*z,(y-r)*z,2*r*z,2*r*z);};
     flies.forEach(f=>{const a=.5+.5*Math.sin(t*1.7*f.s+f.p*3);dot(f.x+Math.sin(t*.5*f.s+f.p)*38,f.y+Math.cos(t*.4*f.s+f.p*2)*26,wide?17:15,'255,214,110',a*(wide?.6:.8));});
     if(P.fire&&me.on&&me.k>.3&&!calm&&R()<dt*16)me.bits.push(fx.bits==='wet'?{x:P.fire[0]+(R()-.4)*300,y:P.fire[1]+(R()-.3)*260,vx:(R()-.5)*120,vy:-120-R()*120,g:420,l:1,d:.9,r:4+R()*5,c:'170,225,255'}
+      :fx.bits==='slime'?{x:P.fire[0]+(R()-.3)*260,y:P.fire[1]+(R()-.4)*220,vx:(R()-.4)*90,vy:-90-R()*90,g:420,l:1,d:.9,r:5+R()*6,c:'150,255,70'}
+      :fx.bits==='gas'?{x:P.fire[0]+(R()-.5)*320,y:P.fire[1]+(R()-.2)*340,vx:(R()-.5)*50,vy:-45-R()*50,g:-12,l:1,d:.55,r:7+R()*9,c:'205,140,255'}
+      :fx.bits==='snow'?{x:R()*BW,y:R()*620,vx:(R()-.5)*50,vy:60+R()*70,g:8,l:1,d:.28,r:4+R()*6,c:'235,245,255'}
       :fx.bits==='gold'?{x:P.fire[0]+(R()-.5)*420,y:P.fire[1]+(R()-.5)*400,vx:0,vy:10,g:10,l:1,d:1,r:4+R()*5,c:'255,232,150'}
       :{x:P.fire[0]+(R()-.4)*170,y:P.fire[1]+(R()-.5)*120,vx:(R()-.3)*50,vy:-60-R()*90,g:-30,l:1,d:.6,r:5+R()*6,c:'255,150,50'});
     me.bits=me.bits.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=b.g*dt;b.l-=dt*b.d;if(b.l>0)dot(b.x,b.y,b.r*(wide?3:2.4),b.c,b.l);return b.l>0;});

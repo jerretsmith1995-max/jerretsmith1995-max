@@ -5,7 +5,8 @@ Usage:  node tools/manifest.js > manifest.json
 voices.json maps hero/monster/dragon to ElevenLabs voice ids. The API key is
 sent by the environment; set XI_API_KEY to send one yourself.
 
-Lines already in audio/ are reused, so only new lines cost characters.
+Lines already in audio/ are kept as they are and new ones are added to the end of
+bits.mp3 without re-compressing it, so only new lines cost characters.
 Output: audio/<friend>/<page>.mp3, audio/<friend>/bits.mp3 and audio/index.json
 (word timings for each page, where each short clip sits inside bits.mp3, and
 for "guess my word" clips the moment the first sound ends).
@@ -95,6 +96,33 @@ def run(j):
             lo,hi=(.07,.15) if ch[0] in 'bcdghkpt' else (.12,.3)
             split=min(hi,max(lo,split))
     return j,(x,split)
+if set(old_pcm)==set(vids) and not man.get('pages'):
+    todo=[j for j in jobs if j[3] not in old[j[0]]['bits']]
+    print(len(todo),'new clips,',sum(len(j[4]) for j in todo),'characters',flush=True)
+    if '--dry' in sys.argv:sys.exit()
+    with ThreadPoolExecutor(3) as ex:fresh=list(ex.map(run,todo))
+    for k in vids:
+        mine=[(j,r) for j,r in fresh if j[0]==k]
+        if not mine:continue
+        gap=np.zeros(int(.45*SR),dtype=np.int16);parts=[gap];at=len(gap);spans={}
+        for (k_,v,kind,key,text),(x,split) in mine:
+            spans[key]=(at,at+len(x),split);parts+=[x,gap];at+=len(x)+len(gap)
+            if len(x)/SR>limit(key,text):print('long:',k,key,round(len(x)/SR,1))
+        add=np.concatenate(parts);f=os.path.join(out,k,'bits.mp3');tmp=os.path.join(cache,k);n0=len(old_pcm[k])
+        subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','pipe:0','-b:a','64k',tmp+'.add.mp3'],input=add.tobytes(),check=True)
+        open(tmp+'.txt','w').write(f"file '{os.path.abspath(f)}'\nfile '{os.path.abspath(tmp)}.add.mp3'\n")
+        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',tmp+'.txt','-c','copy',tmp+'.new.mp3'],check=True)
+        y=pcm(open(tmp+'.new.mp3','rb').read());m=n0-3000
+        assert np.abs(y[:m].astype(int)-old_pcm[k][:m].astype(int)).max()<=2,'old clips moved'
+        # line the new clips up by ear: where does the first one start in the joined file?
+        first=lambda a:int(np.where(np.abs(a.astype(int))>500)[0][0]);shift=n0-2000+first(y[n0-2000:])-first(add)
+        d=old[k]
+        for key,(a,b,split) in spans.items():
+            t0=(a+shift)/SR;d['bits'][key]=[round(t0,2),round((b+shift)/SR,2)]
+            if key.startswith('b:'):d.setdefault('times',{})[key]=split
+            elif split is not None:d['split'][key]=round(t0+split,3)
+        os.replace(tmp+'.new.mp3',f)
+    json.dump(old,open(idx_path,'w'),separators=(',',':'));print('added',len(fresh),'clips');sys.exit()
 with ThreadPoolExecutor(3) as ex:results=list(ex.map(run,jobs))
 bits={k:[] for k in vids};odd=[];index={}
 for (k,v,kind,key,text),r in results:
