@@ -339,17 +339,11 @@ svg[data-alive].held{animation:dangle .5s ease-in-out infinite}
 /* ---------- v7: pulling a creature along the pen path, hold to skip, tips ---------- */
 button{touch-action:manipulation}
 .cookie{touch-action:none}
+.rider[hidden]{display:none}
 .rider{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3}
-.rider.glide{transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
 .rider.cheer{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .rider .cl{position:absolute;width:84px;height:84px;left:-42px;top:-66px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.45));transition:top .15s}
-.rider.held .cl{top:-88px}
-.rider i{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;border:4px solid var(--glow);background:rgba(255,201,92,.25);animation:ring 1.3s ease-in-out infinite}
-.rider.held i{animation:none;transform:scale(1.15);background:rgba(255,201,92,.4)}
-.rider.cheer i{display:none}
 @keyframes ring{0%,100%{transform:scale(.85)}50%{transform:scale(1.2)}}
-.wnote{min-height:24px;color:var(--glow)}
-.wnote:empty{display:none}
 .go.hold{background:linear-gradient(90deg,var(--line) 50%,var(--panel) 50%) 100% 0/200% 100%;animation:holdfill 1.2s linear forwards}
 @keyframes holdfill{to{background-position:0 0}}
 .go.nudge{animation:wob .3s}
@@ -996,7 +990,7 @@ function loadArt(){
   }).catch(()=>{}));
 }
 const grumble=()=>ART.grumble||GRUMBLE;
-/* ---------- pen paths: following a letter, and checking one he wrote ---------- */
+/* ---------- pen paths: where each stroke starts and which way it goes ---------- */
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function penPaths(L,size){
   return STROKES[L].map(f=>{const p=[],d=[0];for(let i=0;i<f.length;i+=2)p.push({x:f[i]*size,y:f[i+1]*size});for(let i=1;i<p.length;i++)d.push(d[i-1]+dist(p[i],p[i-1]));return {p,d,len:d[d.length-1]};});
@@ -1005,55 +999,10 @@ function pathAt(q,s){
   if(q.p.length<2)return q.p[0];s=Math.max(0,Math.min(q.len,s));let i=1;while(i<q.d.length-1&&q.d[i]<s)i++;
   const t=(s-q.d[i-1])/(q.d[i]-q.d[i-1]||1),a=q.p[i-1],b=q.p[i];return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
 }
-/* The creature moves only while the finger moves along the path, close to it, in the right direction.
-   Stray outside the corridor and it is dropped; he has to touch it again. Each drop makes the corridor a little kinder. */
-function follower(paths,size){
-  const k=size/290;let last=null,off=null,budget=0;
-  const F={at:0,s:0,held:false,done:false,drops:0,
-    pos:()=>pathAt(paths[Math.min(F.at,paths.length-1)],F.s),
-    release(){F.held=false;},
-    grab(f){
-      if(F.done)return false;const r=F.pos();if(dist(f,r)>46*k)return false;
-      if(paths[F.at].len<1)return next();
-      F.held=true;last=f;off={x:r.x-f.x,y:r.y-f.y,w:1};budget=12*k;return 'held';
-    },
-    move(f){
-      if(!F.held||F.done)return null;
-      const total=dist(f,last),n=Math.max(1,Math.ceil(total/(4*k))),from=last;last=f;
-      for(let i=1;i<=n;i++){
-        const step=total/n;off.w=Math.max(0,off.w-step/(50*k));budget=Math.min(36*k,budget+step*1.6);
-        const g={x:from.x+(f.x-from.x)*i/n+off.x*off.w,y:from.y+(f.y-from.y)*i/n+off.y*off.w},q=paths[F.at];
-        let best=F.s,cost=dist(pathAt(q,F.s),g);
-        for(let s=F.s+2*k;s<=Math.min(q.len,F.s+budget);s+=2*k){const c=dist(pathAt(q,s),g)+.15*(s-F.s);if(c<cost){cost=c;best=s;}}
-        budget-=best-F.s;F.s=best;
-        if(q.len-F.s<9*k)return next();
-        if(dist(pathAt(q,F.s),g)>(31+Math.min(9,F.drops*2))*k){F.held=false;F.drops++;return 'drop';}
-      }
-      return 'move';
-    }};
-  function next(){F.held=false;F.at++;F.s=0;F.drops=0;if(F.at>=paths.length){F.done=true;return 'done';}return 'stroke';}
-  return F;
-}
-/* Is what he wrote this letter? Compares shapes, whatever their size or place. Kind to wobbles, not fooled by scribbles. */
-function scoreLetter(strokes,L,size){
-  const even=(ps,step)=>{const o=[];ps.forEach(p=>{o.push(p[0]);for(let i=1;i<p.length;i++){const n=Math.ceil(dist(p[i],p[i-1])/step);for(let j=1;j<=n;j++)o.push({x:p[i-1].x+(p[i].x-p[i-1].x)*j/n,y:p[i-1].y+(p[i].y-p[i-1].y)*j/n});}});return o;};
-  const long=ps=>ps.reduce((t,p)=>t+p.reduce((u,q,i)=>u+(i?dist(q,p[i-1]):0),0),0);
-  const unit=pts=>{const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=Math.max(x1-x0,y1-y0,1),w=Math.max(x1-x0,m*.4),h=Math.max(y1-y0,m*.4);
-    return {m,pts:pts.map(p=>({x:(p.x-(x0+x1)/2)/w,y:(p.y-(y0+y1)/2)/h}))};};
-  const model=penPaths(L,size).map(q=>q.p),a=unit(even(strokes,3)),b=unit(even(model,3)),ink=long(strokes)/a.m,want=long(model)/b.m;
-  if(a.m<size*.2)return 'tiny';
-  if(ink>want*1.9+.5)return 'scribble';
-  // a point matches when the letter passes close by, heading roughly the same way
-  const slope=ps=>ps.forEach((p,i)=>{let u=p,v=p;for(let j=i;j>=Math.max(0,i-9);j--){if(j<i&&dist(ps[j],ps[j+1])>.09)break;u=ps[j];}for(let j=i;j<=Math.min(ps.length-1,i+9);j++){if(j>i&&dist(ps[j],ps[j-1])>.09)break;v=ps[j];}p.a=dist(u,v)<.05?null:Math.atan2(v.y-u.y,v.x-u.x);});
-  slope(a.pts);slope(b.pts);
-  const same=(p,q)=>p.a==null||q.a==null||Math.abs(Math.sin(p.a-q.a))<.8;
-  const share=(x,y)=>x.filter(p=>y.some(q=>dist(p,q)<.17&&same(p,q))).length/x.length;
-  return share(b.pts,a.pts)>=.74&&share(a.pts,b.pts)>=.7?'good':'almost';
-}
-function letterShape(c,L,size,color,keep){
+function letterShape(c,L,size,color,keep,edge){
   if(!keep)c.clearRect(0,0,size,size);
   c.font=`700 ${Math.round(size*.82)}px Andika, "Comic Sans MS", sans-serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=color;
-  const m=c.measureText(L);c.fillText(L,size/2,size/2+((m.actualBoundingBoxAscent||size*.5)-(m.actualBoundingBoxDescent||0))/2);
+  const m=c.measureText(L),y=size/2+((m.actualBoundingBoxAscent||size*.5)-(m.actualBoundingBoxDescent||0))/2;if(edge)c.strokeText(L,size/2,y);c.fillText(L,size/2,y);
 }
 
 /* ---------- family ---------- */
@@ -1096,7 +1045,7 @@ const STOMP=[['sun','☀️','sun'],['dog','🐶','dog'],['taco','🌮','ta-co']
 const RHYME=[['cat','🐱','hat','🎩','sun','☀️'],['dog','🐶','frog','🐸','cake','🎂'],['bee','🐝','tree','🌳','fish','🐟'],['moon','🌙','spoon','🥄','car','🚗'],['snake','🐍','cake','🎂','bus','🚌'],['star','⭐','car','🚗','hat','🎩'],['mouse','🐭','house','🏠','pig','🐷'],['bear','🐻','chair','🪑','duck','🦆'],['goat','🐐','boat','⛵','shoe','👟'],['sock','🧦','clock','⏰','bed','🛏️']];
 const GUESS=[['dog','🐶'],['sun','☀️'],['cat','🐱'],['pig','🐷'],['fish','🐟'],['bed','🛏️'],['hat','🎩'],['bus','🚌'],['moon','🌙'],['duck','🦆']];
 const LINES2={'l:snack':'Snack time! Grumble wants some letter cookies!','l:guess':'Listen carefully. Can you guess my word?','l:write':'Now you try. Make it all by yourself!','l:name':"Let's write your name, Sonny!",'l:nameDone':'You wrote your name! Sonny!','l:night':'Goodnight, Sonny. Sweet dreams.','l:park':'Welcome to Creature Park! Tap a creature to say hello.','l:tickle0':'Hee hee hee! That tickles!','l:tickle1':'Ha ha ha! Stop, stop!','l:tickle2':'Ooh! Wiggly giggly!','l:hide':'Hide and seek! Everybody hide!','l:found':'You found me!','l:dance':'Dance party! Everybody dance!',
-  'l:trace':'Put your finger on me, and pull me along!','l:lift':'Oops! Come back to me. Put your finger on me again.','l:scribble':'Whoa, that is a super scribble! Now make just one letter.','l:almost':'So close! Look at the letter, and try one more time.',
+  
   'l:count':'Close your eyes! One. Two. Three. Four. Five. Ready or not, here we come!','l:torch':'It is so dark! Shine your flashlight to find them.','l:notme':'Hee hee! Not me!','l:allfound':'We found everybody! Hooray!',
   'l:youhide':'Your turn to hide a friend! Drag one behind something, and Grumble will look for it.','l:seek1':'Hmm. Are you in here? Nope!','l:seek2':'Are you behind this one? Nope!','l:gotcha':'Found you! You are so good at hiding!'};
 /* END-AUDIO-LINES */
@@ -1550,77 +1499,62 @@ const cue=(txt)=>{const d=add(`<details class="cue"${progress.tips?' open':''}><
 const pic=(k,size)=>k.who?avatar(k.who,size):`<span class="pic">${k.e}</span>`;
 
 const STEP={
-  /* A creature sits where the pen starts. He pulls it along the real pen path; ink only appears behind it.
-     Scribbling does nothing: leave the path and the creature lets go and waits. */
+  /* Free drawing: he doodles anywhere, and when most of the letter is colored in it lights up. He can keep doodling after. */
   trace(s,N){
     const L=s.ch||N.letter,low=L.toLowerCase(),big=L!==low;
     if(s.name!=null)add(`<div class="namestrip" aria-label="Sonny">${[...'Sonny'].map((c,i)=>`<span class="${i<s.name?'lit':i===s.name?'now':''}">${c}</span>`).join('')}</div>`);
-    add(`<p class="ask">Pull the ${nameOf(low)} along the ${big?'big':'little'} <span class="hl">${L}</span></p>`);
-    const size=Math.min(stage.clientWidth-6,300),dpr=Math.min(window.devicePixelRatio||1,3),k=size/290;
-    const wrap=add(`<div class="trace" style="width:${size+6}px;height:${size+6}px"><canvas width="${size*dpr}" height="${size*dpr}" style="width:${size}px;height:${size}px"></canvas><div class="rider"><i></i><span class="cl">${CR(low)}</span></div></div>`);
+    add(`<p class="ask">Color in the ${big?'big':'little'} <span class="hl">${L}</span> with your finger</p>`);
+    const size=Math.min(stage.clientWidth-6,300),dpr=Math.min(window.devicePixelRatio||1,3);
+    const wrap=add(`<div class="trace" style="width:${size+6}px;height:${size+6}px"><canvas width="${size*dpr}" height="${size*dpr}" style="width:${size}px;height:${size}px"></canvas><div class="rider"><span class="cl">${CR(low)}</span></div></div>`);
     const again=add(`<button class="mini">Start again</button>`);
-    cue(`He puts his finger on the ${nameOf(low)} and drags it along the dots, in the order the letter is written at school. If he wanders off, it stops and waits where he left it, so scribbling won't finish the letter. Wobbly is fine. If he gets stuck, put your finger over his.`);
-    const cv=$('canvas',wrap),ctx=cv.getContext('2d'),rider=$('.rider',wrap);
-    const layer=()=>{const c=document.createElement('canvas');c.width=c.height=size*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);return [c,x];};
-    const [glyph,gx]=layer(),[ink,ix]=layer(),[mix,mx]=layer();ctx.scale(dpr,dpr);
-    const css=getComputedStyle(document.documentElement),glow=css.getPropertyValue('--glow').trim(),paper=css.getPropertyValue('--ink').trim();
-    const paths=penPaths(L,size),CRUMB=24*k,SCALE=[0,2,4,5,7,9,11,12];
-    let F,hue=Math.random()*360,pid=null,lastSaid=0,crumbs=0,queued=false,used=false;
-    const tell=(key,gap)=>{const t=Date.now();if(t-lastSaid<gap)return;lastSaid=t;say(key,LINES2[key],{who:low});};
-    function drawGlyph(){letterShape(gx,L,size,paper);}
-    function draw(){
-      queued=false;ctx.clearRect(0,0,size,size);
-      if(F.done){ctx.save();letterShape(ctx,L,size,glow);ctx.restore();return;}
-      ctx.globalAlpha=.24;ctx.drawImage(glyph,0,0,size,size);ctx.globalAlpha=1;
-      mx.globalCompositeOperation='source-over';mx.clearRect(0,0,size,size);mx.drawImage(ink,0,0,size,size);mx.globalCompositeOperation='destination-in';mx.drawImage(glyph,0,0,size,size);
-      ctx.drawImage(mix,0,0,size,size);
-      const q=paths[F.at],r=F.pos();
-      for(let d=(Math.floor(F.s/CRUMB)+1)*CRUMB;d<q.len;d+=CRUMB){const p=pathAt(q,d),near=d-F.s<CRUMB*3;ctx.globalAlpha=near?1:.55;ctx.fillStyle=near?glow:paper;ctx.beginPath();ctx.arc(p.x,p.y,(near?5:3.4)*k,0,7);ctx.fill();}
-      ctx.globalAlpha=1;
-      if(q.len>40*k&&q.len-F.s>44*k){ // an arrow just ahead of the creature
-        const a=pathAt(q,F.s+34*k),b=pathAt(q,F.s+44*k),t=Math.atan2(b.y-a.y,b.x-a.x);
-        ctx.fillStyle=glow;ctx.beginPath();[[13,0],[-7,10],[-7,-10]].forEach(([x,y],i)=>{const X=a.x+(x*Math.cos(t)-y*Math.sin(t))*k,Y=a.y+(x*Math.sin(t)+y*Math.cos(t))*k;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.closePath();ctx.fill();
-      }
-      rider.style.transform=`translate(${r.x}px,${r.y}px)`;
+    cue('Let him doodle. Any drawing counts, and the letter lights up once most of it is colored in. The dots show where a pen starts, so you can draw it with him and say the sound as his finger moves.');
+    const cv=$('canvas',wrap),ctx=cv.getContext('2d'),rider=$('.rider',wrap);ctx.scale(dpr,dpr);
+    const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim(),glow=v('--glow'),paper=v('--ink'),ember=v('--ember'),night=v('--night');
+    const off=document.createElement('canvas');off.width=off.height=size;const o=off.getContext('2d',{willReadFrequently:true});
+    let pts=[],hits=0,fin=false,pid=null,last=null,used=false,hue=Math.random()*360;
+    function starts(){
+      penPaths(L,size).map((q,i)=>[q,i]).reverse().forEach(([q,i])=>{
+        const c=q.p[0],r=size*.045;ctx.save();ctx.fillStyle=ctx.strokeStyle=i?ember:glow;ctx.lineWidth=4;ctx.lineCap='round';
+        if(q.len>r*3){
+          const t=pathAt(q,r*2.7),a=Math.atan2(t.y-c.y,t.x-c.x),ex=c.x+Math.cos(a)*r*2.7,ey=c.y+Math.sin(a)*r*2.7;
+          ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(ex,ey);ctx.stroke();
+          ctx.beginPath();ctx.moveTo(ex+Math.cos(a)*9,ey+Math.sin(a)*9);ctx.lineTo(ex+Math.cos(a+2.4)*9,ey+Math.sin(a+2.4)*9);ctx.lineTo(ex+Math.cos(a-2.4)*9,ey+Math.sin(a-2.4)*9);ctx.closePath();ctx.fill();
+        }
+        ctx.beginPath();ctx.arc(c.x,c.y,r,0,7);ctx.fill();
+        ctx.fillStyle=night;ctx.font=`700 ${Math.round(r*1.3)}px Andika, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),c.x,c.y+1);ctx.restore();
+      });
     }
-    const redraw=()=>{if(!queued){queued=true;requestAnimationFrame(draw);}};
-    function paint(q,a,b){
-      ix.lineCap=ix.lineJoin='round';ix.lineWidth=46*k;
-      if(q.len<1){ix.fillStyle=`hsl(${hue},90%,66%)`;ix.beginPath();ix.arc(q.p[0].x,q.p[0].y,34*k,0,7);ix.fill();return;}
-      for(let d=a;d<b;d+=4*k){hue=(hue+2.4)%360;const p=pathAt(q,d),n=pathAt(q,Math.min(b,d+4*k));ix.strokeStyle=`hsl(${hue},90%,66%)`;ix.beginPath();ix.moveTo(p.x,p.y);ix.lineTo(n.x,n.y);ix.stroke();}
+    function setup(){
+      letterShape(o,L,size,paper);const d=o.getImageData(0,0,Math.floor(size),Math.floor(size)).data,w=Math.floor(size);
+      pts=[];hits=0;fin=false;pid=null;for(let y=4;y<w;y+=8)for(let x=4;x<w;x+=8)if(d[(y*w+x)*4+3]>128)pts.push({x,y,h:false});
+      wrap.classList.remove('pop');rider.classList.remove('cheer');rider.hidden=true;
+      ctx.clearRect(0,0,size,size);ctx.globalAlpha=.25;letterShape(ctx,L,size,paper,true);ctx.globalAlpha=1;starts();
     }
+    // the glowing letter stays on top, and more doodles go behind it
+    const lit=()=>{ctx.save();ctx.strokeStyle=night;ctx.lineWidth=10;ctx.lineJoin='round';letterShape(ctx,L,size,glow,true,true);ctx.restore();};
     function finish(){
-      ready();draw();rider.classList.add('cheer');rider.classList.remove('held');wrap.classList.add('pop');sfx.win();burst(wrap,ABC[low].e);
-      rider.style.transform=`translate(${size*.86}px,${size*.93}px)`;hop($('svg',rider));say('abc:'+low,abcLine(low));
-    }
-    function handle(ev,q,from){
-      if(!ev)return;
-      if(ev==='stroke'||ev==='done'){
-        paint(q,from,q.len);crumbs=0;pid=null;rider.classList.remove('held');sfx.chime();
-        if(ev==='done'){finish();return;}
-        rider.classList.add('glide');later(()=>rider.classList.remove('glide'),420);hop($('svg',rider));
-      }else{
-        if(F.s>from)paint(q,from,F.s);
-        const c=Math.floor(F.s/CRUMB);if(c>crumbs){crumbs=c;sfx.note(SCALE[c%8]+(c>7?12:0)*(c%16>7?1:0));}
-        if(ev==='drop'){pid=null;rider.classList.remove('held');sfx.nope();hop($('svg',rider),'tickle');tell('l:lift',6000);}
-      }
-      redraw();
+      fin=true;ready();ctx.clearRect(0,0,size,size);lit();
+      rider.hidden=false;rider.classList.add('cheer');rider.style.transform=`translate(${size*.86}px,${size*.93}px)`;hop($('svg',rider));
+      wrap.classList.add('pop');sfx.win();burst(wrap,ABC[low].e);say('abc:'+low,abcLine(low));
     }
     const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
-    wrap.onpointerdown=e=>{
-      e.preventDefault();used=true;if(F.done||pid!=null)return;
-      const q=paths[F.at],from=F.s,ev=F.grab(pos(e));
-      if(!ev){hop($('svg',rider));tell('l:trace',5000);return;}
-      if(ev==='held'){pid=e.pointerId;try{wrap.setPointerCapture(pid);}catch(_){}rider.classList.add('held');sfx.pop();return;}
-      handle(ev,q,from);
-    };
-    wrap.onpointermove=e=>{if(pid==null||e.pointerId!==pid)return;const q=paths[F.at],from=F.s;handle(F.move(pos(e)),q,from);};
-    wrap.onpointerup=wrap.onpointercancel=e=>{if(e.pointerId!==pid)return;pid=null;F.release();rider.classList.remove('held');};
-    const setup=()=>{F=follower(paths,size);pid=null;crumbs=0;ix.clearRect(0,0,size,size);drawGlyph();rider.classList.remove('cheer','held');wrap.classList.remove('pop');draw();};
+    function go(p){
+      // mark along the whole line, so a fast swipe counts as much as a slow one
+      const n=Math.max(1,Math.ceil(dist(p,last)/8));
+      hue=(hue+4)%360;ctx.strokeStyle=`hsl(${hue},90%,65%)`;ctx.lineWidth=20;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x+.01,p.y);ctx.stroke();
+      if(!fin){
+        for(let i=1;i<=n;i++){const x=last.x+(p.x-last.x)*i/n,y=last.y+(p.y-last.y)*i/n;for(const q of pts)if(!q.h&&Math.abs(q.x-x)<17&&Math.abs(q.y-y)<17){q.h=true;hits++;}}
+        if(pts.length&&hits/pts.length>=.7)finish();
+      }
+      else lit();
+      last=p;
+    }
+    wrap.onpointerdown=e=>{e.preventDefault();if(pid!=null)return;used=true;pid=e.pointerId;try{wrap.setPointerCapture(pid);}catch(_){}last=pos(e);go(last);};
+    wrap.onpointermove=e=>{if(e.pointerId===pid)go(pos(e));};
+    wrap.onpointerup=wrap.onpointercancel=e=>{if(e.pointerId===pid)pid=null;};
     again.onclick=setup;setup();
-    if(document.fonts&&document.fonts.load){const id=stepId;document.fonts.load('700 100px Andika').then(()=>{if(id===stepId){drawGlyph();redraw();}},()=>{});}
-    if(s.name===0)later(()=>say('l:name',LINES2['l:name'],{onend:()=>later(()=>{if(!used)tell('l:trace',0);},200)}),300);
-    else if(s.name==null)later(()=>{if(!used)tell('l:trace',0);},300);
+    if(document.fonts&&document.fonts.load){const id=stepId;document.fonts.load('700 100px Andika').then(()=>{if(id===stepId&&!used)setup();},()=>{});}
+    if(s.name===0)later(()=>say('l:name',LINES2['l:name']),300);
   },
   hatch(s,N){
     const L=N.letter,A=ABC[L];
@@ -1676,34 +1610,24 @@ const STEP={
     add(`<p class="ask">Now write <span class="hl">${L}</span> all by yourself!</p>`);
     const size=Math.min(stage.clientWidth-6,300),dpr=Math.min(window.devicePixelRatio||1,3);
     const wrap=add(`<div class="trace" style="width:${size+6}px;height:${size+6}px"><canvas width="${size*dpr}" height="${size*dpr}" style="width:${size}px;height:${size}px"></canvas><div class="peek" style="font-size:${Math.round(size*.82)}px">${L}</div></div>`);
-    const note=add(`<p class="soft wnote" aria-live="polite"></p>`);
     const row=add(`<div class="wrow"><button class="mini">Peek</button><button class="mini">Clear</button></div>`);
-    cue('No tracing this time: writing from memory is what makes letters stick. The game looks at the shape after he lifts his finger. A scribble gets wiped with a smile. A near miss brings up a faint letter to help, and his third real try always counts.');
+    cue('No tracing this time: having a go from memory is what makes letters stick. Any try counts, doodles too. When he lifts his finger the real letter glows on top, so you can look at them together.');
     later(()=>say('l:write',LINES2['l:write']),300);
     const cv=$('canvas',wrap),ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
     const css=getComputedStyle(document.documentElement),line=css.getPropertyValue('--line').trim(),glow=css.getPropertyValue('--glow').trim();
-    let strokes=[],pid=null,fin=false,hue=Math.random()*360,tries=0,wild=0,help=false,check=0;
-    const guides=()=>{ctx.clearRect(0,0,size,size);ctx.save();ctx.strokeStyle=line;ctx.lineWidth=2;ctx.setLineDash([6,8]);[.3,.55,.8].forEach(y=>{ctx.beginPath();ctx.moveTo(12,y*size);ctx.lineTo(size-12,y*size);ctx.stroke();});ctx.restore();if(help)model(.2);};
+    let last=null,ink=0,pid=null,fin=false,hue=Math.random()*360,check=0;
+    const guides=()=>{ctx.clearRect(0,0,size,size);ctx.save();ctx.strokeStyle=line;ctx.lineWidth=2;ctx.setLineDash([6,8]);[.3,.55,.8].forEach(y=>{ctx.beginPath();ctx.moveTo(12,y*size);ctx.lineTo(size-12,y*size);ctx.stroke();});ctx.restore();};
     const model=a=>{ctx.save();ctx.globalAlpha=a;letterShape(ctx,L,size,glow,true);ctx.restore();};
-    const wipe=()=>{clearTimeout(check);strokes=[];pid=null;guides();};
+    const wipe=()=>{clearTimeout(check);ink=0;pid=null;fin=false;wrap.classList.remove('pop');guides();};
     const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
     const dab=(a,b)=>{hue=(hue+4)%360;ctx.strokeStyle=`hsl(${hue},90%,65%)`;ctx.lineWidth=16;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.01,b.y);ctx.stroke();};
-    function win(){fin=true;note.textContent='';model(.45);wrap.classList.add('pop');sfx.win();burst(wrap,ABC[low].e);say('abc:'+low,abcLine(low));ready();}
-    function look(){
-      if(fin||pid!=null||!strokes.length)return;
-      const r=scoreLetter(strokes,L,size);
-      if(r==='tiny')return; // he has only just started
-      if(r==='good'){win();return;}
-      if(r==='scribble'){wild++;help=wild>1;note.textContent='Super scribble! Now just one letter.';say('l:scribble',LINES2['l:scribble']);sfx.whoosh();}
-      else{if(++tries>=3){win();return;}help=true;note.textContent='So close! Try once more.';say('l:almost',LINES2['l:almost']);}
-      anim(wrap,'wiggle');wipe();
-    }
-    wrap.onpointerdown=e=>{e.preventDefault();if(fin||pid!=null)return;clearTimeout(check);pid=e.pointerId;try{wrap.setPointerCapture(pid);}catch(_){}const p=pos(e);strokes.push([p]);dab(p,p);};
-    wrap.onpointermove=e=>{if(e.pointerId!==pid)return;const q=strokes[strokes.length-1],p=pos(e);if(!q)return;dab(q[q.length-1],p);q.push(p);};
-    wrap.onpointerup=wrap.onpointercancel=e=>{if(e.pointerId!==pid)return;pid=null;if(!fin){clearTimeout(check);check=later(look,1200);}};
+    function win(){fin=true;model(.45);wrap.classList.add('pop');sfx.win();burst(wrap,ABC[low].e);say('abc:'+low,abcLine(low));ready();}
+    wrap.onpointerdown=e=>{e.preventDefault();if(pid!=null)return;clearTimeout(check);pid=e.pointerId;try{wrap.setPointerCapture(pid);}catch(_){}last=pos(e);dab(last,last);};
+    wrap.onpointermove=e=>{if(e.pointerId!==pid)return;const p=pos(e);dab(last,p);ink+=dist(p,last);last=p;};
+    wrap.onpointerup=wrap.onpointercancel=e=>{if(e.pointerId!==pid)return;pid=null;if(!fin&&ink>size*.6){clearTimeout(check);check=later(win,900);}};
     const [peek,clr]=row.children,pk=$('.peek',wrap);
     peek.onclick=()=>{pk.classList.add('on');later(()=>pk.classList.remove('on'),1500);};
-    clr.onclick=()=>{fin=false;note.textContent='';wrap.classList.remove('pop');wipe();};
+    clr.onclick=wipe;
     guides();
   },
   nameDone(s,N){
@@ -2266,7 +2190,7 @@ function renderGrown(){
   <li><b>Word Machine.</b> Build a word, then change one letter at a time: cat, hat, bat.</li>
   <li><b>Listen first.</b> Please play a few letter sounds yourself in Dragon Blast. They are cut from real spoken words, but your ear is the judge.</li></ul>`);
   card(`<h2>Everything else, and why</h2><ul>
-  <li><b>ABC Land.</b> All 26 letters. Each egg hatches a creature drawn inside its letter, which children remember better than a picture beside the letter. He traces it by pulling the creature along the real pen path, then writes it alone. Scribbles don't count.</li>
+  <li><b>ABC Land.</b> All 26 letters. Each egg hatches a creature drawn inside its letter, which children remember better than a picture beside the letter. He colors in the big and little letter however he likes, then has a go at writing it alone. Any drawing counts.</li>
   <li><b>Snack time.</b> A quick review. Seeing a letter again a day or two later beats seeing it many times at once.</li>
   <li><b>Stomp it, Rhyme time, Guess my word.</b> Listening games for the parts of words. At this age they matter as much as letters.</li>
   <li><b>Creature Park.</b> His hatched creatures play hide and seek, and he finds them by their sounds.</li>
