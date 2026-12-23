@@ -16,6 +16,6 @@ Object.assign(extra,G.LINES2);G.RHYME.forEach(r=>{extra['rhyme:'+r[0]]=`Which on
 const P=new Function(src.slice(src.indexOf('/* AUDIO-SOUNDS'),src.indexOf('/* END-AUDIO-SOUNDS */'))+';return {PIX,CHAINS,STARTS,SOUNDLINES};')();
 Object.keys(P.PIX).concat(P.CHAINS.flat(),Object.values(P.STARTS).flat().map(x=>x[0])).forEach(w=>words.add(w));Object.assign(extra,P.SOUNDLINES);
 const BOOKS=new Function(src.slice(src.indexOf('/* AUDIO-BOOKS'),src.indexOf('/* END-AUDIO-BOOKS */'))+';return BOOKS;')();
-Object.values(BOOKS).forEach(b=>b.pages.forEach(p=>{['before','after'].forEach(k=>{extra[`b:${p.id}-${k}`]=p[k];});words.add(p.gold);p.spots.forEach(s=>words.add(s[0].toLowerCase()));}));
+Object.values(BOOKS).forEach(b=>b.pages.forEach(p=>{['before','after'].forEach(k=>{extra[`b:${p.id}-${k}`]=p[k];});if(p.act)extra['d:'+p.id]=p.act.say;words.add(p.gold);p.spots.forEach(s=>words.add(s[0].toLowerCase()));}));
 const split=G.GUESS.map(g=>g[0]);
 process.stdout.write(JSON.stringify({words:[...words].sort(),lines,extra,split,sounds:'abcdefghijklmnopqrstuvwxyz'},null,1));

@@ -51,9 +51,12 @@ The grown-ups page shows which letters he knows, is getting, or is just meeting.
 ## Files
 
 - `app.html` is the app (page body, styles and script in one file).
+- **The dragon book is a pop-up book.** `book/dragon-scene.webp` is the valley with nobody in it, and each painting has a cut-out guide (`…m.webp`: dragon, people and burp side by side). `tools/popup/pop1.py` to `pop6.py`, run in order inside that folder with `pop/` and `shots/` folders beside them, make both from the paintings.
+- Pages fold from wherever he holds them. The fold follows the geometry of [grabfold](https://github.com/javocsoft/grabfold) (MIT, © 2026 JavocSoft).
+- Each dragon page has one small thing to do together (`act` in `BOOKS`), always copying somebody in the picture. It can't go wrong and can be skipped.
 - `audio/` holds the recorded story-friend voices (Night Hero, Grumble and Spark), made with ElevenLabs. If they can't load, the app falls back to the phone's own voice.
 - `parts/creatures.js` holds the 26 letter creatures (SVG) and `parts/strokes.js` the pen path of every stroke of all 52 letters. Both are pasted into `app.html`; the `*-sheet.png` files are contact sheets to check them at a glance.
-- The dragon pages that show the whole family (every dragon except red) are kept out of this repository, so those pages have no pictures here.
+- The dragon pages that show the whole family (every dragon except red), and their cut-outs, are kept out of this repository, so those pages have no pictures here.
 - `art/` holds the 3D pictures (creatures, dragons, the T. rexes, Grumble, hiding places, the park), rendered in Blender. Eyes are drawn by the app on top so they blink and follow his finger. If a picture can't load, the flat drawing is used.
 - `book/` holds the paintings for the picture books, and `audio/sfx/` the sound effects.
 - `tools/blender/` makes the art. For the opening movie, `rex.py` sculpts the T. rex, `movie.py` films him (45 frames, a few per run so memory stays free) and `jungle.py` renders the forest and front leaves; the app plays the frames from `art/movie-0..2.webp`. `hero.py` is the caped baby T. rex, `icons.py` the small game icons, `book.py` the dragons and family used as color guides for the paintings. Letter creatures are sculpted from the flat drawings. `tools/strokes.py` works out the pen paths. Each file starts with how to run it.

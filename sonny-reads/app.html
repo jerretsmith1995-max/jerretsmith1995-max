@@ -403,8 +403,28 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .banner .cl{width:74px;height:74px;flex:none}
 .banner .gr{width:104px;height:104px;flex:none}
 /* picture book: one painted page fills the screen, words sit on its dark grass */
-#book{position:fixed;inset:0;z-index:5;background:#113d42;gap:0;overflow:hidden}
-.bk{position:absolute;left:50%;top:0;transform:translateX(-50%);touch-action:manipulation;overflow:hidden}
+#book{position:fixed;inset:0;z-index:5;background:#113d42;gap:0;overflow:hidden;touch-action:none}
+.bkpage{position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;background:#113d42}
+/* a page being turned: the part still flat, the back of the paper folded over it, and the shade the fold throws */
+.lback,.lsh,.lcast{position:absolute;inset:0;pointer-events:none;transform-origin:0 0;will-change:transform,clip-path}
+.lback{background:#f1e2c3}.lsh{background:#0a0618;opacity:.2}
+.bkpage.cov{background:#17153a}.bkpage.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.bkpage.cov h2{position:absolute;left:24px;right:24px;bottom:15%;text-align:center;font-family:var(--title);font-weight:700;font-size:36px;line-height:1.08;color:#fff8e8;text-shadow:0 2px 18px rgba(8,4,30,.9)}
+.bkpage.cov::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.12) 3%,rgba(0,0,0,.18) 5%,transparent 9%)}
+.dog{position:absolute;right:0;bottom:0;width:0;height:0;z-index:4;pointer-events:none;background:linear-gradient(135deg,#fff6df 8%,#e4cfa4 44%,#8d7350 50%,rgba(0,0,0,.3) 51%,rgba(0,0,0,0) 66%);transition:width .5s var(--spring),height .5s var(--spring)}
+.dog.up{width:44px;height:44px;animation:dog 2.4s ease-in-out infinite}
+@keyframes dog{0%,60%,100%{transform:scale(1)}80%{transform:scale(1.35)}}
+.dog{transform-origin:100% 100%}
+/* joining in with Sonny */
+.bk .prop{inset:auto;height:auto;z-index:2;touch-action:none;filter:drop-shadow(0 5px 7px rgba(8,4,30,.45))}
+.bk .ringo{position:absolute;z-index:3;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;pointer-events:none;border:5px solid #fff8e8;box-shadow:0 0 0 3px rgba(20,12,50,.35),0 0 26px rgba(255,214,110,.95),inset 0 0 18px rgba(255,214,110,.8);animation:hintp 1.1s ease-in-out infinite}
+@keyframes hintp{50%{transform:scale(.72)}}
+.bk .ringo.rub{animation:hintr 1.1s ease-in-out infinite}@keyframes hintr{0%,100%{transform:translateX(-38px)}50%{transform:translateX(38px)}}
+.bk .ringo.go{animation:hintg 1.9s ease-in-out infinite}@keyframes hintg{0%{transform:none;opacity:0}15%{opacity:1}75%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.bkdo{align-self:center;display:flex;align-items:center;gap:9px;font-family:var(--read);font-weight:700;font-size:19px;line-height:1.2;color:#fff8e8;background:rgba(255,201,92,.2);border:2px solid rgba(255,201,92,.75);border-radius:999px;padding:7px 18px;min-height:44px}
+.bkdo i{width:15px;height:15px;flex:none;border-radius:50%;border:3px solid var(--glow);animation:hintp 1.1s ease-in-out infinite}
+.bk .sc{z-index:0}
+.bk{position:absolute;left:50%;top:0;transform:translateX(-50%);touch-action:none;overflow:hidden}
 .bk img,.bk canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bk .two{opacity:0;transition:opacity .7s}.bk.on .two{opacity:1}
 .bk canvas,.bk .fly{pointer-events:none}.bk .fly{inset:auto;height:auto;z-index:2}
@@ -426,8 +446,8 @@ svg.talking .g1{animation:flick .26s steps(1) infinite}
 .bkask{font-size:15px!important;color:#bfe0d8!important}
 .bktag{position:absolute;z-index:3;background:#fff8e8;color:var(--night);font-family:var(--read);font-weight:700;font-size:34px;line-height:1.1;border-radius:16px;padding:6px 16px 8px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;animation:pop .35s}
 .bktag b{color:#c4442c}
-@media (max-height:619px){.bktext{gap:6px;padding-bottom:8px}.bktext p{font-size:23px;line-height:1.25}.bkgold{font-size:34px;min-height:50px;padding:3px 28px 5px}.bkrow button{padding:6px 14px;min-height:40px;font-size:14px}.bkask{font-size:13px!important}}
-@media (min-width:700px) and (min-height:900px){.bktext p{font-size:38px}.bkgold{font-size:60px}.bkrow button{font-size:19px}.bkask{font-size:19px!important}}
+@media (max-height:619px){.bktext{gap:6px;padding-bottom:8px}.bktext p{font-size:23px;line-height:1.25}.bkgold{font-size:34px;min-height:50px;padding:3px 28px 5px}.bkrow button{padding:6px 14px;min-height:40px;font-size:14px}.bkask{font-size:13px!important}.bkdo{font-size:16px;min-height:38px;padding:4px 14px}}
+@media (min-width:700px) and (min-height:900px){.bktext p{font-size:38px}.bkgold{font-size:60px}.bkrow button{font-size:19px}.bkask{font-size:19px!important}.bkdo{font-size:25px}}
 /* ================= the front of the app ================= */
 :root{--spring:cubic-bezier(.3,1.5,.5,1);--ease:cubic-bezier(.2,.8,.2,1);--title:'Fraunces','Iowan Old Style','Palatino','Georgia',serif;--peach:#ffb48f;--dusk:#3a2a63}
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}}
@@ -607,7 +627,7 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mt button{width:62px;height:70px;border-radius:19px;background:linear-gradient(#fffaf0,#ffe3ad);box-shadow:0 6px 0 #c98f4d;color:#33246b;font-weight:700;font-size:46px;line-height:58px;touch-action:none}
 .mt button.no{animation:wob .14s 4}.mt button.used{visibility:hidden}.mt button.drag{z-index:30;position:relative}
 /* ================= wide picture books ================= */
-#book.pic{background:#17153a}
+.bkpage.pic{background:#17153a}
 .bkback{position:absolute;inset:-3%;background-size:100% 100%;opacity:.5}
 .bk.wide{border-radius:18px;box-shadow:0 18px 36px rgba(5,3,22,.5);background:#fefdf8}
 .bk.wide::after{display:none}
@@ -621,13 +641,12 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @keyframes mswing{20%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
 @keyframes msway{30%{transform:translateX(9px) rotate(.8deg)}65%{transform:translateX(-7px) rotate(-.6deg)}}
 @keyframes mdrive{25%{transform:translate(1.5px,-2px)}75%{transform:translate(-1.5px,1.5px)}}
-#book.turnin .bk,#book.turnin .bktext{animation:turnin .42s cubic-bezier(.2,.8,.3,1)}#book.turnback .bk,#book.turnback .bktext{animation:turnback .42s cubic-bezier(.2,.8,.3,1)}
-@keyframes turnin{from{margin-left:70px;opacity:0}}@keyframes turnback{from{margin-left:-70px;opacity:0}}
 .bknav{display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%}
 .bknav .ar{width:58px;height:58px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);color:#fff8e8;display:flex;align-items:center;justify-content:center}
 .bknav .ar svg{width:28px;height:28px}
 .bknav .ar.glow{background:var(--glow);color:#33200a;animation:pulse 1.6s ease-in-out infinite}
-.bknav .bkrow{flex:1;min-width:0;gap:8px}
+.bknav .bkrow{flex:1;min-width:0;gap:7px}.bknav .bkrow button{padding:9px 11px;font-size:14px;white-space:nowrap}
+@media (max-width:350px){.bkdo{font-size:14px;padding:4px 10px;gap:7px}}
 .bkpg{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));height:44px;display:flex;align-items:center;padding:0 16px;border-radius:999px;background:rgba(21,19,46,.62);font-family:var(--display);font-size:15px;color:#fff8e8}
 .bktext p span.bw{cursor:default}
 .pic .bktext p{font-size:25px}
@@ -1710,7 +1729,8 @@ const STEP={
 const BOOK_SIZE=[1024,1536];
 /* AUDIO-BOOKS: tools/record.py records every line and word in this block */
 const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover',tint:'dragon-tint',low:true,pages:[
- {id:'red',tint:'#ff8a7d',fx:{s:'fire',bits:'ember'},art:['dragon-red-1','dragon-red-2'],gold:'fire',look:['dragon','red'],
+ {id:'red',act:{k:'hold',at:[537,618,120,110],sw:[537,618,46,46],tint:[.64,.56,.42],s:'fire',bit:'255,150,50',say:'Toast it with Sonny! Hold!'},
+  tint:'#ff8a7d',fx:{s:'fire',bits:'ember'},art:['dragon-red-1','dragon-red-2'],gold:'fire',look:['dragon','red'],
   before:'Red dragon, red dragon, open wide! Out comes...',after:'Yum! A toasty marshmallow for Sonny!',ask:'What else is red?',
   mouth:[330,600],tummy:[[400,850,150,195],[385,860,85,185]],fire:[450,565,125,135],cape:[905,860,100,85],
   spots:[['fire',445,570,90,115,2],['marshmallow',535,618,42,38],['moon',851,152,92,92],['house',895,492,62,50],
@@ -1720,7 +1740,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['dragon',330,760,270,320],['river',690,585,130,65],['mountain',900,415,125,45],['mountain',85,435,90,40],
    ['flowers',55,1000,60,110],['flowers',960,985,75,110],['flowers',620,1080,110,35],['flowers',130,1070,60,40],['flowers',395,1068,40,25],['flowers',650,990,60,30],
    ['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90]]},
- {id:'blue',tint:'#93c9ff',art:['dragon-blue-1','dragon-blue-2'],gold:'water',look:['dragon','blue'],
+ {id:'blue',act:{k:'rub',at:[665,950,240,130],sw:[665,975,235,130],tint:[1,.75,.95],s:'pop',bit:'255,190,225',say:'Rub the flowers to grow them!'},
+  tint:'#93c9ff',art:['dragon-blue-1','dragon-blue-2'],gold:'water',look:['dragon','blue'],
   before:'Blue dragon, blue dragon, open wide! Out comes...',after:'The flowers grow! Uh-oh, Dada is soaking wet!',ask:'What else is blue?',
   mouth:[380,600],tummy:[[410,860,150,190],[318,760,60,130]],fire:[540,740,170,190],cape:[960,690,48,130],glow:[.45,.8,1],stir:[.55,0],
   fx:{s:'splash',joke:'drip',bits:'wet'},
@@ -1728,7 +1749,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['star',414,940,18,18,2],['boots',390,1035,62,24,2],['cape',312,960,52,58,2],['Sonny',410,915,95,125,2],['flowers',670,965,160,72,2],['can',792,575,42,62,2],['water',465,630,115,65,2],['water',620,790,95,130,2],['skirt',905,810,85,120,2],['Momma',905,640,90,150,2],['Dada',725,620,95,165,2],
    ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',190,465,65,55,2],['eyes',300,522,50,28,2],['tongue',325,600,34,34,2],['tummy',318,760,48,110,2],['wing',368,725,35,80,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48],
    ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
- {id:'yellow',tint:'#ffe566',art:['dragon-yellow-1','dragon-yellow-2'],gold:'bananas',look:['dragon','yellow'],
+ {id:'yellow',act:{k:'drag',img:'fly-banana',from:[600,560,170],to:[770,790,150,170],s:'pop',then:'snack',say:'Give Meadow a banana!'},
+  tint:'#ffe566',art:['dragon-yellow-1','dragon-yellow-2'],gold:'bananas',look:['dragon','yellow'],
   before:'Yellow dragon, yellow dragon, open wide! Out comes...',after:'A banana for Meadow! Uh-oh, Dada slips on a peel!',ask:'What else is yellow?',
   mouth:[380,600],tummy:[[410,860,150,190],[385,840,80,170]],fire:[480,300,190,250],cape:[695,890,45,75],glow:[1,.85,.3],stir:[0,1],
   fx:{s:'pop',joke:'slip',bits:'gold',fly:'fly-banana'},
@@ -1736,7 +1758,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['banana',742,868,42,52,2],['peel',590,488,52,38,2],['boots',540,560,34,48,2],['boots',508,690,42,46,2],['banana',515,775,30,34,2],['cape',678,885,32,65,2],['Sonny',610,850,72,140,2],['Meadow',815,850,92,165,2],['Dada',830,620,190,115,2],['Dada',640,660,115,80,2],['bananas',620,130,115,115,2],['bananas',455,330,180,225,2],
    ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',195,440,65,55,2],['eyes',290,478,50,28,2],['tongue',312,580,34,34,2],['tummy',385,835,65,150,2],['wing',392,690,36,90,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['claws',540,1015,45,28,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48,1],
    ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
- {id:'orange',tint:'#ffb665',art:['dragon-orange-1','dragon-orange-2'],gold:'oranges',look:['dragon','orange'],
+ {id:'orange',act:{k:'pop',img:'fly-orange',els:[[470,330,130],[640,240,120],[850,330,135]],to:[715,800],s:'pop',say:'Catch the oranges with Sonny!'},
+  tint:'#ffb665',art:['dragon-orange-1','dragon-orange-2'],gold:'oranges',look:['dragon','orange'],
   before:'Orange dragon, orange dragon, open wide! Out comes...',after:'Juice for Momma! Uh-oh, bonk goes Dada\'s head!',ask:'What else is orange?',
   mouth:[380,600],tummy:[[410,860,150,190],[368,850,75,150]],fire:[570,360,230,190],cape:[960,690,45,130],glow:[1,.62,.2],stir:[0,1],
   fx:{s:'pop',joke:'bonk',bits:'gold',fly:'fly-orange'},
@@ -1744,7 +1767,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['leaf',264,445,34,34,2],['juice',688,668,28,44,2],['star',597,825,18,18,2],['boots',590,995,62,30,2],['cape',487,870,52,75,2],['Sonny',575,840,80,150,2],['boots',885,1005,52,35],['table',740,900,95,125],['skirt',905,830,95,110],['Momma',885,680,95,150],['Dada',728,580,75,145,2],['orange',752,410,32,34,2],['oranges',590,310,215,115,2],['oranges',430,435,105,90,2],['oranges',378,545,50,48,2],
    ['horns',265,455,80,55],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150],['wing',447,650,38,85,1],['horns',185,465,65,55,2],['eyes',285,520,50,28,2],['tongue',308,590,34,34,2],['tummy',368,850,60,130,2],['wing',425,700,45,105,2],['claws',385,1018,45,28,2],['tail',160,1015,115,60,2],['claws',480,1015,45,28,2],['dragon',310,770,270,320],['moon',851,152,92,92],['house',895,492,62,50],['river',630,600,120,48],
    ['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
- {id:'green',tint:'#8fe86a',art:['dragon-green-1','dragon-green-2'],gold:'slime',look:['dragon','green'],
+ {id:'green',act:{k:'wipe',img:'fly-slime',els:[[800,622,150],[890,700,165],[800,760,140]],s:'squelch',bit:'150,255,70',say:'Help Dada! Wipe off the slime!'},
+  tint:'#8fe86a',art:['dragon-green-1','dragon-green-2'],gold:'slime',look:['dragon','green'],
   before:'Green dragon, green dragon, open wide! Out comes...',after:'Whee! Sonny slides! Uh-oh, Dada is stuck!',ask:'What else is green?',
   mouth:[380,600],tummy:[[410,860,150,190],[345,830,95,150]],fire:[480,660,140,140],cape:[950,775,65,85],glow:[.6,1,.25],stir:[.35,1],
   fx:{s:'slime',joke:'squelch',bits:'slime',fly:'fly-slime'},
@@ -1752,7 +1776,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['star',598,908,20,20,2],['boots',472,1008,72,50,2],['cape',735,905,70,58,2],['Sonny',625,850,105,130,2],['Dada',850,630,120,165,2],['bubbles',475,594,34,28,2],['bubbles',535,630,24,20,2],['bubbles',565,695,24,20,2],['bubbles',145,1062,50,38,2],['tongue',335,612,32,28,2],['slime',465,650,115,75,2],['slime',560,750,42,80,2],['slime',860,820,160,75,2],['slime',800,960,130,50,2],['slime',300,1085,290,50,2],
    ['horns',215,455,68,52,2],['eyes',328,525,45,28,2],['tummy',350,830,85,130,2],['claws',365,968,60,32,2],['claws',478,945,35,24,2],['tail',185,985,115,52,2],['wing',100,690,75,150,2],['wing',393,675,36,60,2],['dragon',290,770,240,310,2],['river',650,605,80,45,2],
    ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
- {id:'purple',tint:'#d3a6ff',art:['dragon-purple-1','dragon-purple-2'],gold:'poison',look:['dragon','purple'],
+ {id:'purple',act:{k:'pop',img:'fly-bubble',els:[[545,545,140],[690,420,150],[900,560,130],[610,690,110]],s:'pop',say:'Pop the bubbles with Sonny!'},
+  tint:'#d3a6ff',art:['dragon-purple-1','dragon-purple-2'],gold:'poison',look:['dragon','purple'],
   before:'Purple dragon, purple dragon, open wide! Out comes...',after:'So stinky! The monster runs away! No, Dada! Poison is yucky!',ask:'What else is purple?',
   mouth:[360,600],tummy:[[410,860,150,190],[335,860,85,150]],fire:[560,300,190,220],cape:[850,715,85,32],glow:[.75,.4,1],stir:[.15,1],
   fx:{s:'gas',joke:'pop',bits:'gas',fly:'fly-bubble'},
@@ -1760,7 +1785,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['bubble',545,570,30,30,2],['bubble',652,358,26,26,2],['bubble',495,105,22,22,2],['bubble',275,290,24,24,2],['bubble',747,232,20,20,2],['star',521,830,18,18,2],['boots',528,985,88,36,2],['cape',620,860,48,45,2],['Sonny',540,810,95,130,2],['eye',928,793,38,38,2],['tongue',912,860,24,24,2],['monster',885,860,130,155,2],['boots',695,948,82,34,2],['Dada',715,700,110,240,2],['tongue',290,612,32,38,2],['poison',595,220,135,125,2],['poison',500,365,120,85,2],['poison',410,500,75,85,2],
    ['horns',178,465,65,45,2],['eyes',285,508,48,30,2],['tummy',335,860,70,130,2],['claws',325,992,62,32,2],['claws',432,985,32,24,2],['tail',165,1000,110,45,2],['wing',95,690,85,150,2],['wing',357,700,40,85,2],['dragon',265,780,215,320,2],
    ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90],['flowers',975,975,45,70],['flowers',130,1070,75,35],['flowers',395,1068,40,25],['flowers',610,1085,85,28],['flowers',915,1075,55,30],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
- {id:'white',tint:'#ffffff',art:['dragon-white-1','dragon-white-2'],gold:'snow',look:['dragon','white'],
+ {id:'white',act:{k:'pat',n:3,at:[605,905,130,150],sw:[605,905,85,120],s:'flump',bit:'235,245,255',say:'Pat the snowman together!'},
+  tint:'#ffffff',art:['dragon-white-1','dragon-white-2'],gold:'snow',look:['dragon','white'],
   before:'White dragon, white dragon, open wide! Out comes...',after:'A snowman for Meadow! Uh-oh, Dada is a snowman too!',ask:'What else is white?',
   mouth:[380,600],tummy:[[410,860,150,190],[352,740,50,120]],fire:[590,340,210,230],cape:[905,722,40,36],glow:[.85,.95,1],stir:[0,1],
   fx:{s:'snow',joke:'flump',bits:'snow',fly:'fly-snow'},
@@ -1768,7 +1794,8 @@ const BOOKS={dragons:{title:'The Dragons Who Burped Colors',cover:'dragon-cover'
    ['snowflake',468,160,36,36,2],['snowflake',600,245,42,46,2],['snowflake',617,388,32,32,2],['snowflake',477,463,30,30,2],['snowflake',688,337,28,28,2],['snowflake',412,316,24,24,2],['snowflake',330,264,20,20,2],['carrot',633,858,22,14,2],['snowman',605,905,75,85,2],['mittens',752,838,46,36,2],['buttons',778,920,14,28,2],['boots',715,985,38,38,2],['boots',825,985,44,42,2],['hat',885,740,60,60,2],['Meadow',800,860,110,165,2],['Dada',715,570,70,75,2],['Dada',750,720,140,130,2],['tongue',347,597,30,30,2],['snow',520,1045,430,42,2],['snow',600,330,200,215,2],['snow',480,520,85,70,2],
    ['horns',208,460,62,45,2],['eyes',330,495,48,24,2],['tummy',352,740,45,110,2],['claws',372,1002,34,26,2],['claws',452,985,35,24,2],['tail',190,1005,135,48,2],['wing',95,680,80,150,2],['wing',430,690,52,110,2],['dragon',280,780,225,310,2],['river',590,625,70,30,2],
    ['horns',265,455,80,55,1],['eyes',370,540,48,38,1],['cheeks',365,600,90,48,1],['tummy',410,860,125,165,1],['claws',385,1018,45,28,1],['claws',555,1018,45,28,1],['tail',210,1010,140,60,1],['wing',95,690,75,150,1],['wing',447,650,38,85,1],['dragon',310,770,270,320,1],['river',630,600,120,48,1],['moon',851,152,92,92],['house',895,492,62,50],['tree',965,568,50,42],['flowers',45,985,50,90,1],['flowers',975,975,45,70,1],['flowers',130,1070,75,35,1],['flowers',395,1068,40,25,1],['flowers',610,1085,85,28,1],['flowers',915,1075,55,30,1],['stars',560,80,230,75],['clouds',200,220,260,250],['clouds',900,300,200,110],['clouds',640,280,170,90],['mountain',900,415,125,45],['mountain',85,435,90,40]]},
- {id:'black',tint:'#ffa45e',ink:'color:#17131f;font-weight:700;text-shadow:2px 0px 0 #fff1d2,-2px 0px 0 #fff1d2,0px 2px 0 #fff1d2,0px -2px 0 #fff1d2,1.5px 1.5px 0 #fff1d2,-1.5px 1.5px 0 #fff1d2,1.5px -1.5px 0 #fff1d2,-1.5px -1.5px 0 #fff1d2',art:['dragon-black-1','dragon-black-2'],gold:'lava',look:['dragon','black'],
+ {id:'black',act:{k:'jump',n:3,at:[800,760,330,330],hint:[800,720],s:'jump',bit:'255,170,60',say:'Jump with Sonny and Dada!'},
+  tint:'#ffa45e',ink:'color:#17131f;font-weight:700;text-shadow:2px 0px 0 #fff1d2,-2px 0px 0 #fff1d2,0px 2px 0 #fff1d2,0px -2px 0 #fff1d2,1.5px 1.5px 0 #fff1d2,-1.5px 1.5px 0 #fff1d2,1.5px -1.5px 0 #fff1d2,-1.5px -1.5px 0 #fff1d2',art:['dragon-black-1','dragon-black-2'],gold:'lava',look:['dragon','black'],
   before:'Black dragon, black dragon, open wide! Out comes...',after:'Dada is warm again! Uh-oh! The floor is lava! Jump, Dada, jump!',ask:'What else is black?',
   mouth:[380,600],tummy:[[410,860,150,190],[345,850,60,150]],fire:[440,800,110,230],cape:[785,885,50,85],glow:[1,.5,.15],stir:[.55,.6],
   fx:{s:'lava',joke:'jump',bits:'ember'},
@@ -1821,27 +1848,133 @@ function painter(cv,imgs,P){
   return {draw(s){g.viewport(0,0,cv.width,cv.height);g.uniform1f(U.t,s.t);g.uniform1f(U.k,s.k);g.uniform1f(U.pa,s.pa);g.uniform1f(U.hold,s.hold);el4('poke',s.poke);g.drawArrays(g.TRIANGLE_STRIP,0,4);},
     lost:()=>g.isContextLost(),end(){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}};
 }
+/* The same paintings as a pop-up book. book/dragon-scene is the valley with nobody in it. Each painting has a cut-out
+   guide (its name + m): three panels side by side - dragon, people, burp - where brightness says how far inside the
+   paper edge you are. The scene stands at the back and each cut-out folds up from the grass in front of it. */
+const POPV=`attribute vec2 a;varying vec2 v;uniform vec4 L;uniform vec3 look;uniform vec2 mo,off;
+void main(){                                                       // L: hinge height, lean, depth, bottom edge   look: x, y, push in
+  vec2 p=vec2(a.x*1.14-.07,mix(L.z<0.?-.05:0.,L.w,a.y));v=vec2(p.x,p.y/1.5);
+  float h=L.x-p.y,s=2.6/(2.6-h*sin(L.y));vec2 e=vec2(.5,.62),q=vec2(p.x,L.x-h*cos(L.y));
+  q=e+(q-e)*s+off;if(L.z>=0.){q+=look.xy*L.z;}q=mo+(q-mo)*(1.+look.z*(.35+max(L.z,0.)));
+  float w=1./s;gl_Position=vec4((q.x*2.-1.)*w,(1.-q.y/.75)*w,0.,w);}`;
+const POPF=`precision highp float;varying vec2 v;uniform sampler2D A,B,M,N,S;uniform float t,k,pa,hold,kind,shade,dim;uniform vec4 poke,t1,t2,fire,cape,act,tint;uniform vec3 look,glow;uniform vec2 mouth,stir;
+float m(vec2 p,vec4 e){vec2 d=(p-e.xy)/e.zw;float q=max(0.,1.-dot(d,d));return q*q*(3.-2.*q);}
+vec2 swell(vec2 p,vec4 e,float a){return p-(p-e.xy)*a*m(p,e);}
+float sd(sampler2D X,vec2 p,float n){return (texture2D(X,vec2((clamp(p.x,.004,.996)+n)/3.,min(p.y/.75,.997))).r*255.-128.)*.25;}
+vec4 paper(sampler2D T,sampler2D X,vec2 p,float n){
+  float s=sd(X,p,n);if(n>1.5){float c=smoothstep(-1.,5.,s);return vec4(texture2D(T,p).rgb*c,c);}
+  float e=5.*(1.-smoothstep(.59,.65,p.y)),c=smoothstep(-e-.9,-e+.9,s)*(1.-smoothstep(.705,.74,p.y));
+  return vec4(mix(vec3(1.,.96,.86),texture2D(T,p).rgb,e<.2?1.:smoothstep(-1.4,.4,s))*c,c);}
+float sh(float s){return smoothstep(-15.,7.,s);}
+void main(){
+  float d=length((v-mouth)*vec2(1.,1.5)),e=k*1.7-.12,w=k<=0.?0.:k>=1.?1.:smoothstep(e,e-.12,d),ring=exp(-pow((d-e)/.07,2.))*sin(3.1416*clamp(k,0.,1.))*.75;
+  vec2 f0=(v-fire.xy)*vec2(1.,1.5);float lit=w*exp(-dot(f0,f0)*9.)*(.3+.05*stir.x*sin(t*13.)*sin(t*7.3));
+  vec2 p=swell(v,poke,pa*.2);
+  if(kind<0.){
+    p.x=.5+(p.x-.5)/1.03;p-=look.xy*mix(-.016,.006,smoothstep(.18,.7,v.y))*vec2(1.,.6);
+    p.x+=smoothstep(.27,.1,p.y)*smoothstep(.1,.16,distance(p*vec2(1.,1.5),vec2(.831,.1485)))*.004*sin(t*.35+p.y*9.);
+    p.x+=smoothstep(.62,.66,p.y)*smoothstep(.76,.7,p.y)*.0016*sin(t*1.4+p.x*45.);
+    vec3 c=texture2D(S,p).rgb*dim;c+=c*glow*lit*1.6+glow*ring;c*=1.+.22*pa*m(v,poke);gl_FragColor=vec4(c,1.);return;}
+  float br=.5+.5*sin(t*1.9);p.x+=m(p,cape)*.006*sin(t*2.1+p.y*34.);
+  vec2 a=swell(p,t1,.035*br+hold*.13),b=swell(swell(p,t2,.03*br),act,tint.a*.3);
+  float f=m(b,fire);b+=f*vec2(sin(t*9.+b.y*70.),cos(t*8.+b.x*60.))*.0045*stir.x;b.y+=f*.006*sin(t*2.2+b.x*14.)*stir.y;
+  if(shade<0.){float q=mix(sh(sd(M,a,kind)),sh(sd(N,b,kind)),w)*(1.-smoothstep(.655,.715,v.y));gl_FragColor=vec4(vec3(.03,.015,.1)*q,q)*-shade;return;}
+  vec4 q=vec4(0.);if(w<1.)q=paper(A,M,a,kind)*(1.-w);if(w>0.)q+=paper(B,N,b,kind)*w;
+  q.rgb*=1.+f*.16*stir.x*w*sin(t*13.)*sin(t*7.3);
+  if(tint.a>0.)q.rgb=mix(q.rgb,q.rgb*tint.rgb*1.45,m(v,act)*tint.a*.8*w);
+  q.rgb*=shade;q.rgb+=q.rgb*glow*lit+glow*ring*q.a;q.rgb*=1.+.22*pa*m(v,poke);gl_FragColor=q;}`;
+const spring=t=>t<=0?0:t>1.6?1:1-Math.exp(-5.2*t)*Math.cos(6.6*t);
+function popup(cv,im,P){
+  const g=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return null;
+  const sh=(ty,s)=>{const o=g.createShader(ty);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
+  const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,POPV));g.attachShader(pr,sh(g.FRAGMENT_SHADER,POPF));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;g.useProgram(pr);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);
+  const at=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(at);g.vertexAttribPointer(at,2,g.FLOAT,false,0,0);
+  const U={},u=n=>U[n]===undefined?U[n]=g.getUniformLocation(pr,n):U[n];
+  ['A','B','M','N','S'].forEach((n,i)=>{const f=n==='M'||n==='N'?g.LUMINANCE:g.RGB;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,f,f,g.UNSIGNED_BYTE,im[i]);
+    [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(([a,b])=>g.texParameteri(g.TEXTURE_2D,a,b));g.uniform1i(u(n),i);});
+  if(g.getError())return null;
+  const [w,h]=BOOK_SIZE,el4=(n,e)=>g.uniform4f(u(n),e[0]/w,e[1]/h,e[2]/w,e[3]/h),A=P.act||{};
+  el4('t1',P.tummy[0]);el4('t2',P.tummy[1]);el4('fire',P.fire);el4('cape',P.cape);el4('act',A.sw||[0,0,1,1]);g.uniform2f(u('stir'),...(P.stir||[1,0]));g.uniform3f(u('glow'),...(P.glow||[1,.62,.22]));
+  g.uniform2f(u('mouth'),P.mouth[0]/w,P.mouth[1]/h);g.uniform2f(u('mo'),P.mouth[0]/w,P.mouth[1]/w);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+  const quad=()=>g.drawArrays(g.TRIANGLE_STRIP,0,4);
+  /* one cut-out: its shadow on whatever is behind, then the paper itself */
+  const cut=(kind,up,depth,hop,s)=>{const r=(1-up)*1.5708;if(r>1.32)return;const c=Math.cos(r);g.uniform1f(u('kind'),kind);g.uniform4f(u('L'),1.075,r+(kind<1?.006:.009)*Math.sin(s.t*(kind<1?.9:1.2)+kind),depth,1.125);
+    if(kind<2){g.uniform1f(u('shade'),-.42);g.uniform2f(u('off'),.013+depth*.008,.009);quad();}
+    g.uniform1f(u('shade'),.5+.5*c);g.uniform2f(u('off'),0,-hop);quad();};
+  return {draw(s){
+      g.viewport(0,0,cv.width,cv.height);[['t',s.t],['k',s.k],['pa',s.pa],['hold',s.hold]].forEach(([n,x])=>g.uniform1f(u(n),x));el4('poke',s.poke);g.uniform4f(u('tint'),...(A.tint||[1,1,1]),A.sw?s.act:0);
+      g.uniform3f(u('look'),s.look[0]*.026,s.look[1]*.016,s.push);const up=s.up;
+      g.uniform1f(u('kind'),-1);g.uniform1f(u('shade'),1);g.uniform1f(u('dim'),.72+.28*Math.min(1,Math.max(0,up*1.4)));g.uniform2f(u('off'),0,0);g.uniform4f(u('L'),1.5,0,-1,1.55);quad();
+      cut(0,spring(up),.5,0,s);if(s.k>0)cut(2,1,.72,0,s);cut(1,spring(up-.2),1,s.hop,s);},
+    lost:()=>g.isContextLost(),end(){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}};
+}
+/* Turning a page. The paper folds along the line halfway between where he took hold of it and where his finger is now,
+   and can never pull off the spine: the way grabfold works it out (MIT, (c) 2026 JavocSoft, github.com/javocsoft/grabfold). */
+let turning=null;
+const halve=(ps,f)=>{const o=[];ps.forEach((a,i)=>{const b=ps[(i+1)%ps.length],x=f(a),y=f(b);if(x>=0)o.push(a);if((x>=0)!==(y>=0)){const k=x/(x-y);o.push([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]);}});return o;};
+function foldAt(W,H,gy,px,py){
+  px=Math.max(-W,Math.min(W-.5,px));const room=c=>Math.sqrt(Math.max(0,W*W+(gy-c)*(gy-c)-px*px)),lean=1.6*(W-px),t=room(0),b=room(H);
+  py=Math.min(t,H+b,gy+lean,Math.max(-t,H-b,gy-lean,py));
+  let ux=px-W,uy=py-gy;const l=Math.hypot(ux,uy);ux/=l;uy/=l;const mx=(px+W)/2,my=(py+gy)/2,side=p=>(p[0]-mx)*ux+(p[1]-my)*uy,all=[[0,0],[W,0],[W,H],[0,H]];
+  return {ux,uy,mx,my,flat:halve(all,side),flap:halve(all,p=>-side(p))};
+}
+/* top: the page on top. next: the page under it, with begin() for when it is uncovered. dir 1 turns from the right edge, -1 from the left. */
+function lift(top,next,dir,gy,done){
+  const root=$('#book'),W=root.clientWidth,H=root.clientHeight,cast=el('<div class="lcast"></div>'),sh=el('<div class="lsh"></div>'),back=el('<div class="lback"></div>');
+  top.before(cast);top.after(sh,back);let hx=W,hy=gy,begun=false;
+  const poly=ps=>`polygon(${ps.map(([x,y])=>`${(dir>0?x:W-x).toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+  const T=turning={raf:0,
+    to(x,y){
+      hx=x;hy=y;const f=foldAt(W,H,gy,x,y),ux=f.ux*dir,uy=f.uy,mx=dir>0?f.mx:W-f.mx,my=f.my,k=2*(mx*ux+my*uy),far=Math.max(0,Math.min(1,(W-x)/(2*W)));
+      top.style.clipPath=f.flat.length>2?poly(f.flat):'polygon(0 0,0 0,0 0)';back.style.clipPath=sh.style.clipPath=f.flap.length>2?poly(f.flap):'polygon(0 0,0 0,0 0)';
+      const R=[1-2*ux*ux,-2*ux*uy,-2*ux*uy,1-2*uy*uy];back.style.transform=`matrix(${R},${k*ux},${k*uy})`;sh.style.transform=`matrix(${R},${k*ux-9*dir},${k*uy+7})`;
+      const an=Math.atan2(-ux,uy),L=Math.abs(W*Math.sin(an))+Math.abs(H*Math.cos(an)),c=L/2-(mx-W/2)*ux-(my-H/2)*uy,at=q=>(c+q*W).toFixed(1)+'px';
+      back.style.backgroundImage=`linear-gradient(${an}rad,rgba(70,40,20,.6) ${at(0)},rgba(90,55,25,.12) ${at(.05)},rgba(255,255,255,.55) ${at(.11)},rgba(255,255,255,0) ${at(.24)},rgba(80,50,30,.16) ${at(.9)})`;
+      cast.style.background=`linear-gradient(${an}rad,rgba(6,3,20,${.62*(1-far*.7)}) ${at(0)},rgba(6,3,20,${.2*(1-far)}) ${at(.14)},rgba(6,3,20,0) ${at(.4)})`;
+    },
+    /* carry it the rest of the way over, or let it fall back */
+    fin(over,ms,arc){
+      const x0=hx,y0=hy,t0=performance.now(),x1=over?-W:W,k=over?ms||320+260*Math.max(0,(hx+W)/(2*W)):260;T.gone=true;
+      const step=now=>{if(turning!==T)return;const p=Math.min(1,Math.max(0,now-t0)/k),q=arc?(p<.5?2*p*p:1-2*(1-p)*(1-p)):1-(1-p)**3;
+        T.to(x0+(x1-x0)*q,y0+(gy-y0)*q-(arc?H*.13*Math.sin(Math.PI*q):0));
+        if(over&&q>.62&&!begun){begun=true;next.begin();}
+        if(p<1){T.raf=requestAnimationFrame(step);return;}
+        turning=null;[cast,sh,back].forEach(e=>e.remove());top.style.clipPath='';if(over&&!begun)next.begin();done(over);};
+      T.raf=requestAnimationFrame(step);
+    }};
+  T.to(W-1,gy);return T;
+}
 let autoRead=false;
-function openBook(id,n){autoRead=false;show('book');renderBook(id,n||0);}
-function closeBook(){if(!bk)return;cancelAnimationFrame(bk.raf);removeEventListener('resize',bk.sized);if(bk.gl)bk.gl.end();bk=null;const r=$('#book');r.innerHTML='';r.className='view';}
+function openBook(id,n){
+  autoRead=false;show('book');const B=BOOKS[id],me=renderBook(id,n||0,{under:true});if(calm){me.begin();return;}
+  const cov=el(`<div class="bkpage cov"><img src="book/${B.cover}.webp" alt=""><h2>${B.title}</h2></div>`);$('#book').appendChild(cov);   // the cover swings open
+  let gone=false;const go=()=>{if(gone||bk!==me)return;gone=true;playSfx('page',.8,sfx.whoosh);lift(cov,me,1,$('#book').clientHeight*.72,()=>cov.remove()).fin(true,900,true);};
+  later(()=>me.ready.then(()=>later(go,60)),260);later(go,1500);
+}
+function dropPage(o){if(o.off)o.off();cancelAnimationFrame(o.raf);removeEventListener('resize',o.sized);if(o.gl)o.gl.end();o.gl=null;o.gone=true;o.sheet.remove();}
+function closeBook(){if(turning){cancelAnimationFrame(turning.raf);if(turning.old)dropPage(turning.old);turning=null;}if(bk)dropPage(bk);bk=null;const r=$('#book');r.innerHTML='';r.className='view';}
 const picsOf=P=>P.art.map(a=>`book/${a}.webp`);
 /* A book is either tall paintings that fill the screen (two per page, before and after)
    or, when it has a size, one wide picture per page with the words underneath. */
-function renderBook(id,n,dir){
-  closeBook();stepId++;hush();
+function renderBook(id,n,opt={}){
+  if(!opt.under)closeBook();stepId++;hush();
   const B=BOOKS[id],P=B.pages[n],root=$('#book'),wide=!!B.size,[BW,BH]=B.size||BOOK_SIZE,fx=P.fx||{},last=n===B.pages.length-1;
-  loadSfx('page',...(wide?[fx.s,fx.then,P.open].filter(Boolean):['burp','rumble',fx.s,fx.joke].filter(Boolean)));
-  (progress.books=progress.books||{})[id]={...placeIn(id),at:n};save();
-  const me=bk={k:0,to:0,on:false,busy:false,poke:[512,768,1,1],pa:0,hold:0,holding:false,bits:[],raf:0,gl:null};
-  root.className='view'+(wide?' pic':'')+(dir>0?' turnin':dir<0?' turnback':'');later(()=>root.classList.remove('turnin','turnback'),450);
-  if(wide)root.appendChild(el(`<div class="bkback" style="background-image:url(book/${B.tint}.webp)"></div>`));
-  const pg=el(`<div class="bk${wide?' wide':''}" role="img" aria-label="${B.title}, page ${n+1}"><div class="cam">${picsOf(P).map((s,i)=>`<img class="${i?'two':'one'}" src="${s}" alt="" draggable="false">`).join('')}<canvas class="paint" hidden></canvas></div><canvas class="air"></canvas><div class="shade"></div></div>`);
+  loadSfx('page',...(wide?[fx.s,fx.then,P.open].filter(Boolean):['burp','rumble','swish','tap',fx.s,fx.joke,(P.act||{}).s].filter(Boolean)));
+  const sheet=el(`<div class="bkpage${wide?' pic':''}"></div>`);root.className='view';root.prepend(sheet);              // a page waiting under another one goes in first
+  const me=bk={k:0,to:0,on:false,busy:false,poke:[512,768,1,1],pa:0,hold:0,holding:false,bits:[],raf:0,gl:null,sheet,look:[0,0],aim:[0,0],born:0,hop:0,hv:0,push:0,ak:0,act:null,fast:0};
+  if(wide)sheet.appendChild(el(`<div class="bkback" style="background-image:url(book/${B.tint}.webp)"></div>`));
+  const pops=!!P.tummy&&!calm;
+  const pg=el(`<div class="bk${wide?' wide':''}" role="img" aria-label="${B.title}, page ${n+1}"><div class="cam">${picsOf(P).map((s,i)=>`<img class="${i?'two':'one'}" src="${s}" alt="" draggable="false">`).join('')}${pops?'<img class="sc" src="book/dragon-scene.webp" alt="" draggable="false">':''}<canvas class="paint" hidden></canvas></div><canvas class="air"></canvas><div class="shade"></div></div>`);
   const top=el(`<div class="bktop"><button class="x" aria-label="Close the book">✕</button></div>`),txt=el(`<div class="bktext"></div>`);
-  root.append(pg,top,txt);if(B.pages.length>1)root.appendChild(el(`<div class="bkpg">${n+1} of ${B.pages.length}</div>`));$('.x',top).onclick=()=>show('home');
+  sheet.append(pg,top,txt);if(B.pages.length>1)sheet.appendChild(el(`<div class="bkpg">${n+1} of ${B.pages.length}</div>`));const dog=el('<div class="dog"></div>');sheet.appendChild(dog);$('.x',top).onclick=()=>show('home');
   const cam=$('.cam',pg),cv=$('.paint',pg),air=$('.air',pg),ax=air.getContext('2d'),SC=()=>pg.clientWidth/BW;
   me.fit=()=>{
-    const W=root.clientWidth,H=root.clientHeight,safe=parseFloat(getComputedStyle($('.bktop',root)).top)||12;let w;
-    if(!wide){
+    const W=root.clientWidth,H=root.clientHeight,safe=parseFloat(getComputedStyle($('.bktop',sheet)).top)||12;let w;
+    txt.style.cssText='';pg.style.left='';
+    if(!wide&&W>H*1.15&&H<560){
+      w=Math.min(W*.5,H/(1.5*.735));pg.style.top='0';pg.style.left=10+w/2+'px';txt.style.cssText=`top:44px;bottom:0;left:${w+18}px;right:0;margin:0;max-width:none`;
+    }else if(!wide){
       const need=H<620?172:205;                                                              // the words always get this much room
       w=Math.min(W,760,(H-need)/(1.5*.735));pg.style.top='0';txt.style.top=w*1.5*.735+'px';
     }else if(W>H*1.15){                                                                       // phone on its side: picture left, words right
@@ -1853,15 +1986,48 @@ function renderBook(id,n,dir){
     pg.style.width=w+'px';pg.style.height=w*BH/BW+'px';
     const r=Math.min(2,devicePixelRatio||1);[cv,air].forEach(c=>{c.width=Math.round(w*r);c.height=Math.round(w*BH/BW*r);});
   };
-  me.fit();me.sized=()=>{me.fit();snug();};addEventListener('resize',me.sized);
-  const imgs=[...pg.querySelectorAll('img')];
-  if(P.tummy)Promise.all(imgs.map(i=>i.decode())).then(()=>{if(bk!==me||calm)return;try{me.gl=painter(cv,imgs,P);cv.hidden=!me.gl;}catch(e){me.gl=null;cv.hidden=true;}}).catch(()=>{});
-  [B.pages[n+1],B.pages[n-1]].forEach(p=>p&&picsOf(p).forEach(s=>{new Image().src=s;}));
-  /* turning pages */
-  const turn=d=>{if(me.busy&&d>0)return;if(d<0&&!n)return;playSfx('page',.7,sfx.whoosh);if(d>0&&last)theEnd(id);else renderBook(id,n+d,d);};
-  let sx=0,sy=0,sw=false;
-  root.ontouchstart=e=>{sw=e.touches.length===1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;};
-  root.ontouchend=e=>{if(!sw)return;sw=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2)turn(dx<0?1:-1);};
+  me.fit();me.sized=()=>{if(turning&&!turning.gone)turning.fin(false);me.fit();snug();if(me.act)me.act.place();};addEventListener('resize',me.sized);
+  const imgs=[...pg.querySelectorAll('.one,.two')],pic=src=>{const i=new Image();i.src=src;return i.decode().then(()=>i);};
+  const flat=()=>{const c=$('.sc',pg);if(c)c.remove();cv.hidden=true;};                       // no pop-up here: the plain paintings still tell the story
+  me.ready=pops?Promise.all([...imgs.map(i=>i.decode().then(()=>i)),...P.art.map(a=>pic(`book/${a}m.webp`)),pic('book/dragon-scene.webp')]).then(im=>{
+    if(me.gone)return;try{me.gl=popup(cv,im,P);}catch(e){me.gl=null;}if(!me.gl)return flat();cv.hidden=false;paint(performance.now()/1000);}).catch(flat):Promise.all(imgs.map(i=>i.decode())).catch(()=>{});
+  if(pops)setTimeout(()=>{if(!me.gl&&!me.gone)flat();},4000);
+  [B.pages[n+1],B.pages[n-1]].forEach(p=>p&&picsOf(p).concat(p.tummy?p.art.map(a=>`book/${a}m.webp`):[]).forEach(s=>{new Image().src=s;}));
+  /* turning pages: by the arrows, a quick flick, or taking hold of the paper */
+  const takeHold=(d,y)=>{
+    if(turning||me.gone||bk!==me||(me.busy&&d>0)||(d<0&&!n)||performance.now()/1000-me.born<.45)return null;      // two quick taps are one page
+    pg.querySelectorAll('.bktag').forEach(o=>o.remove());cancelAnimationFrame(me.raf);const next=d>0&&last?endSheet(id):renderBook(id,n+d,{under:true});playSfx('page',.7,sfx.whoosh);
+    const T=lift(sheet,next,d,y,over=>{if(over){dropPage(me);return;}
+      if(bk)dropPage(bk);else next.sheet.remove();bk=me;stepId++;last_=performance.now();me.raf=requestAnimationFrame(frame);});
+    T.old=me;return T;};
+  const turn=d=>{if(calm){if((me.busy&&d>0)||(d<0&&!n)||me.gone)return;playSfx('page',.7,sfx.whoosh);const x=d>0&&last?(closeBook(),endSheet(id)):renderBook(id,n+d);if(x.begin)x.begin();return;}
+    const T=takeHold(d,sheet.clientHeight*.8);if(T)T.fin(true,760,true);};
+  let g0=null;
+  const where=e=>{const r=pg.getBoundingClientRect(),z=SC();return [(e.clientX-r.left)/z,(e.clientY-r.top)/z];};
+  sheet.addEventListener('pointerdown',e=>{
+    if(turning||g0||e.isPrimary===false)return;const W=sheet.clientWidth,[x,y]=where(e),onPic=e.target.closest('.bk')&&(wide||y<1120);
+    const mine=onPic&&me.act&&me.act.down(x,y);
+    g0={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,lx:x,ly:y,mine,pic:onPic,free:!onPic||wide,edge:e.clientX>W*.84?1:e.clientX<W*.12?-1:0,T:null,d:0,vx:0,px:e.clientX,pt:e.timeStamp};
+  });
+  const moved=e=>{
+    if(e.pointerType==='mouse'&&!g0&&!wide&&!me.gone){const r=pg.getBoundingClientRect();me.aim=[((e.clientX-r.left)/r.width-.5)*1.6,((e.clientY-r.top)/r.height-.4)*1.4];}
+    if(!g0||e.pointerId!==g0.id)return;const now=e.timeStamp,dx=e.clientX-g0.x,dy=e.clientY-g0.y,W=sheet.clientWidth;
+    if(now-g0.pt>12){g0.vx=.6*g0.vx+.4*(e.clientX-g0.px)/(now-g0.pt);g0.px=e.clientX;g0.pt=now;}
+    if(g0.T){if(!g0.T.gone)g0.T.to(W+Math.min(0,dx*g0.d)*1.7,g0.y0+dy);return;}
+    if(g0.mine){const [x,y]=where(e);if(me.act)me.act.move(x,y,Math.hypot(x-g0.lx,y-g0.ly));g0.lx=x;g0.ly=y;return;}
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*.8){const d=dx<0?1:-1;
+      if(!calm&&(g0.free||g0.edge===d)){const b=root.getBoundingClientRect();g0.y0=g0.y-b.top;g0.d=d;g0.T=takeHold(d,g0.y0);if(g0.T){try{root.setPointerCapture(g0.id);}catch(x){}return;}g0.free=false;g0.edge=0;}}
+    if(g0.pic&&!wide)me.aim=[Math.max(-1,Math.min(1,dx/110)),Math.max(-1,Math.min(1,dy/150))];
+  };
+  const dropped=e=>{
+    if(!g0||e.pointerId!==g0.id)return;const q=g0,dx=e.clientX-q.x,dy=e.clientY-q.y,ms=e.timeStamp-q.t,W=sheet.clientWidth;g0=null;me.aim=[0,0];
+    if(q.T){if(!q.T.gone)q.T.fin(e.type!=='pointercancel'&&(-dx*q.d>W*.22||-q.vx*q.d>.35));return;}
+    if(q.mine){if(me.act)me.act.up();if(q.mine!=='both'||Math.hypot(dx,dy)>16)return;}
+    if(e.type==='pointercancel')return;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*2&&(ms<650||Math.abs(q.vx)>.4||calm)){turn(dx<0?1:-1);return;}
+    if(q.pic&&!me.busy&&Math.hypot(dx,dy)<=16){const [x,y]=where(e);press(x,y);}
+  };
+  addEventListener('pointermove',moved);['pointerup','pointercancel'].forEach(k=>addEventListener(k,dropped));me.off=()=>{removeEventListener('pointermove',moved);['pointerup','pointercancel'].forEach(k=>removeEventListener(k,dropped));};
   /* words */
   const wordKey=w=>'w:'+w.toLowerCase();
   const line=which=>{
@@ -1879,7 +2045,7 @@ function renderBook(id,n,dir){
   };
   const nav=(row,glow)=>{
     const v=el(`<div class="bknav"><button class="ar pv" aria-label="Page back"${n?'':' style="visibility:hidden"'}>${ICO.left}</button><button class="ar nx${glow?' glow':''}" aria-label="${last?'Finish the book':'Next page'}">${ICO.right}</button></div>`);
-    v.insertBefore(row,v.lastChild);$('.pv',v).onclick=()=>turn(-1);$('.nx',v).onclick=()=>turn(1);txt.appendChild(v);snug();
+    v.insertBefore(row,v.lastChild);$('.pv',v).onclick=()=>turn(-1);$('.nx',v).onclick=()=>turn(1);txt.appendChild(v);dog.classList.toggle('up',!!glow);snug();
   };
   /* long lines shrink a little until everything fits under the picture */
   const snug=()=>{
@@ -1889,16 +2055,20 @@ function renderBook(id,n,dir){
   };
   const hear=(row,read)=>{const b=el(`<button><span class="hearf">${face(progress.buddy)}</span>${me.on?'Read':'Read it to me'}</button>`);b.onclick=()=>{if(me.busy)return;autoRead=true;read();};row.appendChild(b);};
   const before=()=>{
-    me.on=false;me.to=0;me.left=fx.n||1;pg.classList.remove('on','dusk');cam.style.transform='';const read=line('before');
+    if(me.act)me.act.end();me.on=false;me.to=0;me.left=fx.n||1;pg.classList.remove('on','dusk');cam.style.transform='';const read=line('before');
     const g=el(`<button class="bkgold" aria-label="${P.gold}">${P.gold.toUpperCase()}!</button>`);txt.appendChild(g);g.onclick=()=>go(g);
     const row=el('<div class="bkrow"></div>');hear(row,read);nav(row,false);return read;
   };
   const after=()=>{
     const read=line('after');
     const row=el(`<div class="bkrow"><button class="again">↺ ${wide?'Again':'Burp again'}</button></div>`);hear(row,read);
-    if(P.ask)txt.appendChild(el(`<p class="bkask">Ask: ${P.ask}</p>`));nav(row,true);
+    const ask=P.ask?el(`<p class="bkask">Ask: ${P.ask}</p>`):null;
+    if(P.act&&!wide){
+      const d=el(`<button class="bkdo"><i></i><span>${P.act.say}</span></button>`);txt.appendChild(d);d.onclick=()=>say('d:'+P.id,P.act.say);nav(row,false);
+      me.act=joinIn(()=>{d.replaceWith(ask);$('.nx',txt).classList.add('glow');dog.classList.add('up');snug();});
+    }else{if(ask)txt.appendChild(ask);nav(row,true);}
     $('.again',row).onclick=()=>{if(me.busy)return;hush();if(!wide)playSfx('rumble',.8,sfx.boing);const r=before();if(autoRead)later(r,700);};
-    if(autoRead)later(read,250);
+    if(autoRead)later(()=>read(()=>{if(me.act)later(()=>say('d:'+P.id,P.act.say),350);}),250);
   };
   /* the gold word makes the picture happen */
   const move=c=>{if(calm||!c)return;pg.classList.remove('m-'+c);void pg.offsetWidth;pg.classList.add('m-'+c);};
@@ -1916,7 +2086,7 @@ function renderBook(id,n,dir){
         later(()=>{me.busy=false;after();},fx.then?2300:fx.at?2000:1500);if(fx.at)later(()=>{cam.style.transform='';},3400);
       }else{
         playSfx('burp',1,sfx.roar);later(()=>playSfx(fx.s,.75,sfx.whoosh),260);if(fx.joke)later(()=>playSfx(fx.joke,.8,sfx.boing),1250);if(fx.fly)fling(fx.fly);
-        me.to=1;pg.classList.add('on');if(!calm){pg.classList.add('shake');later(()=>pg.classList.remove('shake'),550);}
+        me.to=1;me.fast=performance.now()+1500;pg.classList.add('on');if(!calm){pg.classList.add('shake');later(()=>pg.classList.remove('shake'),550);}
         later(()=>{me.busy=false;after();},fx.joke?2500:2300);
       }};
   /* fruit flies out of the mouth and past his nose */
@@ -1924,6 +2094,56 @@ function renderBook(id,n,dir){
     f.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(.6)',opacity:1,offset:.12},{transform:`translate(${dx}px,${up}px) rotate(${r}deg) scale(2.6)`,opacity:1,offset:.85},{transform:`translate(${dx*1.2}px,${up*.9}px) rotate(${r*1.2}deg) scale(3.4)`,opacity:0}],{duration:1050+i*50,delay:140+i*75,easing:'cubic-bezier(.2,.6,.5,1)',fill:'both'}).onfinish=()=>f.remove();}};
     if(!wide){me.holding=true;later(()=>{me.holding=false;},900);}
     say(wordKey(P.gold),P.gold+'!',{onend:()=>later(act,120)});later(act,1900);
+  };
+  /* One small thing to do together after each burp, always what somebody in the picture is doing.
+     It can't go wrong, and the arrow works whether he does it or not. */
+  const joinIn=won=>{
+    const A=P.act,z=()=>SC(),in4=(x,y,e,k=1)=>((x-e[0])/(e[2]*k))**2+((y-e[1])/(e[3]*k))**2<=1,els=[];let got=0,held=null,over=false,said=0;
+    const puff=(x,y,n)=>{for(let i=0;i<n;i++){const b=spark(x,y);if(A.bit)b.c=A.bit;me.bits.push(b);}};
+    const put=(q,x,y)=>{q.x=x;q.y=y;q.o.style.left=(x-q.w/2)*z()+'px';q.o.style.top=(y-q.w/2)*z()+'px';q.o.style.width=q.w*z()+'px';};
+    const prop=(x,y,w,i)=>{const o=el(`<img class="prop" src="book/${A.img}.webp" alt="" draggable="false">`),q={o,x,y,w,hx:x,hy:y,hp:1,p:i*2.1};pg.appendChild(o);put(q,x,y);els.push(q);
+      if(!calm)o.animate([{transform:'scale(0)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:420,delay:i*110,fill:'backwards',easing:'ease-out'});return q;};
+    if(A.els)A.els.forEach((q,i)=>prop(q[0],q[1],q[2],i));if(A.from)prop(...A.from,0);
+    const ring=el(`<div class="ringo ${A.k==='rub'||A.k==='wipe'?'rub':A.k==='drag'?'go':''}"></div>`);pg.appendChild(ring);
+    const spot=()=>{const q=els.find(o=>!o.out),at=q?[q.hx,q.hy]:A.hint||A.at;if(!at)return;const [x,y]=at;ring.style.left=x*z()+'px';ring.style.top=y*z()+'px';if(A.to&&A.k==='drag'){ring.style.setProperty('--dx',(A.to[0]-x)*z()+'px');ring.style.setProperty('--dy',(A.to[1]-y)*z()+'px');}};spot();
+    const noise=(v,gap)=>{const n=performance.now();if(n-said<gap)return;said=n;playSfx(A.s,v,sfx.pop);};
+    const finish=()=>{if(over)return;over=true;held=null;ring.remove();sfx.win?sfx.win():sfx.pop();const c=A.at||A.to||[700,700];
+      for(let i=0;i<34;i++){const a=i/34*6.283,b=spark(c[0]+(Math.random()-.5)*160,c[1]+(Math.random()-.5)*160);b.vx=Math.cos(a)*(190+Math.random()*190);b.vy=Math.sin(a)*(190+Math.random()*190)-150;b.d=.8;b.r=6+Math.random()*7;me.bits.push(b);}won();};
+    const out=(q,to)=>{q.out=true;got++;ring.style.opacity=0;later(()=>{if(!over){spot();ring.style.opacity='';}},500);
+      const f=to?[{transform:'none'},{transform:`translate(${(to[0]-q.x)*z()}px,${(to[1]-q.y)*z()}px) scale(.45) rotate(200deg)`,opacity:1,offset:.9},{transform:`translate(${(to[0]-q.x)*z()}px,${(to[1]-q.y)*z()}px) scale(.2)`,opacity:0}]:[{transform:'none',opacity:1},{transform:'scale(1.55)',opacity:0}];
+      q.o.animate(f,{duration:to?520:200,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}).onfinish=()=>q.o.remove();
+      if(got>=els.length)later(finish,to?520:260);};
+    const touch=(x,y,w)=>els.find(q=>!q.out&&Math.hypot(x-q.x,y-q.y)<Math.max(q.w*.62,w||70));
+    return {
+      down(x,y){
+        if(over||me.busy)return false;
+        if(A.k==='hold'){if(!in4(x,y,A.at))return false;held=[x,y];noise(.6,900);ring.style.opacity=.25;return true;}
+        if(A.k==='rub'){if(!in4(x,y,A.at,1.15))return false;held=[x,y];ring.style.opacity=.25;return 'both';}
+        if(A.k==='wipe'||A.k==='drag'){const q=touch(x,y,110);if(!q)return false;held=q;if(A.k==='wipe')ring.style.opacity=.2;else ring.style.display='none';return true;}
+        if(A.k==='pop'){const q=touch(x,y);if(!q)return false;playSfx(A.s,.8,sfx.pop);puff(q.x,q.y,9);out(q,A.to);return true;}
+        if(!in4(x,y,A.at))return false;                                                                     // pat and jump
+        got++;playSfx(A.s,.8,sfx.boing);ring.style.opacity=0;later(()=>{ring.style.opacity='';},600);
+        if(A.k==='jump'){me.hv=1.55;puff(x,1000,8);}else{me.poke=[A.sw[0],A.sw[1],A.sw[2]*1.4,A.sw[3]*1.4];me.pa=1;puff(x,y,12);}
+        if(got>=A.n)later(finish,A.k==='jump'?650:420);return true;
+      },
+      move(x,y,far){
+        if(over||!held)return;
+        if(A.k==='rub'){got=Math.min(1,got+far/1500);if(Math.random()<.5)puff(x,y,1);noise(.35,420);if(got>=1)finish();}
+        else if(A.k==='wipe'){const q=touch(x,y,80);if(!q)return;q.hp-=far/620;q.o.style.opacity=.35+.65*Math.max(0,q.hp);q.o.style.scale=.6+.4*Math.max(0,q.hp);noise(.55,380);if(Math.random()<.4)puff(x,y,1);if(q.hp<=0){puff(q.x,q.y,10);out(q);}}
+        else if(A.k==='drag'){put(held,x,y);if(in4(x,y,A.to)){const q=held;held=null;playSfx(A.s,.8,sfx.pop);out(q,A.to);}}
+      },
+      up(){
+        if(A.k==='drag'&&held){const q=held,x=q.x,y=q.y,t0=performance.now();held=null;const b=()=>{const k=Math.min(1,(performance.now()-t0)/260);if(q.out||over)return;put(q,x+(q.hx-x)*k,y+(q.hy-y)*k);if(k<1)requestAnimationFrame(b);else{ring.style.display='';}};b();}
+        held=null;if(!over)ring.style.opacity='';
+      },
+      tick(t,dt){
+        if(A.k==='hold'&&held&&!over){got=Math.min(1,got+dt/1.7);noise(.45,1500);if(Math.random()<dt*22)puff(A.at[0]+(Math.random()-.5)*60,A.at[1],1);if(got>=1)finish();}
+        if(!calm)els.forEach(q=>{if(!q.out&&q!==held&&A.k==='pop')put(q,q.hx+Math.sin(t*1.1+q.p)*22,q.hy+Math.cos(t*1.4+q.p)*18);});
+        return A.sw&&(A.k==='hold'||A.k==='rub')?got:A.k==='pat'?got/A.n*.55:0;
+      },
+      place(){els.forEach(q=>{if(!q.out)put(q,q.hx,q.hy);});spot();},
+      end(){over=true;ring.remove();els.forEach(q=>q.o.remove());me.act=null;}
+    };
   };
   /* pressing the picture */
   const lightUp=(w,fromText)=>{
@@ -1944,19 +2164,21 @@ function renderBook(id,n,dir){
     sfx.pop();if(s[0]==='tummy')playSfx('rumble',.7,sfx.boing);if(!wide&&s[0]===P.gold)playSfx(fx.s,.4,sfx.whoosh);if(!wide&&me.on&&s[0]==='Dada'&&fx.joke)playSfx(fx.joke,.7,sfx.boing);
     say(wordKey(s[0]),s[0]);
   };
-  let px=0,py=0;
-  pg.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;});
-  pg.addEventListener('pointerup',e=>{if(me.busy||Math.hypot(e.clientX-px,e.clientY-py)>16)return;const r=pg.getBoundingClientRect(),z=SC(),y=(e.clientY-r.top)/z;if(wide||y<1120)press((e.clientX-r.left)/z,y);});
   /* fireflies, sparkles and embers */
   const R=Math.random,spark=(x,y)=>({x,y,vx:(R()-.5)*260,vy:-R()*220-40,g:260,l:1,d:1.3,r:4+R()*5,c:'255,226,140'});
   const flies=[...Array(calm?0:wide?7:12)].map(()=>({x:R()*BW,y:wide?BH*(.1+R()*.8):640+R()*430,p:R()*9,s:.4+R()*.6}));
   let last_=performance.now(),skip=0;
+  const paint=t=>{if(!me.gl)return;if(me.gl.lost()){me.gl=null;flat();return;}
+    me.gl.draw({t:t%1000,k:me.k,pa:me.pa<=0?0:Math.sin(Math.min(1,me.pa)*Math.PI),hold:me.hold,poke:me.poke,look:[me.look[0]+.22*Math.sin(t*.55),me.look[1]+.12*Math.cos(t*.43)],push:me.push,up:me.born?t-me.born:0,hop:me.hop,act:me.ak});};
   const frame=now=>{
-    if(bk!==me)return;me.raf=requestAnimationFrame(frame);if(document.hidden||(skip^=1))return;       // 30 a second is plenty, and kinder to the battery
+    if(bk!==me)return;me.raf=requestAnimationFrame(frame);const brisk=turning||now<me.fast||me.hop>0||Math.abs(me.aim[0]-me.look[0])>.02;if(document.hidden||((skip^=1)&&!brisk))return;       // 30 a second is plenty when little moves, and kinder to the battery
     const dt=Math.min(.1,(now-last_)/1000);last_=now;const t=now/1000;
     me.k+=Math.sign(me.to-me.k)*Math.min(Math.abs(me.to-me.k),dt/(me.to?.75:.55));me.pa=Math.max(0,me.pa-dt*1.1);
     me.hold+=((me.holding?1:0)-me.hold)*Math.min(1,dt*7);
-    if(me.gl){if(me.gl.lost()){me.gl=null;cv.hidden=true;}else me.gl.draw({t:t%1000,k:me.k,pa:me.pa<=0?0:Math.sin(Math.min(1,me.pa)*Math.PI)*1,hold:me.hold,poke:me.poke});}
+    me.look=me.look.map((v,i)=>v+(me.aim[i]-v)*Math.min(1,dt*8));me.push+=((me.k>.02&&me.k<.98?.05:0)-me.push)*Math.min(1,dt*6);
+    if(me.hop>0||me.hv>0){me.hv-=dt*5.2;me.hop=Math.max(0,me.hop+me.hv*dt);if(!me.hop&&me.hv<0){me.hv=0;playSfx('tap',.5,sfx.thud);}}
+    me.ak+=((me.act?me.act.tick(t,dt):me.on?me.ak:0)-me.ak)*Math.min(1,dt*7);
+    paint(t);
     const z=air.width/BW;ax.clearRect(0,0,air.width,air.height);ax.globalCompositeOperation=wide?'source-over':'lighter';
     const dot=(x,y,r,c,a)=>{const q=ax.createRadialGradient(x*z,y*z,0,x*z,y*z,r*z);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);ax.fillStyle=q;ax.fillRect((x-r)*z,(y-r)*z,2*r*z,2*r*z);};
     flies.forEach(f=>{const a=.5+.5*Math.sin(t*1.7*f.s+f.p*3);dot(f.x+Math.sin(t*.5*f.s+f.p)*38,f.y+Math.cos(t*.4*f.s+f.p*2)*26,wide?17:15,'255,214,110',a*(wide?.6:.8));});
@@ -1969,15 +2191,18 @@ function renderBook(id,n,dir){
     me.bits=me.bits.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=b.g*dt;b.l-=dt*b.d;if(b.l>0)dot(b.x,b.y,b.r*(wide?3:2.4),b.c,b.l);return b.l>0;});
   };
   me.raf=requestAnimationFrame(frame);
-  const read=before();if(P.open)later(()=>playSfx(P.open,.6),500);if(autoRead)later(read,P.open?1700:650);
+  const read=before();
+  me.begin=()=>{if(me.born||me.gone)return;me.born=performance.now()/1000;me.fast=performance.now()+1900;(progress.books=progress.books||{})[id]={...placeIn(id),at:n};save();
+    if(pops)playSfx('swish',.45,()=>{});if(P.open)later(()=>playSfx(P.open,.6),500);if(autoRead)later(read,P.open?1700:pops?1100:650);};
+  if(!opt.under)me.begin();return me;
 }
 /* closing the cover: read it again, or lights out with the story friend reading the whole thing */
-function theEnd(id){
-  closeBook();stepId++;hush();const B=BOOKS[id],o=placeIn(id),root=$('#book');progress.books[id]={at:0,done:(o.done||0)+1};save();
-  root.className='view pic';root.append(el(`<div class="bkback" style="background-image:url(book/${B.tint}.webp)"></div>`));
+function endSheet(id){
+  stepId++;hush();const B=BOOKS[id],root=$('#book'),sheet=el('<div class="bkpage pic"></div>');bk=null;root.prepend(sheet);sheet.append(el(`<div class="bkback" style="background-image:url(book/${B.tint}.webp)"></div>`));
   const e=el(`<div class="bend"><img src="book/${B.cover}.webp" alt=""><h2>${B.more?'More soon':'The End'}</h2><p>${B.more||'Goodnight, Sonny.'}</p><button class="big">Close the book</button><button class="q rd">Read it again</button><button class="q dk">Lights out, just listen</button></div>`);
-  root.appendChild(e);if(!B.more)later(()=>say('l:night',LINES2['l:night']),500);
+  sheet.appendChild(e);
   $('.big',e).onclick=()=>show('home');$('.rd',e).onclick=()=>openBook(id,0);$('.dk',e).onclick=()=>listenBook(id);
+  return {sheet,begin(){progress.books[id]={at:0,done:(placeIn(id).done||0)+1};save();if(!B.more)later(()=>say('l:night',LINES2['l:night']),500);}};
 }
 function listenBook(id){
   const ov=el(`<div class="dark" role="button" aria-label="Stop listening"><span>🌙</span><p>Tap to stop</p></div>`);document.body.appendChild(ov);
