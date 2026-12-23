@@ -26,7 +26,7 @@ Single letter sounds are cut from the start or end of real spoken words, so a *t
 
 ## ABC Land
 
-All 26 letters, open any time from the home screen. Each egg hatches a creature drawn *inside* its own letter: the snake is the s, the T-rex is the t. Tapping it switches between the plain letter and the creature, so the picture helps him remember the shape and the sound. Then he colors in the big and little letter with his finger, has a go at writing it on a blank page, and feeds Grumble the right letter cookie by sound. **Doodling is welcome.** Any drawing counts: the letter lights up once most of it is colored in, and he can keep drawing on it. Numbered dots show where the pen starts, for the grown-up. A quick tap on Next does not skip a letter page or game; holding it for a second does.
+All 26 letters, open any time from the home screen. Each egg hatches a creature drawn *inside* its own letter: the snake is the s, the T-rex is the t. Tapping it switches between the plain letter and the creature, so the picture helps him remember the shape and the sound. Then he catches stars along the big and little letter, has a go at writing it on a blank page, and feeds Grumble the right letter cookie by sound. **Doodling is welcome, following is quicker.** Only the next star glows, in the order the letter is written. He never loses a star, so a scribble gets there in the end, but tracing gets there first. When he writes alone, a letter that looks right wins at once; otherwise his drawing stays and the stars come to help. A quick tap on Next does not skip a letter page or game; holding it for a second does.
 
 A "next" tag points to the easiest letter he hasn't hatched yet, starting with s a t p i n m d.
 
