@@ -8,3 +8,5 @@ Set `PAINT_WORK` to a big empty work folder, `PAINT_ART` to `sonny-reads/art` an
 4. `cut.py` (creatures, kept exactly in place so the app's eyes still fit), `cutplain.py` (plain letters), `finish.py` (words and things) and `drag.py` (the book's dragons) cut them out and add the cream paper edge.
 
 About 15 seconds a picture on four processor cores, no graphics card needed.
+
+`rexpaint.py keys` paints key frames of the T. rex film and `rexpaint.py sheet` carries that paint across all 45 frames and writes `art/movie-0..2.webp`. `jungle.py` paints the forest behind him. `fixjobs.py` lists the pictures that needed a second try. These three also need the first 3D versions of the art in `PAINT_WORK/art_orig`.
