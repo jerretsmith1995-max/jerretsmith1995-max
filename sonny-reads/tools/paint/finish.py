@@ -1,6 +1,5 @@
-import os
 # words and things painted on a plain ground: find the thing, give it a paper edge, save it for the app
-import sys,glob
+import sys,glob;
 from cut import *
 import onnxruntime as ort
 from up import up
@@ -16,7 +15,7 @@ def thing(name,out,size=384,edge=.017):
     i=np.array(Image.open(u)).astype(np.float32);m=cv2.resize(m,(i.shape[1],i.shape[0]));b=(m>.5).astype(np.uint8)
     n,l,st,_=cv2.connectedComponentsWithStats(b)
     for k in range(1,n):
-        if st[k,4]<st[1:,4].max()*.02:b[l==k]=0
+        if st[k,4]<st[1:,4].max()*(.3 if 'goldstar' in name else .02):b[l==k]=0
     b=cv2.erode(b,np.ones((3,3)));ys,xs=np.where(b);w,h=np.ptp(xs)+1,np.ptp(ys)+1;q=max(w,h);e=int(q*edge)+1;pad=e+8;cx,cy=(xs.min()+xs.max())//2,(ys.min()+ys.max())//2;hf=q//2+pad
     i=np.pad(i,((hf,hf),(hf,hf),(0,0)),'edge');b=np.pad(b,hf);c=slice(cy,cy+2*hf),slice(cx,cx+2*hf)
     Image.fromarray(paper(i[c],b[c].astype(np.float32),e,q/900)).resize((size,size),3).save(out,quality=84,method=6,alpha_quality=88);return b.mean()
