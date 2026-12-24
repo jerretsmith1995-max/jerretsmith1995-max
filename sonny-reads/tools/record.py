@@ -1,147 +1,160 @@
-"""Records every line the story friends say, in all three voices, with ElevenLabs.
+"""Records everything the story friends say, with acting, using ElevenLabs v4.
 
 Usage:  node tools/manifest.js > manifest.json
-        python3 tools/record.py manifest.json voices.json cache_dir audio
-voices.json maps hero/monster/dragon to ElevenLabs voice ids. The API key is
-sent by the environment; set XI_API_KEY to send one yourself.
+        python3 tools/record.py manifest.json tools/acting.json voices.json cache_dir audio [--only hero] [--dry]
+voices.json maps hero/monster/dragon/luna to ElevenLabs voice ids. The key is sent by the environment
+(or set XI_API_KEY). Every take is kept in cache_dir, so only new or changed lines cost characters.
 
-Lines already in audio/ are kept as they are and new ones are added to the end of
-bits.mp3 without re-compressing it, so only new lines cost characters.
-Output: audio/<friend>/<page>.mp3, audio/<friend>/bits.mp3 and audio/index.json
-(word timings for each page, where each short clip sits inside bits.mp3, and
-for "guess my word" clips the moment the first sound ends).
-"""
-import json,sys,os,re,base64,hashlib,time,subprocess,urllib.request,urllib.error
+acting.json holds the directions in [square brackets]; a line without one gets the friend's own tag.
+"b... b... bat!" is put together from clean single letter sounds (sounds.py), so the phonics is always right.
+Each take is listened to with Whisper; a take with wrong words is recorded again.
+Output, for each friend: bits.mp3 (words, letter sounds), abc.mp3, say.mp3, book.mp3 and audio/index.json
+with where each clip sits: [start, end, file]."""
+import json,sys,os,re,base64,hashlib,time,subprocess,urllib.request,urllib.error,difflib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from sounds import SOUND,cut
-man,vids,cache,out=json.load(open(sys.argv[1])),json.load(open(sys.argv[2])),sys.argv[3],sys.argv[4]
-SR=44100;MODEL='eleven_multilingual_v2'
-os.makedirs(cache,exist_ok=True)
-idx_path=os.path.join(out,'index.json')
-old=json.load(open(idx_path)) if os.path.exists(idx_path) else {}
-def tts(voice,text,tag=''):
-    key=hashlib.sha1(f'{voice}|{MODEL}|True|{text}|{tag}'.encode()).hexdigest()
-    f=os.path.join(cache,key+'.json')
+A=[a for a in sys.argv[1:] if not a.startswith('--')]
+man,act,vids,cache,out=json.load(open(A[0])),json.load(open(A[1])),json.load(open(A[2])),A[3],A[4]
+only=sys.argv[sys.argv.index('--only')+1].split(',') if '--only' in sys.argv else list(vids)
+if '--only' in sys.argv:out=[a for a in A if a!=sys.argv[sys.argv.index('--only')+1]][4]
+SR=44100;FILES=['bits','abc','say','book'];SPEED=.86
+os.makedirs(cache,exist_ok=True);spent=[0]
+def tts(voice,text,take=0,model='eleven_v4',speed=SPEED):
+    f=os.path.join(cache,hashlib.sha1(f'{voice}|{model}|{speed}|{text}|{take}'.encode()).hexdigest()+'.json')
     if os.path.exists(f):return json.load(open(f))
-    url=f'https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_64'
-    body=json.dumps({'text':text,'model_id':MODEL,'voice_settings':{'stability':.5,'similarity_boost':.8,'style':0,'use_speaker_boost':True}}).encode()
+    spent[0]+=len(text)
+    if '--dry' in sys.argv:return None
+    if spent[0]>int(os.environ.get('MAX_CHARS','12000')):raise SystemExit('stopping: over the character limit for one run')
+    body={'text':text,'model_id':model,'voice_settings':{'stability':.5,'similarity_boost':.8,'speed':speed,'use_speaker_boost':True}}
+    if take:body['seed']=take*101
     hdr={'Content-Type':'application/json'}
     if os.environ.get('XI_API_KEY'):hdr['xi-api-key']=os.environ['XI_API_KEY']
-    for n in range(6):
+    for n in range(7):
         try:
-            r=json.load(urllib.request.urlopen(urllib.request.Request(url,data=body,headers=hdr),timeout=120));break
+            r=json.load(urllib.request.urlopen(urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps?output_format=mp3_44100_128',data=json.dumps(body).encode(),headers=hdr),timeout=120));break
         except urllib.error.HTTPError as e:
-            msg=e.read()[:300]
-            if e.code in(429,500,502,503,504) and n<5:time.sleep(3*(n+1));continue
-            raise RuntimeError(f'{e.code} {msg}')
-        except Exception:
-            if n<5:time.sleep(3*(n+1));continue
-            raise
-    json.dump(r,open(f,'w'));return r
-def pcm(mp3):
-    raw=subprocess.run(['ffmpeg','-v','quiet','-i','pipe:0','-ac','1','-ar',str(SR),'-f','s16le','-'],input=mp3,capture_output=True).stdout
-    return np.frombuffer(raw,dtype=np.int16)
+            m=e.read()[:300]
+            if e.code in(429,500,502,503,504) and n<6:time.sleep(3*(n+1));continue
+            raise RuntimeError(f'{e.code} {m}')
+        except OSError:
+            if n==6:raise
+            time.sleep(3*(n+1))
+    json.dump(r,open(f+'.t','w'));os.replace(f+'.t',f);return r
+def pcm(b,sr=SR):return np.frombuffer(subprocess.run(['ffmpeg','-v','quiet','-i','pipe:0','-ac','1','-ar',str(sr),'-f','s16le','-'],input=b,capture_output=True).stdout,dtype=np.int16)
 def trim(x):
-    idx=np.where(np.abs(x.astype(np.int32))>500)[0]
-    if not len(idx):return x,0
-    pad=int(.06*SR);s=max(0,idx[0]-pad);return x[s:idx[-1]+pad],s
-def word_times(text,al):
-    ch,st,en=al['characters'],al['character_start_times_seconds'],al['character_end_times_seconds']
-    res=[];pos=0;same=''.join(ch)==text
-    for tok in text.split(' '):
-        a,b=pos,pos+len(tok)-1;pos+=len(tok)+1
-        if not re.sub(r"[^A-Za-z'-]",'',tok):res.append(None);continue
-        if same:res.append([round(st[a],2),round(en[b],2)])
-        else:
-            T=en[-1];L=len(text);res.append([round(T*a/L,2),round(T*(b+1)/L,2)])
-    return res,same
-old_pcm={k:pcm(open(os.path.join(out,k,'bits.mp3'),'rb').read()) for k in vids if k in old and os.path.exists(os.path.join(out,k,'bits.mp3'))}
-jobs=[]
-for k,v in vids.items():
+    i=np.where(np.abs(x.astype(int))>420)[0]
+    if not len(i):return x,0
+    s=max(0,i[0]-int(.05*SR));return x[s:i[-1]+int(.12*SR)],s
+def level(x,top=30000):
+    """an even loudness; whispers stay a little softer"""
+    y=x.astype(float);w=int(.05*SR);e=np.array([(y[i:i+w]**2).mean() for i in range(0,max(1,len(y)-w),w)])**.5
+    e=e[e>300];r=np.percentile(e,75) if len(e) else 3000
+    g=min(10**(9/20),max(.4,(4200/r)**.75));y*=g;p=np.abs(y).max()
+    if p>top:y=np.tanh(y/top*1.1)*top/np.tanh(1.1) if p<top*1.8 else y*top/p
+    f=int(.008*SR);y[:f]*=np.linspace(0,1,f);y[-f*3:]*=np.linspace(1,0,f*3);return y.astype(np.int16)
+def times(shown,r,s0,dur):
+    """when each shown word is said. The acting notes in [brackets] are skipped."""
+    al=r['alignment'];W=[];cur='';a=0;inb=False
+    for c,s,e in zip(al['characters'],al['character_start_times_seconds'],al['character_end_times_seconds']):
+        if c=='[':inb=True
+        if not inb:
+            if c.isspace():
+                if cur:W.append((cur,a,b))
+                cur=''
+            else:
+                if not cur:a=s
+                cur+=c;b=e
+        if c==']':inb=False
+    if cur:W.append((cur,a,b))
+    n=lambda t:re.sub(r"[^a-z']",'',t.lower());K=[w for w in W if n(w[0])];res=[];k=0
+    for t in shown.split(' '):
+        if not n(t):res.append(None);continue
+        if k<len(K) and n(K[k][0])==n(t):res.append([round(max(0,K[k][1]-s0/SR),2),round(min(dur,K[k][2]-s0/SR),2)]);k+=1
+        else:raise RuntimeError(f'words differ: {t!r} {K[k:k+1]} in {shown!r}')
+    return res
+WM=None
+def heard(x):
+    global WM
+    if WM is None:
+        from faster_whisper import WhisperModel
+        WM=WhisperModel('base.en',device='cpu',compute_type='int8',cpu_threads=4)
+    y=np.concatenate([np.zeros(6400),np.interp(np.arange(0,len(x),SR/16000),np.arange(len(x)),x/32768),np.zeros(8000)]).astype(np.float32)
+    return ' '.join(s.text for s in WM.transcribe(y,beam_size=1,language='en',condition_on_previous_text=False)[0]).strip()
+SAME={'i':'eye','10':'ten','aye':'eye','tacko':'taco','dada':'dada','data':'dada','1':'one','2':'two','3':'three','4':'four','5':'five'}
+norm=lambda t:[SAME.get(w,w) for w in re.sub(r'[^a-z0-9 ]','',re.sub(r'\[.*?\]','',t).lower().replace('-',' ')).split()]
+def close(want,got):
+    a,b=norm(want),norm(got)
+    return difflib.SequenceMatcher(None,''.join(a),''.join(b)).ratio()
+def best(voice,text,word=False):
+    """up to three takes; the first that says the right words wins"""
+    got=[]
+    for take in range(3):
+        r=tts(voice,text,take);x,s0=trim(pcm(base64.b64decode(r['audio_base64'])));d=len(x)/SR;L=len(' '.join(norm(text)))
+        ok=(.25<d<1.9 if word else .35+L*.025<d<2.6+L*.19);h=heard(x);c=close(text,h)
+        got.append((c+(.0 if ok else -.6),-take,r,x,s0,h,d))
+        if ok and c>=(.6 if word else .82):break
+    g=max(got,key=lambda t:t[:2])
+    if g[0]<(.5 if word else .75):print('check:',text,'| heard:',g[5],'|',round(g[6],1),'s',flush=True)
+    return g[2],g[3],g[4]
+gap=lambda s:np.zeros(int(s*SR),dtype=np.int16)
+old=json.load(open(os.path.join(out,'index.json'))) if os.path.exists(os.path.join(out,'index.json')) else {}
+for k in only:
+    v,tag,C=vids[k],act['tags'][k],{}
+    direct=lambda key,text:(lambda a:a.get(k) if isinstance(a,dict) else a)(act['lines'].get(key)) or f'{tag} {text}'
+    plain={}                                                           # key: (text to send, text shown)
+    for w in man['words']:plain['w:'+w]=(w[0].upper()+w[1:]+'.',None)
+    for n,l in man.get('lines',{}).get(k,{}).items():plain['l:'+n]=(direct(n,l),None)
+    for key,l in man['extra'].items():
+        if key[:4] not in('abc:','feed','park'):plain[key]=(direct(key,l),l if key[:2]=='b:' else None)
+    L26=man.get('sounds','')
+    for L in L26:
+        w=man['abc'][L];plain['~is:'+L]=('[delighted] X is at the end of fox.' if L=='x' else f'[delighted] {L.upper()} is for {w}!',None)
+    if L26:
+        plain['~feed']=('[hungry, playful] Feed me the letter for...',None);plain['~feedx']=('[hungry, playful] Feed me the letter at the end of...',None);plain['~park']=('[curious] Where is...',None)
+    if '--dry' in sys.argv:
+        for t,_ in plain.values():tts(v,t)
+        for L in L26:tts(v,SOUND[L][0].capitalize()+'.',0,'eleven_multilingual_v2',1)
+        for w in man.get('split',[]):tts(v,w.capitalize()+'.',0,'eleven_multilingual_v2',1)
+        continue
+    with ThreadPoolExecutor(3) as ex:list(ex.map(lambda t:tts(v,t[0]),plain.values()))
+    if '--fetch' in sys.argv:
+        for L in L26:tts(v,SOUND[L][0].capitalize()+'.',0,'eleven_multilingual_v2',1)
+        for w in man.get('split',[]):tts(v,w.capitalize()+'.',0,'eleven_multilingual_v2',1)
+        print(k,'fetched',spent[0]);continue
+    split={};tm={}
+    for key,(t,shown) in plain.items():
+        r,x,s0=best(v,t,key[:2]=='w:');C[key]=level(x)
+        if shown:tm[key]=times(shown,r,s0,len(x)/SR)
+    for L in L26:
+        r=tts(v,SOUND[L][0].capitalize()+'.',0,'eleven_multilingual_v2',1);C['p:'+L]=cut(L,pcm(base64.b64decode(r['audio_base64'])),r['alignment'])[0]
+    for w in man.get('split',[]):
+        r=tts(v,w.capitalize()+'.',0,'eleven_multilingual_v2',1);x,s0=trim(pcm(base64.b64decode(r['audio_base64'])));al=r['alignment'];ch=[c.lower() for c in al['characters']]
+        i=next(n for n,c in enumerate(ch) if c in 'aeiou');lo,hi=(.07,.15) if ch[0] in 'bcdghkpt' else (.12,.3)
+        C['g:'+w]=level(x);split['g:'+w]=min(hi,max(lo,al['character_start_times_seconds'][i]-s0/SR))
+    for L in L26:
+        w='w:'+man['abc'][L].lower();s=C['p:'+L]
+        again=[C[w],gap(.28),s] if L=='x' else [s,gap(.3),s,gap(.3),C[w]]
+        C['abc:'+L]=np.concatenate([C.pop('~is:'+L),gap(.3)]+again)
+        C['feed:'+L]=np.concatenate([C['~feedx' if L=='x' else '~feed'],gap(.15)]+again)
+        C['park:'+L]=np.concatenate([C['~park'],gap(.12)]+again)
+    for q in('~feed','~feedx','~park'):C.pop(q,None)
+    parts=[[gap(.2)] for _ in FILES];at=[len(p[0]) for p in parts];d={'bits':{},'split':{},'times':tm}
+    for key,x in C.items():
+        n=1 if key[:4] in('abc:','feed','park') else 3 if key[:2]=='b:' else 0 if key[0] in 'wpg' and key[1]==':' else 2
+        if len(man['words'])<100:n=0                                    # the family book keeps to one file
+        a=at[n]/SR;d['bits'][key]=[round(a,2),round(a+len(x)/SR,2)]+([n] if n else [])
+        if key in split:d['split'][key]=round(a+split[key],3)
+        parts[n]+=[x,gap(.35)];at[n]+=len(x)+int(.35*SR)
     os.makedirs(os.path.join(out,k),exist_ok=True)
-    for p in man.get('pages',[]):jobs.append((k,v,'page',p['id'],p['text']))
-    for w in man['words']:jobs.append((k,v,'bit','w:'+w,w[0].upper()+w[1:]+'.'))
-    for s in man.get('says',[]):jobs.append((k,v,'bit','s:'+s,s))
-    for n,l in man.get('lines',{}).get(k,{}).items():jobs.append((k,v,'bit','l:'+n,l))
-    for key,l in man.get('extra',{}).items():jobs.append((k,v,'bit',key,l))
-    for L in man.get('sounds',''):jobs.append((k,v,'bit','p:'+L,SOUND[L][0].capitalize()+'.'))
-    for w in man.get('split',[]):jobs.append((k,v,'bit','g:'+w,w[0].upper()+w[1:]+'.'))
-limit=lambda key,text:2.2 if key[0] in 'wg' else 1.6+len(text)*.16
-new_count=[0]
-def run(j):
-    k,v,kind,key,text=j
-    o=old.get(k,{})
-    if kind=='page':
-        if key in o.get('pages',{}) and os.path.exists(os.path.join(out,k,key+'.mp3')):return j,('reuse',o['pages'][key])
-        new_count[0]+=1;return j,('new',tts(v,text))
-    if not key.startswith('g:') and key in o.get('bits',{}) and k in old_pcm:
-        a,b=o['bits'][key];return j,(old_pcm[k][int(a*SR):int(b*SR)],o.get('times',{}).get(key))
-    new_count[0]+=1
-    if key.startswith('p:'):
-        r=tts(v,text);return j,(cut(key[2],pcm(base64.b64decode(r['audio_base64'])),r['alignment'])[0],None)
-    r=tts(v,text);x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
-    for attempt in range(1,4):
-        if .15<len(x)/SR<limit(key,text):break
-        r=tts(v,text,f'retry{attempt}');x,s0=trim(pcm(base64.b64decode(r['audio_base64'])))
-    split=None
-    if key.startswith('b:'):  # picture book lines: when each word is said, from the start of the clip
-        split=[w and [round(max(0,w[0]-s0/SR),2),round(w[1]-s0/SR,2)] for w in word_times(text,r['alignment'])[0]]
-    if key.startswith('g:'):
-        al=r['alignment'];ch=[c.lower() for c in al['characters']]
-        i=next((n for n,c in enumerate(ch) if c in 'aeiou'),None)
-        if i:
-            split=al['character_start_times_seconds'][i]-s0/SR
-            # stops (b, d, t...) are short bursts; s, f, m can be held a little
-            lo,hi=(.07,.15) if ch[0] in 'bcdghkpt' else (.12,.3)
-            split=min(hi,max(lo,split))
-    return j,(x,split)
-if set(old_pcm)==set(vids) and not man.get('pages'):
-    todo=[j for j in jobs if j[3] not in old[j[0]]['bits']]
-    print(len(todo),'new clips,',sum(len(j[4]) for j in todo),'characters',flush=True)
-    if '--dry' in sys.argv:sys.exit()
-    with ThreadPoolExecutor(3) as ex:fresh=list(ex.map(run,todo))
-    for k in vids:
-        mine=[(j,r) for j,r in fresh if j[0]==k]
-        if not mine:continue
-        gap=np.zeros(int(.45*SR),dtype=np.int16);parts=[gap];at=len(gap);spans={}
-        for (k_,v,kind,key,text),(x,split) in mine:
-            spans[key]=(at,at+len(x),split);parts+=[x,gap];at+=len(x)+len(gap)
-            if len(x)/SR>limit(key,text):print('long:',k,key,round(len(x)/SR,1))
-        add=np.concatenate(parts);f=os.path.join(out,k,'bits.mp3');tmp=os.path.join(cache,k);n0=len(old_pcm[k])
-        subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','pipe:0','-b:a','64k',tmp+'.add.mp3'],input=add.tobytes(),check=True)
-        open(tmp+'.txt','w').write(f"file '{os.path.abspath(f)}'\nfile '{os.path.abspath(tmp)}.add.mp3'\n")
-        subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',tmp+'.txt','-c','copy',tmp+'.new.mp3'],check=True)
-        y=pcm(open(tmp+'.new.mp3','rb').read());m=n0-3000
-        assert np.abs(y[:m].astype(int)-old_pcm[k][:m].astype(int)).max()<=2,'old clips moved'
-        # line the new clips up by ear: where does the first one start in the joined file?
-        first=lambda a:int(np.where(np.abs(a.astype(int))>500)[0][0]);shift=n0-2000+first(y[n0-2000:])-first(add)
-        d=old[k]
-        for key,(a,b,split) in spans.items():
-            t0=(a+shift)/SR;d['bits'][key]=[round(t0,2),round((b+shift)/SR,2)]
-            if key.startswith('b:'):d.setdefault('times',{})[key]=split
-            elif split is not None:d['split'][key]=round(t0+split,3)
-        os.replace(tmp+'.new.mp3',f)
-    json.dump(old,open(idx_path,'w'),separators=(',',':'));print('added',len(fresh),'clips');sys.exit()
-with ThreadPoolExecutor(3) as ex:results=list(ex.map(run,jobs))
-bits={k:[] for k in vids};odd=[];index={}
-for (k,v,kind,key,text),r in results:
-    d=index.setdefault(k,{'pages':{},'bits':{},'split':{}})
-    if kind=='page':
-        if r[0]=='reuse':d['pages'][key]=r[1]
-        else:
-            open(os.path.join(out,k,key+'.mp3'),'wb').write(base64.b64decode(r[1]['audio_base64']))
-            d['pages'][key],same=word_times(text,r[1]['alignment'])
-            if not same:odd.append((k,key,'alignment text differs'))
-    else:
-        x,split=r;t0=sum(len(b) for b in bits[k])/SR
-        d['bits'][key]=[round(t0,2),round(t0+len(x)/SR,2)]
-        if key.startswith('b:'):d.setdefault('times',{})[key]=split
-        elif split is not None:d['split'][key]=round(t0+split,3)
-        elif key.startswith('g:'):odd.append((k,key,'no split'))
-        if len(x)/SR>limit(key,text):odd.append((k,key,'long %.1fs'%(len(x)/SR)))
-        bits[k]+=[x,np.zeros(int(.45*SR),dtype=np.int16)]
-for k,parts in bits.items():
-    subprocess.run(['ffmpeg','-v','quiet','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','pipe:0','-b:a','64k',os.path.join(out,k,'bits.mp3')],input=np.concatenate(parts).tobytes(),check=True)
-json.dump(index,open(idx_path,'w'),separators=(',',':'))
-print('done',len(results),'clips,',new_count[0],'newly recorded; check these:',odd)
+    for n,p in enumerate(parts):
+        if len(p)>1:subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','pipe:0','-b:a','64k',os.path.join(out,k,FILES[n]+'.mp3')],input=np.concatenate(p).tobytes(),check=True)
+    json.dump(d,open(os.path.join(cache,f'{k}-{len(man["words"])}.json'),'w'))
+    print(k,len(C),'clips,',[round(a/SR) for a in at],'seconds',flush=True)
+if '--fetch' in sys.argv:sys.exit()
+if '--dry' in sys.argv:print('characters to send:',spent[0]);sys.exit()
+idx={}
+for k in vids:
+    f=os.path.join(cache,f'{k}-{len(man["words"])}.json')
+    if os.path.exists(f):idx[k]=json.load(open(f))
+json.dump(idx,open(os.path.join(out,'index.json'),'w'),separators=(',',':'));print('sent',spent[0],'characters')

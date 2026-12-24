@@ -5,7 +5,7 @@ const cut=(a,b,close)=>{const i=src.indexOf(a),j=src.indexOf(b,i);return src.sli
 const BUDDIES=new Function('return '+cut('const BUDDIES={','\n};','}'))();
 const abcSrc=src.slice(src.indexOf('const ABC={'),src.indexOf('/* letter memory'));
 const X=new Function(abcSrc+';return {ABC,abcLine,feedLine,parkLine,YUM,NOPE};')();
-const extra={'l:nope':X.NOPE};X.YUM.forEach((y,n)=>extra['l:yum'+n]=y);
+const extra={};X.NOPE.forEach((y,n)=>extra['l:nope'+n]=y);X.YUM.forEach((y,n)=>extra['l:yum'+n]=y);
 Object.keys(X.ABC).forEach(L=>{extra['abc:'+L]=X.abcLine(L);extra['feed:'+L]=X.feedLine(L);extra['park:'+L]=X.parkLine(L);});
 const words=new Set(Object.values(X.ABC).map(a=>a.word.toLowerCase()));
 const lines={};Object.keys(BUDDIES).forEach(k=>{lines[k]={hi:BUDDIES[k].hi};BUDDIES[k].yay.forEach((y,n)=>lines[k]['yay'+n]=y);});
@@ -18,4 +18,4 @@ Object.keys(P.PIX).concat(P.CHAINS.flat(),Object.values(P.STARTS).flat().map(x=>
 const BOOKS=new Function(src.slice(src.indexOf('/* AUDIO-BOOKS'),src.indexOf('/* END-AUDIO-BOOKS */'))+';return BOOKS;')();
 Object.values(BOOKS).forEach(b=>b.pages.forEach(p=>{['before','after'].forEach(k=>{extra[`b:${p.id}-${k}`]=p[k];});if(p.act)extra['d:'+p.id]=p.act.say;words.add(p.gold);p.spots.forEach(s=>words.add(s[0].toLowerCase()));}));
 const split=G.GUESS.map(g=>g[0]);
-process.stdout.write(JSON.stringify({words:[...words].sort(),lines,extra,split,sounds:'abcdefghijklmnopqrstuvwxyz'},null,1));
+process.stdout.write(JSON.stringify({words:[...words].sort(),lines,extra,split,sounds:'abcdefghijklmnopqrstuvwxyz',abc:Object.fromEntries(Object.keys(X.ABC).map(L=>[L,L==='x'?'fox':X.ABC[L].word.toLowerCase()]))},null,1));
