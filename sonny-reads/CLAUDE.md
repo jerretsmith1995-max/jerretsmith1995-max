@@ -18,7 +18,8 @@ Please don't undo these without being asked.
 - **Opening:** the T. rex in the jungle. No picture of the child pops up there or in Hero Zoom.
 - **Home:** books standing on a wooden shelf, with his creatures and stickers on a shelf below.
 - **Stories are painted pages he can press**, not 3D scenes.
-- **One art style everywhere:** painted like the dragon book, with a cream paper edge on anything he can press. New pictures must match.
+- **The third book is a stop-motion puppet film:** handmade felt puppets cut out of the paintings, moved twelve poses a second on purpose. Don't smooth it out.
+- **One art style everywhere else:** painted like the dragon book, with a cream paper edge on anything he can press. New pictures must match.
 - **Voices:** human, with feeling, and slow, around 90 to 100 words a minute.
 - **Quality bar:** it should feel like a paid, top-tier app.
 - **ABC Land and the older small games stay**, even when new ones are added.
@@ -26,7 +27,7 @@ Please don't undo these without being asked.
 
 ## What stays private
 
-- `book/street/` (the family's own book) and the dragon pages in `.gitignore` (every dragon but red). They exist only in the live app, so a fresh copy of this repository does not have them.
+- `book/street/` and `book/tower/` (the family's own books) and the dragon pages in `.gitignore` (every dragon but red). They exist only in the live app, so a fresh copy of this repository does not have them.
 - Before every commit run `git diff --cached --name-only | grep "book/"` and check that nothing private is listed.
 - Don't make realistic or altered pictures of real people.
 
@@ -35,6 +36,12 @@ Please don't undo these without being asked.
 - **Code:** branch `claude/sonny-bedtime-reading-app-drb7yo`, folder `sonny-reads/`. The default branch may be behind it.
 - **Live app:** a claude.ai artifact titled "Sonny's Story Quest". Ask the parent for the link, or find it in their list of artifacts.
 - **ElevenLabs key:** saved in the cloud environment `sonny-story-quest` and added to requests automatically. Never ask for it in chat. Another environment won't have it.
+
+## The stop-motion book
+
+- The code sits between `/* STAGE */` and `/* END-STAGE */` in `app.html`. `renderStage` is the engine; `SCENES` says what the puppets do on each page.
+- `book/tower/` holds one sheet of cut-out puppets per picture (`5a.webp`), empty sets (`6b-p.webp`), `pics.json` (where each puppet sits) and `book.json` (the words). Each page is a few short beats: words, something to touch, a big golden word.
+- Without voices the book hides "Read it to me" and a grown-up reads. `tools/cast.py` records it: each storyteller reads the narration, characters are recorded once and shared. Run it with `--dry` first and ask the parent before spending credits.
 
 ## Changing the app
 

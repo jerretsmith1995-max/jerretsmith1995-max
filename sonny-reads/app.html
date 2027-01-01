@@ -633,6 +633,19 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .mt button{width:62px;height:70px;border-radius:19px;background:linear-gradient(#fffaf0,#ffe3ad);box-shadow:0 6px 0 #c98f4d;color:#33246b;font-weight:700;font-size:46px;line-height:58px;touch-action:none}
 .mt button.no{animation:wob .14s 4}.mt button.used{visibility:hidden}.mt button.drag{z-index:30;position:relative}
 /* ================= wide picture books ================= */
+/* the stop-motion book */
+.bkpage.stg{background:#010938;--nv:#010938}
+.stg .bk::after{display:none}
+.stg .bk.soft{-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.stg .bktext{justify-content:center;gap:10px;background:#010938;max-width:none;padding-left:max(18px,calc(50% - 350px));padding-right:max(18px,calc(50% - 350px))}
+.stg .bktext::before{content:"";position:absolute;left:0;right:0;top:-54px;height:55px;background:linear-gradient(rgba(1,9,56,0),#010938);pointer-events:none}
+.stg .bktext>*{flex:none}.stg .bktext p,.stg .bknav{margin-top:auto}.stg .bktext{padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}.stg .bktext p{line-height:1.3}
+.stg .bkgold{font-size:calc(44px*var(--big,1));min-height:0;padding:.13em .74em .2em;line-height:1.1}
+.stg .bkgold.said{animation:none;background:none;box-shadow:none;color:var(--glow)}
+.stg .v-s{color:#ffb9a6}.stg .v-q{color:#ffd977}.stg .v-t{color:#c6e37c}.stg .v-g{color:#d9b3ff}.stg .v-k{color:#e2bd97}
+@media (max-height:619px){.stg .bktext{gap:6px;padding-bottom:9px}.stg .bkgold{font-size:calc(28px*var(--big,1))}.stg .bkdo{min-height:34px;font-size:15px}.stg .bknav .ar{width:50px;height:50px}}
+@media (min-width:700px) and (min-height:900px){.stg .bkgold{font-size:calc(58px*var(--big,1))}}
+@media (orientation:landscape) and (max-height:560px){.stg .bktext::before{display:none}}
 .bkpage.pic{background:#17153a}
 .bkback{position:absolute;inset:-3%;background-size:100% 100%;opacity:.5}
 .bk.wide{border-radius:18px;box-shadow:0 18px 36px rgba(5,3,22,.5);background:#fefdf8}
@@ -1003,7 +1016,7 @@ const recorded=()=>(AUD&&progress.voice&&AUD[progress.buddy])||null;
 /* where a line sits: in the app's recording, or in the family book's own */
 function clip(key){
   if(!progress.voice)return null;
-  for(const [d,base] of [[AUD,'audio'],[PACK,'book/street/voice']]){const v=d&&d[progress.buddy];if(v&&v.bits[key])return {at:v.bits[key],times:v.times&&v.times[key],url:`${base}/${progress.buddy}/${CLIPS[v.bits[key][2]||0]}.mp3`};}
+  for(const [d,base] of [[AUD,'audio'],[PACK,'book/street/voice'],[PACK2,'book/tower/voice']]){const v=d&&d[progress.buddy];if(v&&v.bits[key])return {at:v.bits[key],times:v.times&&v.times[key],who:v.who&&v.who[key],url:`${base}/${progress.buddy}/${CLIPS[v.bits[key][2]||0]}.mp3`};}
   return null;
 }
 /* say a word ('w:sat'), a picture phrase ('s:Boop!') or a friend's own line ('l:hi') */
@@ -2252,6 +2265,7 @@ const picsOf=P=>P.art.map(a=>`book/${a}.webp`);
 /* A book is either tall paintings that fill the screen (two per page, before and after)
    or, when it has a size, one wide picture per page with the words underneath. */
 function renderBook(id,n,opt={}){
+  if(BOOKS[id].stage)return renderStage(id,n,opt);
   if(!opt.under)closeBook();stepId++;hush();
   const B=BOOKS[id],P=B.pages[n],root=$('#book'),wide=!!B.size,[BW,BH]=B.size||BOOK_SIZE,fx=P.fx||{},last=n===B.pages.length-1;
   loadSfx('page',...(wide?[fx.s,fx.then,P.open].filter(Boolean):['burp','rumble','swish','tap',fx.s,fx.joke,(P.act||{}).s].filter(Boolean)));
@@ -2490,10 +2504,438 @@ function renderBook(id,n,opt={}){
     if(pops)playSfx('swish',.45,()=>{});if(P.open)later(()=>playSfx(P.open,.6),500);if(autoRead)later(read,P.open?1700:pops?1100:650);};
   if(!opt.under)me.begin();return me;
 }
+/* STAGE */
+/* ---------- the stop-motion stage ----------
+   A third kind of book. Every picture was cut into puppets (book/tower/<pic>.webp) standing in front of an empty set (<pic>-p.webp);
+   pics.json says where each puppet sits in both. Puppets live at 12 poses a second, like a real stop-motion film: they squash,
+   lean, flap, breathe and nod when it is their turn to talk. The camera and his finger stay smooth.
+   SCENES holds what happens on each page; the words come from the book's own file. */
+const SH=1176,NAVY=[1/255,9/255,56/255],TWELFTH=1000/12;
+const PUPV='attribute vec4 a;varying vec2 v,p;uniform vec3 cam;void main(){v=a.zw;p=a.xy/1000.;gl_Position=vec4((a.x-cam.x)*cam.z/512.,-(a.y-cam.y)*cam.z/588.,0.,1.);}';
+const PUPF=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v,p;uniform sampler2D T;uniform vec4 tint,L[5];uniform vec3 amb,add;
+void main(){vec4 c=texture2D(T,v);vec3 l=amb;for(int i=0;i<5;i++){vec2 d=(p-L[i].xy)/max(L[i].z,.001);l+=vec3(1.,.76,.42)*L[i].w*exp(-dot(d,d)*2.4);}
+  c.rgb=c.rgb*l*tint.rgb+add*c.a;gl_FragColor=c*tint.a;}`;
+const MX=18,MY=20;
+function puppetGL(cv,src){
+  const g=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!g)return null;
+  const sh=(ty,s)=>{const o=g.createShader(ty);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
+  const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,PUPV));g.attachShader(pr,sh(g.FRAGMENT_SHADER,PUPF));g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;g.useProgram(pr);
+  const ix=[];for(let j=0;j<MY;j++)for(let i=0;i<MX;i++){const k=j*(MX+1)+i;ix.push(k,k+1,k+MX+1,k+1,k+MX+2,k+MX+1);}
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),g.STATIC_DRAW);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());const V=new Float32Array((MX+1)*(MY+1)*4);g.bufferData(g.ARRAY_BUFFER,V.byteLength,g.DYNAMIC_DRAW);
+  const at=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(at);g.vertexAttribPointer(at,4,g.FLOAT,false,0,0);
+  g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  const tex={};Object.keys(src).forEach(k=>{const t=tex[k]=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src[k]);
+    [[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR]].forEach(([a,b])=>g.texParameteri(g.TEXTURE_2D,a,b));});
+  if(g.getError())return null;const u=n=>g.getUniformLocation(pr,n),U={cam:u('cam'),tint:u('tint'),L:u('L'),amb:u('amb'),add:u('add')};
+  return {V,begin(cam,amb,lights){g.viewport(0,0,cv.width,cv.height);g.clearColor(...NAVY,1);g.clear(g.COLOR_BUFFER_BIT);g.uniform3f(U.cam,...cam);g.uniform3f(U.amb,...amb);g.uniform4fv(U.L,lights);},
+    mesh(k,tint,add){g.bindTexture(g.TEXTURE_2D,tex[k]);g.uniform4f(U.tint,...tint);g.uniform3f(U.add,...add);g.bufferSubData(g.ARRAY_BUFFER,0,V);g.drawElements(g.TRIANGLES,ix.length,g.UNSIGNED_SHORT,0);},
+    lost:()=>g.isContextLost(),end(){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}};
+}
+const EASE={io:k=>k<.5?2*k*k:1-2*(1-k)*(1-k),out:k=>1-(1-k)**3,in:k=>k*k*k,lin:k=>k,back:k=>1+2.7*(k-1)**3+1.7*(k-1)**2,
+  boing:k=>k<=0?0:k>=1?1:1-Math.exp(-5*k)*Math.cos(11*k),drop:k=>k<.55?(k/.55)**2:k<.8?1-.16*(1-((k-.675)/.125)**2):1-.05*(1-((k-.9)/.1)**2)};
+const beatText=b=>b.v.map(([w,s])=>w==='n'?s:`“${s}”`).join(' ');
+function renderStage(id,n,opt={}){
+  if(!opt.under)closeBook();stepId++;hush();
+  const B=BOOKS[id],P=B.pages[n],root=$('#book'),last=n===B.pages.length-1,C=SCENES[P.id],R=Math.random;
+  loadSfx('page','pop','tap',...(C.sfx||[]));
+  const sheet=el('<div class="bkpage stg"></div>');root.className='view';root.prepend(sheet);
+  const me=bk={sheet,raf:0,gl:null,on:false,busy:false,born:0};
+  const pg=el(`<div class="bk stage" role="img" aria-label="${B.title}, page ${n+1}"><canvas class="paint"></canvas><canvas class="air"></canvas></div>`),top=el(`<div class="bktop"><button class="x" aria-label="Close the book">✕</button></div>`),txt=el('<div class="bktext"></div>'),dog=el('<div class="dog"></div>');
+  sheet.append(pg,top,txt,el(`<div class="bkpg">${n+1} of ${B.pages.length}</div>`),dog);$('.x',top).onclick=()=>show('home');
+  const cv=$('.paint',pg),air=$('.air',pg),ax=air.getContext('2d');let W2=1;
+  me.fit=()=>{
+    const W=root.clientWidth,H=root.clientHeight;let w;txt.style.cssText='';pg.style.left='';
+    if(W>H*1.15&&H<560){w=Math.min(W*.54,H/1.09);pg.style.left=w/2+'px';txt.style.cssText=`top:44px;bottom:0;left:${w+10}px;right:0;margin:0;max-width:none`;}
+    else{w=Math.min(W,920,(H-(H<620?200:H<760?222:245))/1.085);txt.style.top=w*1.085+'px';}
+    pg.classList.toggle('soft',w<W-2);pg.style.width=w+'px';pg.style.height=w*SH/1024+'px';W2=w/1024;
+    const r=Math.min(2,devicePixelRatio||1);[cv,air].forEach(c=>{c.width=Math.round(w*r);c.height=Math.round(w*SH/1024*r);});
+  };
+  me.fit();me.sized=()=>{if(turning&&!turning.gone)turning.fin(false);me.fit();snug();draw();};addEventListener('resize',me.sized);
+
+  /* ---- puppets ---- */
+  let T=0,tick=0,gen=0,actors=[],tweens=[],loops=[],bits=[],waves=[],flakes=[],scene=null,ready=false,img={},small={};
+  const S={cam:{x:512,y:588,z:1.03},shake:0,amb:[1,1,1],flash:0,lights:[],fog:[],night:0,plate:C.plate,who:null,finger:null,cur:null};
+  const num=k=>k[0]==='s'&&k[1]>='0'&&k[1]<='9';
+  S.add=(pic,name,o={})=>{const c=B.pics[pic].c[name],a={pic,name,c,x:0,y:0,r:0,sx:1,sy:1,s:1,a:1,px:c[4]+c[2]/2,py:c[5]+c[3]-12,d:{},on:null,vis:true,calm:0,ph:R()*6.3,idle:1,glow:0,tint:[1,1,1],depth:.6,...o};actors.push(a);return a;};
+  S.strings=pic=>Object.keys(B.pics[pic].c).filter(num).map((k,i)=>{const c=B.pics[pic].c[k];return S.add(pic,k,{py:c[5],idle:0,swing:.02,star:i,depth:.1});});
+  S.show=(...l)=>l.forEach(a=>{a.vis=true;});S.hide=(...l)=>l.forEach(a=>{a.vis=false;});
+  S.swap=(off,on)=>{S.hide(...off);S.show(...on);};
+  S.front=a=>{actors=actors.filter(q=>q!==a).concat(a);};
+  const fall=(d,X,Y)=>{let u=X-d.cx,v=Y-d.cy;if(d.limb){const c=Math.cos(d.an),s=Math.sin(d.an),x=(X-d.px)*c+(Y-d.py)*s,y=Math.abs((Y-d.py)*c-(X-d.px)*s),k=Math.max(0,Math.min(1,x/d.limb));return y>d.wide?0:k*k*(3-2*k)*Math.min(1,(d.wide-y)/18);}const q=1-(u/d.rx)**2-(v/d.ry)**2;if(q<=0)return 0;const k=Math.min(1,q/.5);return k*k*(3-2*k);};
+  const rigid=(a,X,Y)=>{const u=(X-a.px)*a.sx*a.s*(a.flip?-1:1)*(a.bx||1),v=(Y-a.py)*a.sy*a.s*(a.by||1),r=a.r+(a.br||0),c=Math.cos(r),s=Math.sin(r);let x=a.px+a.x+(a.jx||0)+u*c-v*s,y=a.py+a.y+(a.jy||0)+u*s+v*c;return a.on?rigid(a.on,x,y):[x,y];};
+  const pose=(a,X,Y)=>{
+    for(const k in a.d){const d=a.d[k];
+      if(d.k==='lean'){const q=Math.max(0,Math.min(1,(a.py-Y)/(a.c[3])));X+=d.v*q*q;Y+=Math.abs(d.v)*.12*q*q;continue;}
+      const w=fall(d,X,Y);if(!w)continue;
+      if(d.k==='turn'){const c=Math.cos(d.v*w),s=Math.sin(d.v*w),x=X-d.px,y=Y-d.py;X=d.px+x*c-y*s;Y=d.py+x*s+y*c;}
+      else if(d.k==='push'){X+=w*(d.dx||0)*d.v;Y+=w*(d.dy||0)*d.v;}
+      else if(d.k==='swell'){X+=(X-d.cx)*w*d.v;Y+=(Y-d.cy)*w*d.v;}
+      else if(d.k==='flap'){const f=T*(d.sp||7);Y+=w*d.v*Math.sin(f+(X-d.cx)*.022);X+=w*d.v*.4*Math.cos(f*.9+(Y-d.cy)*.03);}
+    }
+    return rigid(a,X,Y);
+  };
+  const life=()=>{                                                                       // one new pose, twelve times a second
+    actors.forEach(a=>{
+      if(a.star!=null){a.swing+=((a.swing>.02?.02:a.swing)-a.swing)*.09;a.br=a.swing*Math.sin(T*(1.5+a.star%3*.22)+a.ph);return;}
+      const q=calm?0:a.idle,br=Math.sin(T*1.9+a.ph);a.by=1+q*.011*br;a.bx=1-q*.006*br;a.br=q*.006*Math.sin(T*.8+a.ph*2);a.jx=q*(R()-.5)*.9;a.jy=0;
+      if(a.nervous){a.jx+=(R()-.5)*a.nervous;}
+      const talk=S.who&&a.talk===S.who;a.m=talk?(tick%2?a.m||0:R()<.28?0:.35+R()*.65):0;
+      if(talk&&!calm){a.by*=1+.022*a.m;a.jy=-5*a.m;a.br+=.012*Math.sin(T*6);}if(a.d.jaw)a.d.jaw.v=a.d.jaw.rest+(a.d.jaw.open-a.d.jaw.rest)*(a.roar||a.m);
+    });
+  };
+  /* ---- time ---- */
+  const live=()=>!me.gone;
+  S.to=(o,p,ms,ease='io',delay=0)=>new Promise(res=>{const g=gen;tweens=tweens.filter(t=>t.o!==o||!Object.keys(p).some(k=>k in t.p)||(Object.keys(p).forEach(k=>delete t.p[k]),Object.keys(t.p).length));
+    tweens.push({o,p:{...p},f:null,t0:performance.now()+delay,ms:calm?1:ms,e:EASE[ease],done(){if(g===gen&&live())res();}});});
+  S.run=(ms,fn)=>new Promise(res=>{const g=gen;tweens.push({o:{},p:{},fn,t0:performance.now(),ms:calm?1:ms,e:k=>k,done(){if(g===gen&&live())res();}});});
+  S.wait=ms=>S.run(calm?Math.min(ms,200):ms,()=>{});
+  S.every=fn=>loops.push(fn);
+  const advance=now=>{const l=tweens;tweens=[];const keep=[];
+    l.forEach(t=>{if(now<t.t0){keep.push(t);return;}if(!t.f){t.f={};for(const k in t.p)t.f[k]=t.o[k];}const k=Math.min(1,(now-t.t0)/t.ms),e=k>=1?1:t.e(k);for(const q in t.p)t.o[q]=t.f[q]+(t.p[q]-t.f[q])*e;if(t.fn)t.fn(k);if(k<1)keep.push(t);else t.done();});
+    tweens=keep.concat(tweens);};
+  /* ---- moves every puppet can do ---- */
+  S.squash=async(a,k=.84)=>{await S.to(a,{sy:k,sx:2-k-.04},110,'out');S.to(a,{sy:1,sx:1},520,'boing');};
+  S.hop=async(a,h=46,dx=0,dy=0,ms=430)=>{const x0=a.x,y0=a.y;await S.to(a,{sy:.84,sx:1.1},120,'out');S.to(a,{sy:1.07,sx:.95},110,'out');
+    await S.run(ms,k=>{a.x=x0+dx*k;a.y=y0+dy*k-h*4*k*(1-k);});a.x=x0+dx;a.y=y0+dy;S.to(a,{sy:.86,sx:1.09},80,'out').then(()=>S.to(a,{sy:1,sx:1},460,'boing'));};
+  S.lean=(a,v,ms=200)=>{const d=a.d.lean=a.d.lean||{k:'lean',v:0};return S.to(d,{v},ms,'out').then(()=>S.to(d,{v:0},620,'boing'));};
+  S.bend=(a,k,v,ms=200,e='out')=>S.to(a.d[k],{v},ms,e);
+  S.rock=(v,ms=450)=>{if(!calm)S.to(S,{shake:0},ms,'lin').then(()=>{});S.shake=v;};
+  S.zoom=(x,y,z,ms=700)=>S.to(S.cam,{x,y,z},ms);S.wide=(ms=800)=>S.zoom(512,588,1.03,ms);
+  /* ---- felt fluff, stars, sparks, sound rings ---- */
+  const bit=(x,y,o)=>{if(bits.length<260)bits.push({x,y,vx:0,vy:0,g:0,l:1,d:1,r:6,c:'255,240,215',k:'dot',a:R()*6,...o});};
+  S.poof=(x,y,n=14,c='250,240,222')=>{for(let i=0;i<n;i++){const a=R()*6.3,v=60+R()*190;bit(x,y,{vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7-30,g:60,d:1.5,r:12+R()*20,c,k:'fluff'});}};
+  S.stars=(x,y,n=10,v=300)=>{for(let i=0;i<n;i++){const a=-Math.PI*R(),q=v*(.5+R()*.6);bit(x,y,{vx:Math.cos(a)*q,vy:Math.sin(a)*q,g:420,d:.85,r:9+R()*9,k:'star',c:'255,206,84'});}};
+  S.sparks=(x,y,n=8,c='255,170,60')=>{for(let i=0;i<n;i++)bit(x+(R()-.5)*40,y,{vx:(R()-.5)*160,vy:-90-R()*170,g:90,d:1,r:5+R()*7,c});};
+  S.wave=(x,y,c='255,236,190',n=3)=>{for(let i=0;i<n;i++)waves.push({x,y,c,t:-i*.17});};
+  S.snow=n=>{flakes=[...Array(calm?0:n)].map(()=>({x:R()*1024,y:R()*1130,v:22+R()*38,r:2+R()*4,p:R()*6}));};
+  S.play=(k,v,o)=>playSfx(k,v||.8,o||sfx.pop);
+  S.chime=i=>{const k=[0,2,4,7,9,12,14][i%7];sfx.note(12+k);};
+  /* ---- touching ---- */
+  const view=()=>{const z=S.cam.z,mx=512-512/z,my=588-588/z;return [Math.max(512-mx,Math.min(512+mx,S.cam.x)),Math.max(588-my,Math.min(588+my,S.cam.y)),z];};
+  const where=e=>{const r=pg.getBoundingClientRect(),[cx,cy,z]=view();return [((e.clientX-r.left)/W2-512)/z+cx,((e.clientY-r.top)/W2-588)/z+cy];};
+  const onPage=(x,y)=>{const [cx,cy,z]=view();return [((x-cx)*z+512)*W2,((y-cy)*z+588)*W2];};
+  S.at=a=>rigid(a,a.c[4]+a.c[2]/2,a.c[5]+a.c[3]/2);
+  const solid=(a,x,y)=>{                                                                  // is there really puppet under his finger?
+    const inv=(q,x,y)=>{if(q.on)[x,y]=inv(q.on,x,y);const r=-(q.r+(q.br||0)),c=Math.cos(r),s=Math.sin(r),u=x-q.px-q.x,v=y-q.py-q.y;return [q.px+(u*c-v*s)/(q.sx*q.s||1)*(q.flip?-1:1),q.py+(u*s+v*c)/(q.sy*q.s||1)];};
+    const [X,Y]=inv(a,x,y),m=small[a.pic],gr=a.c[2]<150?14:5;if(!m)return false;
+    for(const [i,j] of [[0,0],[gr,0],[-gr,0],[0,gr],[0,-gr]]){const px=X+i-a.c[4],py=Y+j-a.c[5];if(px<0||py<0||px>=a.c[2]||py>=a.c[3])continue;if(m.d[((Math.floor((py+a.c[1])/8)*m.w)+Math.floor((px+a.c[0])/8))*4+3]>90)return true;}return false;};
+  const hit=(x,y)=>{for(let i=actors.length-1;i>=0;i--){const a=actors[i];if(a.vis&&a.a>.3&&!a.ghost&&solid(a,x,y))return a;}return null;};
+  /* glowing rings that show where to touch; each one follows its puppet */
+  let rings=[];
+  const ring=(f,kind='')=>{const o=el(`<div class="ringo ${kind}"></div>`);pg.appendChild(o);const r={o,f};rings.push(r);seat(r);return r;};
+  const seat=r=>{const p=r.f();if(!p){r.o.style.opacity=0;return;}const [x,y]=onPage(p[0],p[1]);r.o.style.opacity='';r.o.style.left=x+'px';r.o.style.top=y+'px';if(p[2]!=null){const [u,v]=onPage(p[2],p[3]);r.o.style.setProperty('--dx',u-x+'px');r.o.style.setProperty('--dy',v-y+'px');}};
+  const noRings=()=>{rings.forEach(r=>r.o.remove());rings=[];};
+  const act=(o,spot,kind)=>new Promise(res=>{const g=gen,me2=S.cur={...o,end(){if(S.cur!==me2)return;S.cur=null;S.held=null;noRings();if(g===gen&&live())res();}};ring(()=>S.cur===me2&&!S.held?spot():null,kind);});
+  /* tap things: list may hold puppets or [x,y,rx,ry]; fn(i) answers each tap. ordered: only the next one counts, wherever he taps */
+  S.taps=(list,fn,o={})=>{const left=list.map((q,i)=>({q,i}));let c;const spot=q=>Array.isArray(q)?q:S.at(q);const p=act({down(x,y,a){
+      let k=left.findIndex(({q})=>Array.isArray(q)?((x-q[0])/(q[2]||90))**2+((y-q[1])/(q[3]||90))**2<1:a===q);if(k<0&&!Array.isArray((left[0]||{}).q))k=left.findIndex(({q})=>{const s=S.at(q);return Math.hypot(x-s[0],y-s[1])<Math.max(70,Math.min(q.c[2],q.c[3])*.6);});
+      if(o.ordered&&left.length&&(k>=0||o.any))k=0;if(k<0||!left.length)return false;const [{q,i}]=left.splice(k,1);const r=fn(i,q,x,y);if(!left.length){const e=c;Promise.resolve(r).then(()=>e.end());}return true;}},()=>left.length?spot(left[0].q):null);c=S.cur;return p;};
+  S.tapN=(spot,n,fn,far=999)=>{let k=0;const f=typeof spot==='function'?spot:()=>spot;let c;const p=act({down(x,y){const s=f(k);if(!s||k>=n||Math.hypot(x-s[0],y-s[1])>far)return false;const r=fn(k,x,y);if(r===false)return true;k++;if(k>=n)Promise.resolve(r).then(()=>c.end());return true;}},()=>k<n?f(k):null);c=S.cur;return p;};
+  /* drag puppets home: [puppet, [x,y] home, how near, what then] */
+  S.drags=list=>{const left=list.slice();let held=null,ox=0,oy=0,c;const p=act({down(x,y,a){let q=left.find(l=>l[0]===a)||left.find(l=>{const s=S.at(l[0]);return Math.hypot(x-s[0],y-s[1])<110;});if(!q)return false;held=q;S.held=q[0];S.front(q[0]);const s=S.at(q[0]);ox=q[0].x-x+(x-s[0])*.6;oy=q[0].y-y+(y-s[1])*.6-26;S.to(q[0],{sx:1.06,sy:1.06},140,'out');S.play('swish',.4);return true;},
+      move(x,y){if(!held)return;const a=held[0];a.r=Math.max(-.3,Math.min(.3,(x+ox-a.x)*.012));a.x=x+ox;a.y=y+oy;},
+      up(){if(!held)return;const q=held,a=q[0],s=S.at(a);held=null;S.held=null;a.sx=a.sy=1;
+        if(Math.hypot(s[0]-q[1][0],s[1]-q[1][1])<q[2]){left.splice(left.indexOf(q),1);const r=q[3]();if(!left.length)Promise.resolve(r).then(()=>c.end());}else{S.to(a,{x:0,y:0,r:0},420,'back');sfx.boing();}}},()=>left.length?[...S.at(left[0][0]),...left[0][1]]:null,'go');c=S.cur;return p;};
+  S.rub=(e,far,fn)=>{let got=0,held=null,c;const p=act({down(x,y){if(((x-e[0])/e[2])**2+((y-e[1])/e[3])**2>1.2)return false;held=[x,y];S.held=1;return true;},move(x,y){if(!held)return;const d=Math.hypot(x-held[0],y-held[1]);held=[x,y];const w=fn(got,x,y,d);got=Math.min(1,got+d/far*(w==null?1:w));if(got>=1){held=null;c.end();}},up(){held=null;S.held=null;}},()=>[e[0],e[1]],'rub');c=S.cur;return p;};
+  S.hold=(a,at,ms,fn)=>{let got=0,on=false,c,t0=0;const p=act({down(x,y){if(Math.hypot(x-at[0],y-at[1])>150)return false;on=true;S.held=1;return true;},move(){},up(){on=false;S.held=null;},tick(dt){got=Math.max(0,Math.min(1,got+(on?dt*1000/ms:-dt*.35)));fn(got,on);if(got>=1)c.end();}},()=>at);c=S.cur;return p;};
+  S.hint=t=>{const d=$('.bkdo span',txt);if(d&&d.textContent!==t)d.textContent=t;};
+  let tagN=0;
+  const react=(a,x,y)=>{
+    if(!a){bits.length<200&&S.stars(x,y,4,160);sfx.pop();return;}
+    if(a.star!=null){a.swing=.34;a.ph=-T*1.5;S.chime(a.star+n);S.stars(...S.at({...a,c:[0,0,a.c[2],a.c[3]*1.6,a.c[4],a.c[5]]}),6,170);return;}
+    if(a.tap)a.tap(x,y);else{S.hop(a,24);S.play(a.snd||'tap',.6,sfx.boing);}
+    if(a.tag){pg.querySelectorAll('.bktag').forEach(o=>o.remove());const p=S.at(a),t=el(`<span class="bktag"><b>${a.tag[0]}</b>${a.tag.slice(1)}</span>`);pg.appendChild(t);const [X,Y]=onPage(p[0],p[1]-a.c[3]*.5*a.s),w=t.offsetWidth;t.style.left=Math.max(8,Math.min(pg.clientWidth-w-8,X-w/2))+'px';t.style.top=Math.max(54,Y-54)+'px';const q=++tagN;later(()=>{if(q===tagN)t.remove();},1700);
+      if(!me.reading&&clip('w:'+a.tag.toLowerCase()))later(()=>say('w:'+a.tag.toLowerCase(),a.tag),a.snd?420:160);}
+  };
+  /* ---- drawing ---- */
+  const put=(k,tx,a)=>{const V=me.gl.V,c=a.c,w=B.pics[a.pic].w,h=B.pics[a.pic].h;let o=0;const lx=S.look[0]*a.depth,ly=S.look[1]*a.depth;
+    for(let j=0;j<=MY;j++)for(let i=0;i<=MX;i++){const u=i/MX*c[2],v=j/MY*c[3],p=pose(a,c[4]+u,c[5]+v);V[o++]=p[0]+lx;V[o++]=p[1]+ly;V[o++]=(c[0]+u)/w;V[o++]=(c[1]+v)/h;}me.gl.mesh(k,tx,a.add||[a.glow,a.glow*.75,a.glow*.3]);};
+  const flatMesh=(k,tint)=>{const V=me.gl.V;let o=0;for(let j=0;j<=MY;j++)for(let i=0;i<=MX;i++){V[o++]=i/MX*1024-S.look[0]*.4;V[o++]=j/MY*SH-S.look[1]*.4;V[o++]=i/MX;V[o++]=j/MY;}me.gl.mesh(k,tint,[S.flash,S.flash*.9,S.flash*.6]);};
+  S.look=[0,0];
+  const draw=()=>{
+    if(!ready||me.gone)return;const cam=view();let sx=0,sy=0;if(S.shake>0){sx=(R()-.5)*S.shake;sy=(R()-.5)*S.shake;}S.look=calm?[0,0]:[5*Math.sin(T*.31),3*Math.cos(T*.23)];
+    const nt=S.night,amb=[S.amb[0]*(1-.72*nt),S.amb[1]*(1-.66*nt),S.amb[2]*(1-.34*nt)],fl=calm?0:(R()-.5)*.03;
+    if(me.gl&&me.gl.lost()){me.gl=null;}
+    if(me.gl){const L=new Float32Array(20);S.lights.slice(0,5).forEach((l,i)=>L.set([l[0]/1000,l[1]/1000,l[2]/1000,l[3]*(1-nt)*(.85+.3*R())],i*4));
+      me.gl.begin([cam[0]+sx,cam[1]+sy,cam[2]],amb.map(v=>v+fl),L);flatMesh(S.plate+'-p',[1,1,1,1]);
+      actors.forEach(a=>{if(a.vis&&a.a>0)put(a.pic,[...a.tint,a.a],a);});
+    }else{const g=me.c2=me.c2||(()=>{const c=el('<canvas class="paint"></canvas>');c.width=cv.width;c.height=cv.height;cv.replaceWith(c);return c.getContext('2d');})(),z=g.canvas.width/1024;      // no graphics chip to help: the same puppets, just without the bending
+      g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#010938';g.fillRect(0,0,g.canvas.width,g.canvas.height);const k=cam[2]*z;g.setTransform(k,0,0,k,g.canvas.width/2-(cam[0]+sx)*k,g.canvas.height/2-(cam[1]+sy)*k);if(img[S.plate+'-p'])g.drawImage(img[S.plate+'-p'],0,0);
+      actors.forEach(a=>{if(!a.vis||a.a<=0)return;g.save();g.globalAlpha=a.a;const ch=[];for(let q=a;q;q=q.on)ch.unshift(q);ch.forEach(q=>{g.translate(q.px+q.x,q.py+q.y);g.rotate(q.r+(q.br||0));g.scale(q.sx*q.s*(q.flip?-1:1),q.sy*q.s*(q.by||1));g.translate(-q.px,-q.py);});const c=a.c;g.drawImage(img[a.pic],c[0],c[1],c[2],c[3],c[4],c[5],c[2],c[3]);g.restore();});
+      if(nt||amb[0]<1){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(4,8,50,${Math.max(0,1-amb[0])*.8})`;g.fillRect(0,0,g.canvas.width,g.canvas.height);}}
+    const z=air.width/1024*cam[2];ax.setTransform(1,0,0,1,0,0);ax.clearRect(0,0,air.width,air.height);ax.setTransform(z,0,0,z,air.width/2-(cam[0]+sx)*z,air.height/2-(cam[1]+sy)*z);
+    const dot=(x,y,r,c,a)=>{const q=ax.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c},${a})`);q.addColorStop(1,`rgba(${c},0)`);ax.fillStyle=q;ax.fillRect(x-r,y-r,2*r,2*r);};
+    S.fog.forEach(f=>{if(f.a<=0)return;for(let i=0;i<7;i++){const q=i*.9+f.p;dot(f.x+Math.cos(q)*f.r*.55+Math.sin(T*.5+i)*14,f.y+Math.sin(q*1.7)*f.r*.3+Math.cos(T*.4+i*2)*8,f.r*(.62+.12*(i%3)),f.c||'120,132,190',f.a*.5);}});
+    ax.globalCompositeOperation='lighter';S.lights.forEach(l=>{if(l[4]!==0)dot(l[0],l[1],l[2]*.55,'255,190,90',Math.max(0,l[3])*(1-nt)*(.2+.07*R()));});ax.globalCompositeOperation='source-over';
+    flakes.forEach(f=>{ax.fillStyle=`rgba(244,246,255,${.35+.1*f.r})`;ax.beginPath();ax.arc(f.x+Math.sin(T*.9+f.p)*12,f.y,f.r,0,6.3);ax.fill();});
+    waves.forEach(w=>{if(w.t<0)return;ax.strokeStyle=`rgba(${w.c},${(1-w.t)*.75})`;ax.lineWidth=5+16*(1-w.t);ax.setLineDash([26,15]);ax.beginPath();ax.arc(w.x,w.y,40+w.t*560,0,6.3);ax.stroke();ax.setLineDash([]);});
+    bits.forEach(b=>{if(b.k==='star'){ax.save();ax.translate(b.x,b.y);ax.rotate(b.a);ax.globalAlpha=Math.min(1,b.l*2);ax.fillStyle=`rgb(${b.c})`;ax.strokeStyle='#b9761c';ax.lineWidth=2;ax.beginPath();for(let i=0;i<10;i++){const q=i%2?b.r*.48:b.r*1.1,t=i*.6283;ax.lineTo(Math.sin(t)*q,-Math.cos(t)*q);}ax.closePath();ax.fill();ax.stroke();ax.restore();}
+      else if(b.k==='fluff')dot(b.x,b.y,b.r*(1.6-b.l*.5),b.c,b.l*.8);else dot(b.x,b.y,b.r*2.2,b.c,b.l);});
+    rings.forEach(seat);
+  };
+  const physics=dt=>{
+    bits=bits.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=b.g*dt;b.a+=dt*4;if(b.k==='fluff'){b.vx*=.86;b.vy*=.9;}b.l-=dt*b.d;return b.l>0;});
+    waves=waves.filter(w=>(w.t+=dt*1.25)<1);flakes.forEach(f=>{f.y+=f.v*dt;if(f.y>1130){f.y=-10;f.x=R()*1024;}});
+  };
+  let due=0,prev=performance.now();
+  const frame=now=>{
+    if(bk!==me)return;me.raf=requestAnimationFrame(frame);if(document.hidden||!ready)return;const dt=Math.min(.1,(now-prev)/1000);prev=now;
+    if(S.cur&&S.cur.tick)S.cur.tick(dt);const step=now>=due;
+    if(step){due=Math.max(due+TWELFTH,now+TWELFTH*.5);tick++;T+=1/12;advance(now);if(me.gone)return;life();loops.forEach(f=>f(T,tick));physics(1/12);}
+    if(step||S.held)draw();
+  };
+  /* ---- the words: a page is a few short beats ---- */
+  let i=0,goldUp=null,skipper=null;
+  const lineKey=(k,i)=>`${k}:${P.id}-${i}`;
+  const words=b=>{
+    const p=el('<p></p>');b.v.forEach(([w,s])=>{const t=w==='n'?s:`“${s}”`;t.split(' ').forEach(x=>{const c=clean(x);p.append(el(c?`<button class="bw v-${w}" data-w="${c}">${x}</button>`:`<span class="bw v-${w}">${x}</span>`),' ');});});return p;};
+  const reader=(b,i)=>{
+    const p=$('p',txt),ws=[...p.children],mark=k=>ws.forEach((x,j)=>x.classList.toggle('now',j===k)),key=lineKey('b',i),seg=()=>{const c=clip(key);return c&&c.times?c:null;};
+    const read=done=>{const g=seg(),end=()=>{mark(-1);S.who=null;me.reading=false;if(done)done();};me.reading=true;
+      if(!g){autoRead=false;end();return;}
+      playSeg(g.url,g.at[0],g.at[1],{rate:pace(),ontime:c=>{let k=-1;g.times.forEach((x,j)=>{if(x&&g.at[0]+x[0]<=c+.05)k=j;});mark(k);const q=(g.who||[]).find(q=>c-g.at[0]>=q[1]-.02&&c-g.at[0]<=q[2]);S.who=q?q[0]:null;},onend:end,onfail:()=>speak(beatText(b),{onend:end})});};
+    p.onclick=e=>{const w=e.target.closest('button.bw');if(!w||me.busy)return;const g=seg(),k=ws.indexOf(w),t=g&&g.times[k],off=()=>mark(-1);S.who=null;me.reading=false;anim(w,'jump');mark(k);if(t)playSeg(g.url,g.at[0]+t[0]-.03,g.at[0]+t[1]+.05,{onend:off,onfail:off});else{sfx.pop();later(off,700);}};
+    return read;
+  };
+  const snug=keep=>{const p=$('p',txt);if(!p)return;if(!keep)p.style.fontSize='';let f=parseFloat(getComputedStyle(p).fontSize);const over=()=>{const a=p.getBoundingClientRect().top,z=txt.lastChild.getBoundingClientRect().bottom,t=txt.getBoundingClientRect();return a<t.top||z>t.bottom-4;};while(f>16&&over()){f-=1;p.style.fontSize=f+'px';}};
+  const arrow=on=>{const a=$('.nx',txt);if(a)a.classList.toggle('glow',on);if(i===P.beats.length-1)dog.classList.toggle('up',on);};
+  const beat=k=>{
+    gen++;S.cur=null;S.held=null;S.who=null;noRings();i=k;goldUp=null;skipper=null;me.busy=false;const b=P.beats[k],s=scene[k]||{};
+    txt.innerHTML='';txt.append(words(b));const read=reader(b,k);
+    const row=el('<div class="bkrow"></div>'),hear=el(`<button><span class="hearf">${face(progress.buddy)}</span>${k?'Read':'Read it to me'}</button>`);hear.onclick=()=>{if(me.busy)return;autoRead=true;read(follow);};const told=!!clip(lineKey('b',k));if(told)row.append(hear);          // until its voices are recorded, a grown-up does the reading
+    if(k){const a=el('<button class="again">↺ Again</button>');a.onclick=()=>{if(me.busy)return;hush();start();if(autoRead)later(()=>me.read(),500);};row.append(a);}
+    const nav=el(`<div class="bknav"><button class="ar pv" aria-label="Page back"${n?'':' style="visibility:hidden"'}>${ICO.left}</button><button class="ar nx" aria-label="${last&&k===P.beats.length-1?'Finish the book':'Next'}">${ICO.right}</button></div>`);
+    nav.insertBefore(row,nav.lastChild);$('.pv',nav).onclick=()=>turn(-1);$('.nx',nav).onclick=forward;txt.append(nav);dog.classList.remove('up');
+    const gold=()=>{const g=el(`<button class="bkgold" style="--big:${b.big||1}" aria-label="${b.gold}">${b.small?b.gold:b.gold.toUpperCase()}${b.small?'.':'!'}</button>`);nav.before(g);g.onclick=()=>fire(g);goldUp=()=>fire(g);snug(true);};
+    const fire=async g=>{if(me.busy)return;me.busy=true;goldUp=null;arrow(false);me.on=true;S.who=null;hush();g.classList.add('go2');if(navigator.vibrate)try{navigator.vibrate(40);}catch(e){}
+      const c=clip(lineKey('g',k));let spoken=Promise.resolve();if(c)spoken=new Promise(r=>{S.who=b.who||null;playSeg(c.url,c.at[0],c.at[1],{onend:()=>{S.who=null;r();},onfail:r});setTimeout(r,4200);});
+      await Promise.all([s.gold?s.gold():S.wait(700),spoken]);if(me.gone||bk!==me)return;me.busy=false;if(k<P.beats.length-1)beat(k+1);else{g.classList.remove('go2');g.classList.add('said');arrow(true);if(s.after)s.after();}};
+    const follow=()=>{if(b.do&&S.cur){later(()=>{const c=clip(lineKey('d',k));if(c&&S.cur)playSeg(c.url,c.at[0],c.at[1]);},300);return;}if(!b.do&&!b.gold&&k<P.beats.length-1)later(()=>{if(i===k&&!me.busy)beat(k+1);},1100);};
+    me.read=()=>read(follow);if(s.on)s.on();
+    if(b.do){const d=el(`<button class="bkdo"><i></i><span>${b.do}</span></button>`);nav.before(d);d.onclick=()=>{const c=clip(lineKey('d',k));if(c)playSeg(c.url,c.at[0],c.at[1]);else sfx.pop();};
+      const g0=gen,won=()=>{if(g0!==gen)return;skipper=null;d.remove();if(b.gold)gold();else{arrow(true);if(autoRead&&k<P.beats.length-1)later(()=>{if(i===k&&!me.busy&&g0===gen)beat(k+1);},900);}snug(true);};
+      skipper=()=>{gen++;tweens=[];S.cur=null;S.held=null;noRings();if(s.fin)s.fin();skipper=null;d.remove();if(b.gold){gold();}else if(k<P.beats.length-1)beat(k+1);else turn(1);};
+      const run=()=>s.act().then(won);if(ready)run();else me.ready.then(()=>{if(g0===gen&&live())run();});
+    }else if(b.gold)gold();else arrow(true);
+    snug();if(autoRead&&me.born&&k)later(()=>{if(i===k)read(follow);},260);
+  };
+  const forward=()=>{if(me.busy)return;if(skipper){skipper();return;}if(goldUp){goldUp();return;}if(i<P.beats.length-1)beat(i+1);else turn(1);};
+  const start=()=>{gen++;tweens=[];loops=[];bits=[];waves=[];flakes=[];actors=[];Object.assign(S,{cam:{x:512,y:588,z:1.03},shake:0,amb:[1,1,1],flash:0,lights:[],fog:[],night:0,plate:C.plate,who:null});scene=C.make(S);life();beat(0);};
+  /* ---- turning pages ---- */
+  const takeHold=(d,y)=>{
+    if(turning||me.gone||bk!==me||(me.busy&&d>0)||(d<0&&!n)||performance.now()/1000-me.born<.45)return null;
+    musicBox(false);cancelAnimationFrame(me.raf);const next=d>0&&last?endSheet(id):renderBook(id,n+d,{under:true});S.play('page',.7,sfx.whoosh);
+    const L=lift(sheet,next,d,y,over=>{if(over){dropPage(me);return;}if(bk)dropPage(bk);else next.sheet.remove();bk=me;stepId++;prev=performance.now();me.raf=requestAnimationFrame(frame);});L.old=me;return L;};
+  const turn=d=>{if(calm){if((me.busy&&d>0)||(d<0&&!n)||me.gone)return;musicBox(false);S.play('page',.7,sfx.whoosh);const x=d>0&&last?(closeBook(),endSheet(id)):renderBook(id,n+d);if(x.begin)x.begin();return;}const L=takeHold(d,sheet.clientHeight*.8);if(L)L.fin(true,760,true);};
+  let g0=null;
+  sheet.addEventListener('pointerdown',e=>{
+    if(turning||g0||e.isPrimary===false)return;const W=sheet.clientWidth,pic=e.target.closest('.bk'),[x,y]=where(e),a=pic&&ready?hit(x,y):null;S.finger=pic?[x,y]:null;
+    const mine=pic&&!me.busy&&S.cur&&S.cur.down&&S.cur.down(x,y,a);
+    g0={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp,mine,pic,a,at:[x,y],edge:!pic?2:e.clientX>W*.86?1:e.clientX<W*.1?-1:0,T:null,vx:0,px:e.clientX,pt:e.timeStamp};});
+  const moved=e=>{
+    if(!g0||e.pointerId!==g0.id){if(e.pointerType==='mouse'&&!me.gone&&bk===me)S.finger=where(e);return;}const dx=e.clientX-g0.x,dy=e.clientY-g0.y,W=sheet.clientWidth;S.finger=where(e);
+    if(e.timeStamp-g0.pt>12){g0.vx=.6*g0.vx+.4*(e.clientX-g0.px)/(e.timeStamp-g0.pt);g0.px=e.clientX;g0.pt=e.timeStamp;}
+    if(g0.T){if(!g0.T.gone)g0.T.to(W+Math.min(0,dx*g0.d)*1.7,g0.y0+dy);return;}
+    if(g0.mine){if(S.cur&&S.cur.move)S.cur.move(...where(e));return;}
+    if(!calm&&g0.edge&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*.8){const d=dx<0?1:-1;if(g0.edge===2||g0.edge===d){const b=root.getBoundingClientRect();g0.y0=g0.y-b.top;g0.d=d;g0.T=takeHold(d,g0.y0);if(g0.T)try{root.setPointerCapture(g0.id);}catch(x){}else g0.edge=0;}}
+  };
+  const dropped=e=>{
+    if(!g0||e.pointerId!==g0.id)return;const q=g0,dx=e.clientX-q.x,dy=e.clientY-q.y,ms=e.timeStamp-q.t;g0=null;
+    if(q.T){if(!q.T.gone)q.T.fin(e.type!=='pointercancel'&&(-dx*q.d>sheet.clientWidth*.22||-q.vx*q.d>.35));return;}
+    if(q.mine){if(S.cur&&S.cur.up)S.cur.up();return;}if(e.type==='pointercancel')return;
+    if(q.edge&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&ms<500){turn(dx<0?1:-1);return;}
+    if(q.pic&&!me.busy&&Math.hypot(dx,dy)<=18)react(q.a,...q.at);};
+  addEventListener('pointermove',moved);['pointerup','pointercancel'].forEach(k=>addEventListener(k,dropped));
+  me.off=()=>{musicBox(false);removeEventListener('pointermove',moved);['pointerup','pointercancel'].forEach(k=>removeEventListener(k,dropped));gen++;S.cur=null;};
+  /* ---- bring the pictures in ---- */
+  const names=[...new Set([...C.pics,...[C.plate,...(C.plates||[])].map(p=>p+'-p')])],load=k=>{const m=new Image();m.src=`book/tower/${k}.webp`;return m.decode().then(()=>{img[k]=m;});};
+  me.ready=Promise.all(names.map(load)).then(()=>{if(me.gone)return;
+    C.pics.forEach(k=>{const c=document.createElement('canvas'),m=img[k];c.width=Math.ceil(m.width/8);c.height=Math.ceil(m.height/8);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,m.width/8,m.height/8);small[k]={w:c.width,d:x.getImageData(0,0,c.width,c.height).data};});
+    try{me.gl=puppetGL(cv,img);}catch(e){me.gl=null;}ready=true;life();draw();}).catch(()=>{});
+  [n+1,n-1].forEach(k=>{const c=B.pages[k]&&SCENES[B.pages[k].id];if(c)later(()=>c.pics.concat([c.plate,...(c.plates||[])].map(p=>p+'-p')).forEach(s=>{new Image().src=`book/tower/${s}.webp`;}),900);});
+  start();me.raf=requestAnimationFrame(frame);
+  me.begin=()=>{if(me.born||me.gone)return;me.born=performance.now()/1000;(progress.books=progress.books||{})[id]={...placeIn(id),at:n};save();me.ready.then(()=>{if(bk===me&&C.open)C.open(S);});if(autoRead)later(()=>me.read(),750);};
+  me.S=S;me.forward=forward;if(!opt.under)me.begin();return me;
+}
+/* What the puppets do on each page. make() sets them out; then, for each beat of words: on() as it begins, act() his part, fin() if it is
+   skipped, gold() when the big word is pressed. All places are in picture units (1024 wide). */
+const SCENES={
+to1:{pics:['1a','1b'],plate:'1a',sfx:['howl','rattle','tap','rumble'],make(S){
+  const st=S.strings('1a'),A=k=>S.add('1a',k),B=(k,o)=>S.add('1b',k,{vis:false,...o}),hang=a=>{a.py=a.c[5]+14;a.idle=0;a.tap=()=>{S.run(1500,k=>{a.r=.3*Math.sin(k*19)*(1-k);});S.play('rattle',.5);};return a;};
+  const moon=A('moon'),pans=[hang(A('pan1')),hang(A('pan2'))],c2=A('cup2'),c1=A('cup1'),sp=A('spoon'),boy=A('sonny');moon.tag='moon';c1.tag=c2.tag='cup';sp.tag='spoon';boy.tag='Sonny';[c1,c2,sp].forEach(a=>{a.idle=0;a.snd='tap';});
+  const moonB=B('moon',{idle:1}),p1=hang(B('pan1')),c2b=B('cup2',{idle:0}),c1b=B('cup1',{idle:0}),spb=B('spoon',{idle:0}),boyB=B('sonny',{d:{hair:{k:'flap',cx:150,cy:560,rx:110,ry:110,v:0,sp:13}}});
+  S.lights=[[295,255,330,.16],[706,420,60,.25]];S.snow(0);let wild=0;const fly=[c1b,c2b,spb],home=[c1,c2,sp],drop=[[84,58],[33,116],[2,86]];
+  S.every((t,n)=>{fly.forEach((a,i)=>{if(a.vis&&!a.down){a.y=-14*Math.sin(t*3+i*2)-(wild*16);a.r=.1*Math.sin(t*4+i);}});if(wild>0)wild=Math.max(0,wild-.02);});
+  const wail=()=>{S.wave(706,425,'255,244,214',4);wild=1;S.rock(13,1500);S.run(1500,k=>{pans.concat(p1).forEach((a,i)=>{a.r=.34*Math.sin(k*26+i)*(1-k*.8);});});};
+  const land=i=>{const a=fly[i],h=home[i],[dx,dy]=drop[i];a.down=1;return S.to(a,{x:h.c[4]+h.c[2]/2-a.c[4]-a.c[2]/2,y:h.c[5]+h.c[3]-a.c[5]-a.c[3],r:0},430,'drop').then(()=>{S.swap([a],[h]);S.play('rattle',.8);S.poof(...S.at(h),4);return S.squash(h,.8);});};
+  return [{async gold(){S.play('howl',.55);S.play('rumble',.5);S.swap([moon,pans[0],c2,c1,sp,boy],[moonB,p1,c2b,c1b,spb,boyB]);boyB.d.hair.v=9;S.lean(boyB,-46,260);S.squash(moonB,.7);wail();S.zoom(620,480,1.18,300);await S.wait(1900);S.wide(700);S.to(boyB.d.hair,{v:3},900);}},
+    {on(){S.swap([moon,pans[0],c2,c1,sp,boy],[moonB,p1,c2b,c1b,spb,boyB]);moonB.tap=()=>{};},
+     act:()=>S.taps([c1b,c2b,spb,moonB],async(i,a)=>{if(i<3)return land(i);S.play('pop',.8);await S.to(moonB,{sx:.1},110);S.swap([moonB],[moon]);moon.sx=.1;S.to(moon,{sx:1},260,'back');S.stars(798,280,9,200);S.chime(4);await S.wait(1100);}),
+     fin(){fly.forEach((a,i)=>{a.vis=false;home[i].vis=true;});S.swap([moonB],[moon]);moon.sx=1;boyB.d.hair.v=0;}}];}},
+
+to2:{pics:['2a','2b'],plate:'2a',sfx:['bonk','swish','thump','zip','creak'],make(S){
+  const st=S.strings('2a'),A=(k,o)=>S.add('2a',k,o),B=(k,o)=>S.add('2b',k,{vis:false,...o});
+  const lamp=A('lamp',{py:282,idle:0,tag:'lamp'}),stool=A('stool',{idle:0,tag:'stool'}),fold=A('cape',{idle:0,tag:'cape'}),on=B('cape',{px:738,py:606,flip:true,s:.86,idle:.4,ghost:true,d:{f:{k:'flap',cx:470,cy:650,rx:190,ry:130,v:9,sp:5}}});
+  const mom=A('queen',{talk:'q',tag:'queen'}),boy=A('sonny',{talk:'s',tag:'Sonny'}),pot=A('pot',{idle:0,tag:'pot'}),sp=A('spoon',{idle:0,tag:'spoon'});
+  const momB=B('queen',{talk:'q',tag:'queen',d:{wave:{k:'turn',px:392,py:640,cx:412,cy:520,rx:80,ry:130,v:0}}}),run=B('sonny',{talk:'s',tag:'Sonny',py:850,d:{f:{k:'flap',cx:470,cy:640,rx:150,ry:130,v:12,sp:11}}});
+  S.lights=[[384,350,260,.2],[1000,565,120,.14]];S.snow(16);let go=false;
+  lamp.tap=()=>{S.run(1700,k=>{lamp.r=.3*Math.sin(k*17)*(1-k);});S.play('creak',.5);};S.every(t=>{if(!go)return;momB.d.wave.v=.2*Math.sin(t*7);if(!run.off){run.y=-16*Math.abs(Math.sin(t*5.2));run.r=.03*Math.sin(t*5.2);if(Math.random()<.4)S.poof(560+run.x,838,1,'235,238,255');}});
+  const wear=i=>{if(i===0){S.hide(fold);on.vis=true;on.x=702-738;on.y=640-606;on.on=boy;on.s=.2;S.to(on,{s:.86},320,'back');S.play('swish',.9);S.poof(800,690,8,'245,205,90');}
+    else if(i===1){pot.on=null;S.to(pot,{x:716-867,y:556-790,r:.07,s:1.3},110,'in').then(()=>{S.play('bonk',.9);S.squash(boy,.8);S.stars(716,480,8,240);pot.on=boy;});return S.wait(700);}
+    else{S.to(sp,{x:604-sp.px,y:792-sp.py,r:1.38,s:.95},200,'back').then(()=>{sp.on=boy;});S.play('zip',.5);S.stars(590,650,8,240);}return S.wait(420);};
+  sp.px=556;sp.py=644;pot.py=790;
+  const dressed=()=>{fold.vis=false;on.vis=true;Object.assign(on,{x:-36,y:34,on:boy,s:.86});Object.assign(pot,{x:-151,y:-234,r:.07,s:1.3,on:boy});Object.assign(sp,{x:48,y:148,r:1.38,s:.95,on:boy});};
+  return [{act:()=>S.drags([[fold,[690,700],190,()=>wear(0)],[pot,[716,520],190,()=>wear(1)],[sp,[650,700],190,()=>wear(2)]]),fin:dressed},
+    {on:dressed,async gold(){S.to(boy,{sy:.78,sx:1.14},260,'out');await S.wait(420);S.play('zip',.9);S.swap([boy,on,pot,sp,mom],[run,momB]);go=run.off=true;S.poof(660,860,18,'235,238,255');run.x=-70;S.to(run.d.f,{v:22},100);await S.to(run,{x:760,y:-60},620,'in');S.rock(5,300);await S.wait(450);run.x=-900;S.play('swish',.8);await S.to(run,{x:0,y:0},560,'out');run.off=false;run.d.f.v=12;}},
+    {on(){S.swap([boy,on,pot,sp,mom,fold],[run,momB]);go=true;run.off=false;run.tap=async()=>{if(run.off)return;run.off=true;S.play('zip',.8);await S.to(run,{x:780,y:-40},480,'in');run.x=-900;await S.to(run,{x:0,y:0},560,'out');run.off=false;};momB.tap=()=>{S.hop(momB,16);S.stars(470,520,6,160);sfx.chime();};}}];}},
+
+to3:{pics:['3a'],plate:'3a',sfx:['lava','burp','pop','thump','fire'],make(S){
+  S.strings('3a');const A=(k,o)=>S.add('3a',k,o),rk=['rock1','rock2','rock3'].map(k=>A(k,{idle:0,tag:'rock',snd:'thump'})),bub=['bub5','bub4','bub1','bub2','bub3'].map(k=>A(k,{idle:0,snd:'pop'})),boy=A('sonny',{talk:'s',tag:'Sonny',px:130,d:{arm:{k:'turn',px:190,py:580,cx:265,cy:535,rx:90,ry:90,v:0},f:{k:'flap',cx:40,cy:560,rx:110,ry:110,v:3,sp:4}}});
+  S.lights=[[520,620,420,.16],[480,900,520,.2],[375,415,120,.12],[958,466,120,.12]];
+  S.every((t,n)=>{bub.forEach((b,i)=>{if(b.off)return;const k=Math.sin(t*(1.2+i*.17)+i*2);b.sy=1+.13*k;b.sx=1+.05*k;});rk.forEach((r,i)=>{r.by=1;r.y=3*Math.sin(t*1.3+i*1.4);});if(Math.random()<.5)S.sparks(150+Math.random()*700,720+Math.random()*300,1);});
+  const pop=(b,i)=>{b.off=true;S.play(i%2?'pop':'burp',.8);S.sparks(...S.at(b),14);S.wave(...S.at(b),'255,190,90',1);S.to(b,{sx:1.5,sy:1.5,a:0},170,'out').then(async()=>{await S.wait(2300);b.sx=b.sy=.1;b.a=1;await S.to(b,{sx:1,sy:1},600,'back');b.off=false;});S.lean(boy,-22-Math.random()*16,120);S.hop(boy,18);};
+  bub.forEach((b,i)=>{b.tap=()=>{if(!b.off)pop(b,i);};});
+  return [{on(){S.play('lava',.5);},act:()=>S.taps(bub,(i,b)=>{pop(b,i);return S.wait(450);})},no(S,boy,()=>{S.bend(boy,'arm',-.5,160);S.sparks(500,800,20);S.play('fire',.4);},1)];}},
+
+to4:{pics:['3a','4b'],plate:'3a',plates:['4b'],sfx:['lava','jump','thump','bonk','creak','snow'],make(S){
+  S.strings('3a');const A=(k,o)=>S.add('3a',k,o),rk=['rock1','rock2','rock3'].map(k=>A(k,{idle:0,tag:'rock',snd:'thump'})),bub=['bub5','bub4','bub1','bub2','bub3'].map(k=>A(k,{idle:0,snd:'pop'})),boy=A('sonny',{talk:'s',tag:'Sonny',px:130,d:{f:{k:'flap',cx:40,cy:560,rx:120,ry:120,v:4,sp:6}}}),sit=S.add('4b','sonny',{vis:false,talk:'s',tag:'Sonny',d:{arm:{k:'turn',px:855,py:500,cx:815,cy:420,rx:70,ry:110,v:0}}});
+  S.lights=[[520,620,420,.16],[480,900,520,.2],[375,415,120,.12]];const X=[337,581,824];let at=-1;
+  S.every(t=>{bub.forEach((b,i)=>{const k=Math.sin(t*(1.2+i*.17)+i*2);b.sy=1+.13*k;});rk.forEach((r,i)=>{if(i!==at)r.y=3*Math.sin(t*1.3+i*1.4);});if(Math.random()<.5)S.sparks(150+Math.random()*700,720+Math.random()*300,1);if(at===2&&boy.vis){boy.r=.07*Math.sin(t*6);rk[2].r=.05*Math.sin(t*6);}});
+  const step=async i=>{S.play('jump',.7);await S.hop(boy,120+i*26,X[i]-130-boy.x,(i?0:-16),520);at=i;S.play('thump',.9);boy.y=-16;S.to(rk[i],{y:16},90).then(()=>S.to(rk[i],{y:0},600,'boing'));S.to(boy,{y:0},90).then(()=>S.to(boy,{y:-16},600,'boing'));S.sparks(X[i],760,14);if(i===2){S.play('creak',.8);await S.wait(500);}};
+  const sat=()=>{S.swap([boy,...rk,...bub],[sit]);S.plate='4b';};
+  return [{on(){S.play('lava',.4);},act:()=>S.taps(rk,i=>step(i),{ordered:1,any:1}),fin(){boy.x=X[2]-130;boy.y=-16;at=2;},async gold(){at=-1;S.play('jump',.9);S.to(boy,{r:0},80);S.zoom(700,560,1.14,400);await S.hop(boy,150,70,-50,640);sat();S.poof(878,690,26,'240,242,255');S.play('bonk',.8);S.play('snow',.7);S.rock(9,350);sit.sy=.6;sit.sx=1.25;S.to(sit,{sy:1,sx:1},800,'boing');await S.wait(900);S.wide();}},
+    {on(){sat();sit.tap=()=>{S.hop(sit,22);S.run(900,k=>{sit.d.arm.v=.3*Math.sin(k*14)*(1-k);});S.stars(830,380,6);sfx.giggle();};S.run(1600,k=>{sit.d.arm.v=.22*Math.sin(k*18)*(1-k);});}}];}},
+
+to5:{pics:['5a','6a'],plate:'6b',sfx:['roar','thump','creak','swish'],make(S){
+  S.strings('6a');const A=(p,k,o)=>S.add(p,k,o),slip=A('6a','slip',{idle:0,tag:'slipper',snd:'slip'}),calmT=A('6a','trex',{talk:'t',tag:'T. rex',px:760}),boyA=A('6a','sonny',{talk:'s',tag:'Sonny'}),rex=A('5a','trex',{vis:false,px:760,talk:'t',tag:'T. rex',d:{jaw:{k:'turn',px:705,py:592,cx:640,cy:655,rx:100,ry:66,v:0,rest:.16,open:-.16},tail:{k:'turn',px:900,py:860,cx:955,cy:790,rx:80,ry:130,v:0}}}),boy=A('5a','sonny',{vis:false,px:300,talk:'s',tag:'Sonny',d:{f:{k:'flap',cx:130,cy:800,rx:130,ry:120,v:5,sp:6},arm:{k:'turn',px:390,py:740,cx:445,cy:690,rx:80,ry:120,v:0}}});
+  S.lights=[[937,655,190,.18],[84,690,190,.18]];S.snow(14);S.every(t=>{rex.d.tail.v=.1*Math.sin(t*2.4);});
+  const roar=async()=>{rex.busy=1;S.play('roar',1);rex.roar=1;S.wave(600,620,'190,240,140',5);S.rock(20,1500);S.to(rex,{s:1.1},110,'out');boy.d.f.v=26;boy.d.f.sp=17;S.to(boy,{x:-34},300,'out');S.lean(boy,-40,200);S.run(1300,()=>{S.poof(560-Math.random()*200,640+Math.random()*90,1,'225,250,190');});await S.wait(1400);S.to(rex,{s:1},400,'back');rex.roar=0;S.to(boy,{x:0},500);S.to(boy.d.f,{v:5},700);boy.d.f.sp=6;rex.busy=0;};
+  rex.tap=()=>{if(!rex.busy)roar();};const awake=()=>S.swap([calmT,boyA],[rex,boy]);
+  return [{on(){calmT.y=0;},async gold(){await S.to(calmT,{sy:.84,sx:1.08},320,'out');await S.wait(180);awake();S.zoom(560,640,1.16,160);await roar();S.wide();}},
+    no(S,boy,()=>{S.bend(boy,'arm',-.35,160);S.lean(rex,26,160);S.to(rex,{x:22},200);S.play('thump',1);},1.15,awake)];}},
+
+to6:{pics:['6a','6b'],plate:'6b',sfx:['purr','thump','squelch','jump','swish'],make(S){
+  S.strings('6a');const A=(p,k,o)=>S.add(p,k,o),slip=A('6a','slip',{idle:0,tag:'slipper',snd:'slip'}),rex=A('6a','trex',{talk:'t',tag:'T. rex',px:760,d:{arm:{k:'turn',px:690,py:770,cx:640,cy:780,rx:100,ry:60,v:0},head:{k:'turn',px:720,py:740,cx:690,cy:590,rx:240,ry:190,v:0}}}),boyA=A('6a','sonny',{talk:'s',tag:'Sonny'});
+  const hap=A('6b','trex',{vis:false,px:660,talk:'t',tag:'T. rex',d:{leg:{k:'turn',px:590,py:915,cx:490,cy:860,rx:115,ry:100,v:0},tongue:{k:'turn',px:520,py:640,cx:475,cy:665,rx:60,ry:60,v:0},body:{k:'swell',cx:640,cy:820,rx:220,ry:180,v:0}}}),boy=A('6b','sonny',{vis:false,talk:'s',tag:'Sonny',d:{arm:{k:'turn',px:770,py:760,cx:700,cy:710,rx:95,ry:95,v:0}}});
+  S.lights=[[937,655,190,.18],[84,690,190,.18]];S.snow(14);let thump=0,beat=0,ph=0;const spots=[[700,700],[620,900],[760,830],[560,760]],itch=spots[Math.floor(Math.random()*4)];
+  S.every((t,n)=>{if(hap.vis){if(thump>.02){ph+=.5+thump*1.5;hap.d.leg.v=(.1+.4*thump)*Math.sin(ph);hap.d.tongue.v=.3*Math.sin(ph*.7)*thump;if(Math.floor(ph/6.3)!==beat){beat=Math.floor(ph/6.3);S.play('thump',.25+.5*thump);S.rock(3+5*thump,160);}}else hap.d.leg.v*=.7;thump*=.9;}
+    if(march){const s=Math.sin(t*6.5);hap.y=-22*Math.abs(s);boy.y=-22*Math.abs(Math.cos(t*6.5));hap.r=.04*s;boy.r=-.05*s;}});let march=false;
+  const arms=()=>{S.run(1100,k=>{rex.d.arm.v=.5*Math.sin(k*30)*(1-k);});sfx.giggle();};rex.tap=()=>{arms();S.hop(rex,10);};const both=()=>S.swap([rex,boyA],[hap,boy]);
+  return [{on(){S.to(rex.d.head,{v:-.07},900);later(arms,2600);}},
+    {async gold(){S.to(boyA,{sy:.8,sx:1.12},180,'out');await S.wait(260);both();S.poof(700,780,16,'200,225,140');S.play('squelch',.8);hap.sy=.84;S.to(hap,{sy:1},700,'boing');S.run(1300,k=>{boy.d.arm.v=.2*Math.sin(k*40);thump=Math.max(thump,.5);});await S.wait(1350);}},
+    {on:both,act:()=>S.rub([640,800,230,220],2600,(g,x,y,d)=>{const near=Math.max(0,1-Math.hypot(x-itch[0],y-itch[1])/170);thump=Math.max(thump,.15+near*.85);boy.d.arm.v=.25*Math.sin(x*.05);if(Math.random()<.5)S.poof(x,y,1,near>.4?'255,226,120':'200,225,140');if(Math.random()<.12)S.play(near>.4?'purr':'swish',.4);S.hint(near>.45?'Ohhh! Right there!':g>.25?'A little to the left...':'Rub to find the itchy spot!');hap.d.body.v=.04*near;return .35+near*1.5;}).then(async()=>{thump=1;S.play('purr',1);S.stars(...itch,18);S.hop(hap,40);await S.wait(900);}),fin(){}},
+    {on(){both();march=true;S.play('jump',.6);}}];}},
+
+to7:{pics:['7a'],plate:'7a',sfx:['howl','rumble','creak','thump'],make(S){
+  S.strings('7a');const A=(k,o)=>S.add('7a',k,o),sh=A('shadow',{px:800,py:560,idle:.6,tag:'shadow',depth:.2,a:0,y:150,d:{h:{k:'flap',cx:850,cy:200,rx:260,ry:170,v:5,sp:1.6}}}),e1=A('eye1',{on:sh,idle:0,a:0,ghost:true,depth:.2}),e2=A('eye2',{on:sh,idle:0,a:0,ghost:true,depth:.2}),rex=A('trex',{talk:'t',tag:'T. rex'}),boy=A('sonny',{talk:'s',tag:'Sonny',d:{arm:{k:'turn',px:500,py:800,cx:560,cy:750,rx:80,ry:110,v:0}}});
+  S.fog=[{x:760,y:640,r:170,a:.28,p:0,c:'96,110,190'},{x:330,y:470,r:150,a:.2,p:2,c:'96,110,190'}];let blink=0;
+  S.every((t,n)=>{const f=S.finger||[420,800],g=(e,x,y)=>{const a=Math.atan2(f[1]-y,f[0]-x),d=Math.min(13,Math.hypot(f[0]-x,f[1]-y)/18);e.x+=(Math.cos(a)*d-e.x)*.5;e.y+=(Math.sin(a)*d-e.y)*.5;e.sy=n%43<2?.1:1;e.a=sh.a;};g(e1,729,370);g(e2,810,340);rex.nervous=sh.a>.5?5:0;sh.r=.025*Math.sin(t*.9);sh.s=1+.02*Math.sin(t*1.3);});
+  sh.tap=()=>{S.play('howl',.35);S.squash(sh,.9);S.rock(8,500);S.hop(rex,30);};rex.tap=()=>{S.hop(rex,34);S.play('creak',.4);};const up=()=>{sh.a=1;sh.y=0;};
+  return [{on(){S.play('rumble',.5);S.to(sh,{a:1,y:0},2200,'out',500);later(()=>S.play('howl',.3),900);}},{on(){up();S.to(rex,{x:26},400);S.hop(rex,20);}},no(S,boy,()=>{S.bend(boy,'arm',-.35,160);S.to(sh,{y:26,x:18},260,'out');S.play('thump',1);},1.3,up)];}},
+
+to8:{pics:['7a','8b'],plate:'7a',plates:['8b'],sfx:['fire','pop','thump','jump','howl'],make(S){
+  S.strings('7a');const A=(p,k,o)=>S.add(p,k,o),sh=A('7a','shadow',{px:800,py:560,idle:.5,depth:.2}),e1=A('7a','eye1',{on:sh,idle:0,ghost:true,depth:.2}),e2=A('7a','eye2',{on:sh,idle:0,ghost:true,depth:.2}),rex=A('7a','trex',{talk:'t',tag:'T. rex',nervous:4}),boy=A('7a','sonny',{talk:'s',tag:'Sonny'});
+  const rexB=A('8b','trex',{vis:false,talk:'t',tag:'T. rex'}),gr=A('8b','grumble',{vis:false,talk:'g',tag:'Grumble'}),boyB=A('8b','sonny',{vis:false,talk:'s',tag:'Sonny'});let p=0,lit=false;
+  S.every(t=>{if(lit){S.lights=[[405,930,330,.2+.05*Math.sin(t*9)]];if(Math.random()<.25)S.sparks(405,900,1,'255,214,120');return;}const d=1-.3*(1-p);S.amb=[.72+.3*p,.74+.28*p,.9+.1*p];S.lights=[[428,930,90+430*p,p*.95*(.9+.1*Math.sin(t*11))]];sh.s=1-.72*p;sh.x=-70*p;sh.y=390*p;sh.a=1-.15*p;sh.r=.03*Math.sin(t*(1+p*16));e1.sy=e2.sy=1-.3*p;});
+  const day=()=>{lit=true;p=1;S.plate='8b';S.amb=[1,1,1];S.swap([sh,e1,e2,rex,boy],[rexB,gr,boyB]);};gr.tap=()=>{S.hop(gr,44);S.play('jump',.6);S.stars(715,720,5,160);};rexB.tap=()=>{S.hop(rexB,26);sfx.giggle();};
+  return [{act:()=>S.hold(boy,[428,930],2100,(g,on)=>{p=g;if(on&&Math.random()<.06)S.play('fire',.3);if(on&&Math.random()<.5)S.sparks(428,910,1,'255,214,120');}),fin(){p=1;},async gold(){S.play('fire',.8);S.to(S,{flash:.9},160,'out').then(()=>{day();S.to(S,{flash:0},700);gr.s=.2;S.to(gr,{s:1},520,'back');S.play('pop',1);S.poof(715,850,22,'255,224,150');S.stars(715,780,14);});await S.wait(1500);}},
+    {on(){day();S.run(1500,()=>{gr.nervous=3;}).then(()=>{gr.nervous=0;});}},{on(){day();S.run(5000,k=>{const s=Math.sin(k*26);boyB.r=.025*s;gr.r=.05*s;gr.y=-8*Math.abs(s);});S.hop(rexB,30);}}];}},
+
+to9:{pics:['9a'],plate:'9a',sfx:['snore','gas','thump','tap'],make(S){
+  S.strings('9a');const A=(k,o)=>S.add('9a',k,o),hill=A('hill',{px:860,py:1040,idle:0,tag:'hill',depth:.3,d:{b:{k:'swell',cx:960,cy:1000,rx:520,ry:560,v:0}}}),lamp=A('lampr',{idle:0,ghost:true,depth:.3}),tree=A('treer',{idle:0,tag:'tree'}),gr=A('grumble',{talk:'g',tag:'Grumble'}),rex=A('trex',{talk:'t',tag:'T. rex'}),boy=A('sonny',{talk:'s',tag:'Sonny'});
+  S.lights=[[68,720,190,.18],[972,715,190,.14]];S.snow(18);S.fog=[{x:930,y:420,r:60,a:.3,p:1,c:'190,196,230'}];let still=0,last=-9;
+  S.every((t,n)=>{const c=(t%4.4)/4.4,b=c<.45?c/.45:1-(c-.45)/.55,q=b*b*(3-2*b);hill.d.b.v=.045*q;hill.sy=1+.018*q;S.fog[0].a=c>.45?.5*(1-(c-.45)/.55):0;S.fog[0].y=420-60*(c>.45?c-.45:0);if(still>0){still--;[gr,rex,boy].forEach(a=>{a.by=a.bx=1;a.br=a.jx=0;});}if(c<.03&&t-last>3&&!S.who&&snoring){last=t;S.play('snore',.45);}});let snoring=true;
+  const snort=i=>{S.play(i%2?'gas':'snore',.9);S.rock(16,500);S.to(hill,{sx:1.05},100,'out').then(()=>S.to(hill,{sx:1},700,'boing'));S.wave(700,700,'200,190,230',2);[gr,rex,boy].forEach((a,j)=>{S.hop(a,70-j*10,-10+j*-4).then(()=>{still=16;});});return S.wait(1600);};hill.tap=()=>snort(0);
+  return [{act:()=>S.tapN([740,760],2,(i,x,y)=>x>500?snort(i):false)},{async gold(){S.to(boy,{sy:.94},200);S.zoom(430,860,1.5,900);await S.wait(1500);S.play('tap',.4);await S.to(boy,{x:16,y:-8},260);S.play('tap',.4);await S.to(boy,{x:34,y:0},260);S.wide(900);await S.wait(700);}}];}},
+
+to10:{pics:['10b'],plate:'10b',sfx:['snore','rumble','tap','thump','gas'],make(S){
+  S.strings('10b');const A=(k,o)=>S.add('10b',k,o),kong=A('kong',{talk:'k',idle:0,tag:'Kong',depth:.3,d:{b:{k:'push',cx:400,cy:860,rx:380,ry:190,dy:-1,v:0},nose:{k:'turn',px:780,py:800,cx:788,cy:748,rx:46,ry:42,v:0}}}),F=[A('grumble',{talk:'g',tag:'Grumble'}),A('trex',{talk:'t',tag:'T. rex'}),A('sonny',{talk:'s',tag:'Sonny'})],X0=[245,435,630],P=[[-120,1000],[40,905],[120,850],[190,800],[245,775],[330,748],[435,735],[520,742],[590,752],[640,760]],gy=x=>{for(let i=1;i<P.length;i++)if(x<=P[i][0]){const a=P[i-1],b=P[i],k=Math.max(0,(x-a[0])/(b[0]-a[0]));return a[1]+(b[1]-a[1])*k;}return 760;};
+  S.lights=[[66,720,190,.18],[972,715,190,.14]];S.snow(18);S.fog=[{x:775,y:845,r:215,a:.98,p:0,c:'92,106,170'},{x:890,y:850,r:215,a:.98,p:2,c:'80,94,160'},{x:805,y:770,r:150,a:.95,p:4,c:'104,118,182'}];let off=-330,still=0,breath=0;
+  const set=()=>F.forEach((a,i)=>{const x=X0[i]+off;a.x=off;a.y=gy(x)-gy(X0[i])-breath*.7+(a.h||0);});
+  S.every(t=>{const c=(t%4.4)/4.4,b=c<.45?c/.45:1-(c-.45)/.55;breath=still>0?breath:20*b*b*(3-2*b);kong.d.b.v=breath;if(still>0){still--;F.forEach(a=>{a.by=a.bx=1;a.br=a.jx=0;});}set();});
+  const clear=()=>{S.fog.forEach(f=>{f.a=0;});off=0;};let when=0;
+  const step=()=>{const now=performance.now();if(now-when<520){when=now;S.play('rumble',.7);S.rock(10,400);F.forEach((a,i)=>S.lean(a,i%2?30:-30,120));S.hint('Shhh! Slower... softer...');return false;}when=now;S.hint('Tap softly... tippy-toe...');S.play('tap',.35);const a0=off;
+    F.forEach((a,i)=>S.run(420,k=>{a.h=-26*Math.sin(Math.PI*Math.max(0,Math.min(1,k*1.5-i*.22)));a.r=.07*Math.sin(Math.PI*2*k);}));return S.run(430,k=>{off=a0+66*k;});};
+  const nose=()=>{S.play('gas',.5);return S.run(1100,k=>{kong.d.nose.v=.5*Math.sin(k*32)*(1-k);});};kong.tap=()=>{nose();still=14;};
+  return [{on(){S.play('snore',.4);},act:()=>S.tapN(()=>{const s=S.at(F[2]);return [s[0],s[1]-30];},5,step),fin(){off=0;}},
+    {on(){off=0;},async gold(){S.fog.forEach((f,i)=>{S.to(f,{a:0,x:f.x+(i-1)*130,y:f.y-70},900);});S.zoom(760,790,1.55,620);S.rock(8,700);S.play('thump',1);await S.wait(1200);await nose();}},
+    {on(){clear();S.wide(1100);later(nose,1300);later(()=>{still=30;F.forEach(a=>S.hop(a,22));},2500);later(()=>S.play('snore',.8),4300);}}];}},
+
+to11:{pics:['11a','11b'],plate:'11a',sfx:['creak','jump','thump','swish'],make(S){
+  S.strings('11a');const A=(p,k,o)=>S.add(p,k,o),tow=A('11a','tower',{idle:0,tag:'tower',depth:.3,d:{lean:{k:'lean',v:0}}}),baby=A('11a','baby',{on:tow,idle:0,depth:.3,ghost:true,talk:'b'}),gr=A('11a','grumble',{talk:'g',tag:'Grumble'}),rex=A('11a','trex',{talk:'t',tag:'T. rex'}),boy=A('11a','sonny',{talk:'s',tag:'Sonny',px:485,d:{arm:{k:'turn',px:520,py:890,cx:560,cy:850,rx:60,ry:80,v:0}}});
+  const rB=A('11b','trex',{vis:false,talk:'t',tag:'T. rex'}),gB=A('11b','grumble',{vis:false,talk:'g',tag:'Grumble'}),bB=A('11b','sonny',{vis:false,talk:'s',tag:'Sonny',px:450,d:{reach:{k:'turn',px:520,py:620,cx:590,cy:545,rx:95,ry:95,v:0}}});
+  S.lights=[[68,720,190,.18],[972,715,190,.14],[815,235,110,.3]];S.snow(18);let sway=false,w=0;
+  S.every(t=>{w*=.94;tow.d.lean.v=w*Math.sin(t*5)+2*Math.sin(t*.7);baby.x=tow.d.lean.v*.84;baby.y=-4*Math.abs(Math.sin(t*3));if(Math.random()<.06)S.sparks(800+tow.d.lean.v,275,1,'170,215,255');if(sway){const s=Math.sin(t*2.2);rB.r=.02*s;gB.x=9*s;gB.r=.05*s;bB.x=20*s;bB.r=.07*s;}});
+  const wob=()=>{w=46;S.play('creak',.9);S.hop(baby,6);};tow.tap=wob;const st=[[rex,400-282,42],[gr,402-118,-236],[boy,404-485,-432]];
+  const up=async i=>{const [a,x,y]=st[i];S.front(a);S.play('jump',.8);await S.hop(a,150,x-a.x,y-a.y,620);S.play('thump',.8);S.poof(a.px+a.x,a.py+a.y,6,'240,242,255');for(let k=0;k<i;k++)S.squash(st[k][0],.86);};
+  const stacked=()=>{S.swap([rex,gr,boy],[rB,gB,bB]);sway=true;};
+  const reach=()=>{S.to(bB,{sy:1.16,sx:.94},500,'out').then(()=>S.to(bB,{sy:1,sx:1},600,'boing'));S.run(1100,k=>{bB.d.reach.v=-.35*Math.sin(Math.PI*k);});S.play('creak',.4);};bB.tap=reach;
+  return [{on(){S.run(1500,k=>{boy.d.arm.v=.25*Math.sin(k*12)*(1-k);});}},{act:()=>S.taps([rex,gr,boy],up,{ordered:1}),fin(){st.forEach(([a,x,y])=>{a.x=x;a.y=y;});},async gold(){st.forEach(([a])=>S.to(a,{sy:.8},220,'out'));await S.wait(300);stacked();S.play('swish',.8);S.stars(450,480,12);[rB,gB,bB].forEach((a,i)=>{a.sy=.7;S.to(a,{sy:1},700+i*120,'boing');});S.zoom(620,500,1.2,600);reach();await S.wait(1500);S.wide();}},
+    {on(){stacked();later(reach,1200);later(wob,2600);}}];}},
+
+to12:{pics:['11a','12a','12b'],plate:'11a',plates:['12b'],sfx:['rumble','thump','creak','howl','jump'],make(S){
+  S.strings('11a');const A=(p,k,o)=>S.add(p,k,o),low={k:'lean',v:0},tA=A('11a','tower',{idle:0,depth:.3,tag:'tower',d:{lean:low}}),bA=A('11a','baby',{idle:0,depth:.3,ghost:true}),kA=A('12a','kong',{talk:'k',px:380,tag:'Kong',idle:1.4,d:{hand:{k:'turn',px:640,py:850,cx:730,cy:890,rx:170,ry:120,v:0},head:{k:'turn',px:390,py:580,cx:390,cy:420,rx:230,ry:210,v:0}}}),gA=A('12a','grumble',{talk:'g',tag:'Grumble'}),rA=A('12a','trex',{talk:'t',tag:'T. rex'}),sA=A('12a','sonny',{talk:'s',tag:'Sonny'});
+  const tow=A('12b','tower',{vis:false,idle:0,depth:.3,tag:'tower',d:{lean:{k:'lean',v:0}}}),baby=A('12b','baby',{vis:false,idle:.6,depth:.3,tag:'princess'}),owls=['owl1','owl2'].map(k=>A('12b',k,{vis:false,tag:'owl'})),kong=A('12b','kong',{vis:false,talk:'k',tag:'Kong',px:520,py:640,d:{chest:{k:'swell',cx:420,cy:600,rx:200,ry:190,v:0}}}),boy=A('12b','sonny',{vis:false,talk:'s',tag:'Sonny',on:kong,d:{f:{k:'flap',cx:530,cy:320,rx:70,ry:70,v:4,sp:6}}}),gr=A('12b','grumble',{vis:false,talk:'g',tag:'Grumble'}),rex=A('12b','trex',{vis:false,talk:'t',tag:'T. rex'});
+  S.lights=[[68,720,190,.18],[972,715,190,.14],[815,235,110,.25]];S.snow(18);let climb=6,w=0;
+  S.every(t=>{w*=.9;tow.d.lean.v=w*Math.sin(t*6);baby.x=w*.84*Math.sin(t*6);if(kong.vis&&Math.random()<.05)S.hop(Math.random()<.5?gr:rex,24);});
+  const A1=[tA,bA,kA,gA,rA,sA],B1=[tow,baby,...owls,kong,boy,gr,rex],there=()=>{S.plate='12b';S.swap(A1,B1);},cam=ms=>S.zoom(540,820-climb*0-(6-climb)*55,1.62-(6-climb)*.06,ms);
+  const grab=i=>{climb--;const l=i%2;S.play('thump',.9);S.play(i%2?'creak':'rumble',.4);w=18;S.rock(7,220);const y=climb*17;S.to(kong,{y:y-14,r:l?.045:-.045},170,'out').then(()=>S.to(kong,{y,r:0},360,'boing'));cam(420);S.poof(l?750:560,l?470:700,6,'240,242,255');if(climb===2)owls.forEach(o=>{S.hop(o,40);S.play('howl',.12);});return S.wait(380);};
+  const top=()=>{climb=0;kong.y=0;kong.r=0;};const boom=()=>{S.play('thump',1);S.play('rumble',.5);S.rock(18,350);S.wave(430,600,'255,220,170',2);S.bend(kong,'chest',.14,80).then(()=>S.bend(kong,'chest',0,500,'boing'));w=24;[boy,gr,rex,baby].forEach(a=>S.hop(a,22));return S.wait(420);};kong.tap=boom;owls.forEach(o=>{o.tap=()=>{S.hop(o,34);S.play('howl',.15);};});
+  return [{on(){kA.sy=.9;S.to(kA,{sy:1},1200,'boing');S.play('rumble',.4);S.run(6000,k=>{kA.d.hand.v=.07*Math.sin(k*40);kA.d.head.v=.05*Math.sin(k*14);});},async gold(){S.to(kA,{sy:.9,sx:1.05},260,'out');await S.wait(300);S.to(S,{night:.9},200).then(()=>{there();kong.y=6*17;Object.assign(S.cam,{x:540,y:820,z:1.62});S.to(S,{night:0},350);});S.play('jump',.8);await S.wait(900);}},
+    {on(){there();climb=6;kong.y=102;S.cam={x:540,y:820,z:1.62};},act:()=>S.tapN(k=>k%2?[745,455+climb*17]:[690,715+climb*17],6,grab).then(()=>{S.wide(900);S.stars(690,230,16);S.chime(5);S.hop(boy,20);}),fin:top},
+    {on(){there();top();S.wide(500);},act:()=>S.tapN(()=>[430,600],3,boom)}];}},
+
+to13:{pics:['13a','13b'],plate:'13a',sfx:['bonk','burp','pop','squelch','rumble'],make(S){
+  S.strings('13a');const A=(p,k,o)=>S.add(p,k,o),kA=A('13a','kong',{talk:'k',tag:'Kong',depth:.3}),hA=A('13a','hand',{idle:.5,tag:'hand'}),bA=A('13a','baby',{talk:'b',tag:'princess',d:{arms:{k:'turn',px:830,py:670,cx:740,cy:635,rx:110,ry:120,v:0}}}),boy=A('13a','sonny',{talk:'s',tag:'Sonny',px:350,d:{f:{k:'flap',cx:110,cy:760,rx:170,ry:150,v:5,sp:5}}}),sp=A('13a','spoon',{idle:0,tag:'spoon'});
+  const kB=A('13b','kong',{vis:false,talk:'k',tag:'Kong',depth:.3}),hB=A('13b','hand',{vis:false,idle:.5,tag:'hand'}),sB=A('13b','sonny',{vis:false,talk:'s',tag:'Sonny',px:350,d:{f:{k:'flap',cx:110,cy:760,rx:170,ry:150,v:5,sp:5}}}),bB=A('13b','baby',{vis:false,talk:'b',tag:'princess',d:{arm:{k:'turn',px:752,py:622,limb:85,wide:72,an:-2.485,v:0}}}),sts=['st1','st2','st3'].map(k=>A('13b',k,{vis:false,idle:0,ghost:true}));
+  S.lights=[[820,620,330,.14]];S.snow(8);let n=0,laugh=0,busy=false;
+  S.every(t=>{if(!bB.vis)bA.d.arms.v=.1*Math.sin(t*5);if(laugh>0){laugh--;bB.y=-7*Math.abs(Math.sin(t*12));sB.y=-5*Math.abs(Math.cos(t*11));kB.r=.02*Math.sin(t*13);}});
+  const swapB=()=>S.swap([kA,hA,bA,boy,sp],[kB,hB,sB,bB]),ha=[()=>sfx.giggle(),()=>{sfx.giggle();later(()=>sfx.giggle(),380);},()=>{S.play('burp',.5);later(()=>sfx.giggle(),450);},()=>{sfx.boing();later(()=>sfx.giggle(),200);}];
+  const bonk=async()=>{if(busy)return;busy=true;await S.bend(bB,'arm',.4,260);await S.wait(130);await S.bend(bB,'arm',-.06,90,'in');S.play('bonk',1);S.rock(13,260);S.bend(bB,'arm',0,300);sB.sy=.8;sB.sx=1.13;S.to(sB,{sy:1,sx:1},700,'boing');S.stars(420,340,12);sts.forEach((s,i)=>{s.vis=true;s.a=1;s.s=.2;s.y=30;S.to(s,{s:1.15,y:-14},260,'back').then(()=>S.to(s,{a:0,y:-50},500,'in',500));});laugh=22;ha[n++%4]();await S.wait(480);busy=false;};
+  const hic=async()=>{S.play('pop',.7);S.hop(bB,34);await S.wait(700);};bB.tap=sB.tap=bonk;kB.tap=()=>{S.hop(kB,14);S.play('rumble',.4);};
+  return [{act:()=>S.drags([[sp,[740,600],170,async()=>{S.to(sp,{x:742-619,y:600-598,r:-.5},200,'back');sp.on=bA;S.hop(bA,26);S.chime(3);sfx.giggle();S.stars(760,560,10);await S.wait(900);}]]),fin(){sp.x=123;sp.y=2;sp.r=-.5;},async gold(){await S.wait(900);swapB();bB.d.arm.v=.36;S.zoom(520,520,1.12,200);await bonk();await S.wait(700);S.wide();}},
+    {on(){swapB();later(hic,2600);later(hic,4300);},act:()=>S.tapN(()=>[430,470],3,()=>bonk())}];}},
+
+to14:{pics:['14a','14b','5a','7a'],plate:'14a',sfx:['snore','fire','roar','howl','jump','pop','lava','gas'],make(S){
+  const A=(p,k,o)=>S.add(p,k,o),tow=A('14a','tower',{idle:0,tag:'tower',d:{lean:{k:'lean',v:0}}}),big=A('5a','trex',{vis:false,ghost:true,s:1,x:-280,y:-30,a:0,tint:[2.3,2.1,1.6],d:{jaw:{k:'turn',px:705,py:592,cx:640,cy:655,rx:100,ry:66,v:0,rest:.16,open:-.16}}}),sha=A('7a','shadow',{vis:false,ghost:true,a:0,x:-250,y:190,s:1.05,tint:[2.4,2.2,2.2]}),lump=A('14a','lump',{px:470,py:720,idle:0,tag:'blanket',d:{b:{k:'swell',cx:430,cy:640,rx:420,ry:330,v:0}}}),pap=A('14b','dada',{vis:false,talk:'d',px:480,tag:'Dada',d:{kid:{k:'push',cx:440,cy:390,rx:130,ry:190,dy:-1,v:0},head:{k:'turn',px:230,py:470,cx:210,cy:370,rx:150,ry:140,v:0}}});
+  const pil=['pill3','pill4','pill1','pill2'].map(k=>A('14a',k,{idle:0,tag:'cushion'})),gr=A('14a','grumble',{talk:'g',tag:'Grumble'}),rex=A('14a','trex',{talk:'t',tag:'T. rex'}),boy=A('14a','sonny',{talk:'s',tag:'Sonny'}),boyB=A('14b','sonny',{vis:false,talk:'s',tag:'Sonny',d:{arm:{k:'turn',px:215,py:740,cx:235,cy:660,rx:60,ry:80,v:0}}});
+  S.lights=[[740,150,330,.1],[325,90,160,.1]];let snore=true,last=-9,show=false;
+  S.every(t=>{if(lump.vis){const c=(t%4.2)/4.2,b=c<.45?c/.45:1-(c-.45)/.55,q=b*b*(3-2*b);lump.d.b.v=.05*q;lump.sy=1+.02*q;if(c<.03&&t-last>3&&!S.who){last=t;S.play('snore',.45);}}if(pap.vis){pap.d.kid.v=16*Math.abs(Math.sin(t*3.2));pap.d.head.v=.04*Math.sin(t*2.1);}});
+  const magic=async(a,fn)=>{if(show)return;show=true;const [x,y]=S.at(a);S.chime(2);S.stars(x,y,12);S.to(S,{night:.8},250);S.lights=[[x,y,330,1]];fn(x,y);await S.wait(1500);S.to(S,{night:0},400);S.lights=[[740,150,330,.1],[325,90,160,.1]];S.poof(x,y,10);await S.wait(350);show=false;};
+  const lava=a=>magic(a,(x,y)=>{S.play('lava',.8);a.add=[.45,.16,0];S.run(1450,()=>{S.sparks(x,y,2);a.y=-10*Math.random();}).then(()=>{a.add=null;a.y=0;});});
+  const roar=()=>magic(rex,()=>{S.front(big);S.front(rex);big.vis=true;S.play('roar',.9);S.rock(14,1200);big.roar=1;S.to(big,{a:1},180).then(()=>S.to(big,{a:0},260,'in',1000)).then(()=>{big.vis=false;});S.hop(rex,40);S.wave(366,620,'190,240,140',3);});
+  const spook=()=>magic(gr,()=>{S.front(sha);S.front(gr);sha.vis=true;S.play('howl',.4);S.to(sha,{a:.95},250).then(()=>S.to(sha,{a:0},260,'in',900)).then(()=>{sha.vis=false;});S.hop(gr,34);});
+  const castle=()=>magic(tow,(x,y)=>{S.run(1400,k=>{tow.d.lean.v=14*Math.sin(k*18);});S.stars(948,450,20);});
+  pil.forEach(p=>{p.tap=()=>lava(p);});rex.tap=roar;gr.tap=spook;tow.tap=castle;lump.tap=()=>{S.play('gas',.6);S.squash(lump,.94);S.rock(6,300);};
+  const up=()=>S.swap([lump,boy],[pap,boyB]);pap.tap=()=>{S.hop(pap,18);sfx.giggle();};
+  return [{act:()=>S.taps([pil[0],rex,gr],(i,a)=>[()=>lava(a),roar,spook][i]())},
+    {on(){S.zoom(470,560,1.2,1400);},async gold(){S.run(700,k=>{lump.r=.03*Math.sin(k*40);});S.play('jump',.9);await S.wait(700);up();S.poof(300,420,26,'150,105,80');S.stars(430,330,16);pap.sy=.8;S.to(pap,{sy:1},800,'boing');S.rock(10,350);S.hop(boyB,70);sfx.giggle();S.run(1800,k=>{boyB.d.arm.v=.3*Math.sin(k*30);});S.zoom(420,520,1.3,400);await S.wait(1900);S.wide(900);},after(){boyB.tap=()=>S.hop(boyB,50);}}];}},
+
+to15:{pics:['15a','15b'],plate:'15a',plates:['15b'],sfx:['purr','swish','pop'],make(S){
+  const A=(p,k,o)=>S.add(p,k,o),hang=a=>{a.py=a.c[5]+16;a.idle=0;a.tap=()=>{S.run(1500,k=>{a.r=.3*Math.sin(k*17)*(1-k);});S.play('tap',.4);};return a;};
+  const a1=[A('15a','grumble',{talk:'g',tag:'Grumble'}),A('15a','trex',{talk:'t',tag:'T. rex'}),A('15a','sonny',{talk:'s',tag:'Sonny',idle:.5}),hang(A('15a','pot',{tag:'pot'})),A('15a','dada',{talk:'k',tag:'Dada',idle:.5}),A('15a','blanket',{idle:.6,tag:'blanket'}),A('15a','mom',{talk:'q',tag:'queen',idle:.5,px:520,d:{arm:{k:'turn',px:520,py:620,cx:600,cy:600,rx:130,ry:90,v:0}}})];
+  const b1=[A('15b','grumble',{vis:false,tag:'Grumble'}),A('15b','sonny',{vis:false,idle:.3,tag:'Sonny'}),A('15b','trex',{vis:false,idle:.3,tag:'T. rex'}),A('15b','blanket',{vis:false,idle:0,tag:'blanket',d:{b:{k:'swell',cx:560,cy:700,rx:220,ry:150,v:0}}}),hang(A('15b','pot',{vis:false,tag:'pot'})),A('15b','mom',{vis:false,idle:.5,tag:'queen'}),A('15b','dada',{vis:false,idle:.5,tag:'Dada'})],[gr,rex,boy,pot,dad,bl,mom]=a1,twk=[...Array(16)].map((_,i)=>[430+(i*97)%560,40+(i*53)%130,i]);
+  S.lights=[[935,372,300,.16]];let p=0,zz=false;S.every(t=>{if(mom.vis)mom.d.arm.v=.035*Math.sin(t*2.6);if(zz){const q=.5+.5*Math.sin(t*1.5);b1[3].d.b.v=.045*q;b1[1].y=-3*q;b1[2].y=-4*q;if(Math.random()<.09)S.stars(300+Math.random()*640,120,1,30);}else S.night=p;});
+  const shine=a=>{const [x,y]=S.at(a);S.hop(a,22);S.stars(x,y,8,190);a.glow=.5;S.to(a,{glow:0},900);},night=()=>{zz=true;S.night=0;S.plate='15b';S.swap(a1,b1);S.lights=[];};
+  b1[2].tap=()=>{S.hop(b1[2],14);S.stars(630,540,6,140);S.chime(5);};
+  return [{on(){S.hop(dad,8);}},{on(){[boy,rex,gr,pot].forEach((a,i)=>later(()=>{shine(a);S.chime(i*2);},700+i*1100));}},
+    {act:()=>S.rub([560,650,240,170],2400,(g,x,y,d)=>{p=g*.92;if(d>46){S.hint('Slower... softer...');return .25;}if(Math.random()<.3)S.sparks(x,y,1,'255,226,140');if(Math.random()<.05)S.play('purr',.25);}),fin(){p=.92;},async gold(){await S.to(S,{flash:0},10);p=1;zz=true;S.night=.92;await S.to(S,{night:1.15},900);night();S.night=1.1;S.to(S,{night:0},2200);musicBox(true);await S.wait(1900);}},
+    {on(){night();}}];}}
+};
+/* "Did he stop? NO!" The same brave stamp every time, a bit bigger each time. */
+function no(S,boy,also,big=1,on){return {on,async gold(){await S.to(boy,{sy:.84,sx:1.1},170,'out');S.zoom(boy.px+boy.x+40,boy.py-150,1.1+big*.12,260);also();S.stars(boy.px+boy.x+40,boy.py-300,Math.round(10*big));await S.hop(boy,46*big,16,0,360);S.play('thump',.9);S.rock(8*big,350);S.poof(boy.px+boy.x,boy.py+boy.y,10,'240,242,255');await S.wait(800);S.wide();}};}
+/* END-STAGE */
 /* closing the cover: read it again, or lights out with the story friend reading the whole thing */
 function endSheet(id){
   stepId++;hush();const B=BOOKS[id],root=$('#book'),sheet=el('<div class="bkpage pic"></div>');bk=null;root.prepend(sheet);sheet.append(el(`<div class="bkback" style="background-image:url(book/${B.tint}.webp)"></div>`));
   const e=el(`<div class="bend"><img src="book/${B.cover}.webp" alt=""><h2>${B.more?'More soon':'The End'}</h2><p>${B.more||'Goodnight, Sonny.'}</p><button class="big">Close the book</button><button class="q rd">Read it again</button><button class="q dk">Lights out, just listen</button></div>`);
+  if(B.stage&&!clip(`b:${B.pages[0].id}-0`))$('.dk',e).hidden=true;
   sheet.appendChild(e);
   $('.big',e).onclick=()=>show('home');$('.rd',e).onclick=()=>openBook(id,0);$('.dk',e).onclick=()=>listenBook(id);
   return {sheet,begin(){progress.books[id]={at:0,done:(placeIn(id).done||0)+1};
@@ -2502,17 +2944,19 @@ function endSheet(id){
 }
 function listenBook(id){
   const ov=el(`<div class="dark" role="button" aria-label="Stop listening"><span>🌙</span><p>Tap to stop</p></div>`);document.body.appendChild(ov);
-  const q=BOOKS[id].pages.flatMap(p=>['before','after'].map(w=>[`b:${p.id}-${w}`,p[w]])).concat([['l:night',LINES2['l:night']]]);let k=0,stop=false;
+  const q=BOOKS[id].pages.flatMap(p=>p.beats?p.beats.flatMap((b,i)=>[[`b:${p.id}-${i}`,beatText(b)],...(b.gold?[[`g:${p.id}-${i}`,b.gold+'!']]:[])]):['before','after'].map(w=>[`b:${p.id}-${w}`,p[w]])).concat([['l:night',LINES2['l:night']]]);let k=0,stop=false;
   const end=()=>{if(stop)return;stop=true;musicBox(false);hush();ov.remove();};ov.onclick=end;
   const next=()=>{if(stop)return;if(k>=q.length){setTimeout(()=>{if(!stop)setTimeout(end,musicBox(true));},900);return;}const [a,b]=q[k++];say(a,b,{onend:()=>setTimeout(next,k%2?350:900)});};next();
 }
 /* a family's own book can sit in book/street; the app works without it */
-let PACK=null;
+let PACK=null,PACK2=null;
+const getJ=f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null);
 fetch('book/street/book.json').then(r=>r.ok?r.json():null).then(async b=>{
-  if(!b)return;b.pages.forEach(p=>{p.art=p.art.map(a=>a);});BOOKS.street=b;
-  PACK=await fetch('book/street/voice/index.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!b)return;BOOKS.street=b;PACK=await getJ('book/street/voice/index.json');
+}).catch(()=>{}).then(async()=>{
+  const b=await getJ('book/tower/book.json'),pics=b&&await getJ('book/tower/pics.json');if(b&&pics){b.pics=pics;BOOKS.tower=b;PACK2=await getJ('book/tower/voice/index.json');if(!(progress.books&&progress.books.tower))onShelf=Object.keys(BOOKS).indexOf('tower');}        // a book he has not opened yet stands in front
   if(!$('#home').hidden)renderHome();
-}).catch(()=>{});
+});
 
 /* ---------- the sound games ----------
    Four games that climb in the order children learn: match a sound to its letter, hear first sounds,
