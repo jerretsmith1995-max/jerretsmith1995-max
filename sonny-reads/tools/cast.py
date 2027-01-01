@@ -27,7 +27,8 @@ with R['ThreadPoolExecutor'](3) as ex:list(ex.map(lambda t:R['tts'](t[0],t[1].rs
 np,SR,gap=R['np'],R['SR'],R['gap'];made={};idx={}
 for v,a in todo:
     if a[-1]=='#':r=R['tts'](v,a[:-1]);x,s0=R['trim'](R['pcm'](R['base64'].b64decode(r['audio_base64'])))
-    else:r,x,s0=R['best'](v,a,len(bare(a).split())==1);made[v,a]=(r,R['level'](x),s0)
+    else:r,x,s0=R['best'](v,a,len(bare(a).split())==1)
+    made[v,a]=(r,R['level'](x),s0)
 for f in V:
     parts=[gap(.2)];at=len(parts[0]);d={'bits':{},'times':{},'who':{}}
     for key,S in jobs:
