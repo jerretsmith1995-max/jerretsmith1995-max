@@ -2766,7 +2766,7 @@ function renderStage(id,n,opt={}){
 /* What the puppets do on each page. make() sets them out; then, for each beat of words: on() as it begins, act() his part, fin() if it is
    skipped, gold() when the big word is pressed. All places are in picture units (1024 wide). */
 const SCENES={
-to1:{pics:['1a','1b'],plate:'1a',sfx:['howl','rattle','tap','rumble'],make(S){
+to1:{pics:['1a','1b'],plate:'1a',sfx:['wail','rattle','tap','rumble'],make(S){
   const st=S.strings('1a'),A=k=>S.add('1a',k),B=(k,o)=>S.add('1b',k,{vis:false,...o}),hang=a=>{a.py=a.c[5]+14;a.idle=0;a.tap=()=>{S.run(1500,k=>{a.r=.3*Math.sin(k*19)*(1-k);});S.play('rattle',.5);};return a;};
   const moon=A('moon'),pans=[hang(A('pan1')),hang(A('pan2'))],c2=A('cup2'),c1=A('cup1'),sp=A('spoon'),boy=A('sonny');moon.tag='moon';c1.tag=c2.tag='cup';sp.tag='spoon';boy.tag='Sonny';[c1,c2,sp].forEach(a=>{a.idle=0;a.snd='tap';});
   const moonB=B('moon',{idle:1}),p1=hang(B('pan1')),c2b=B('cup2',{idle:0}),c1b=B('cup1',{idle:0}),spb=B('spoon',{idle:0}),boyB=B('sonny',{d:{hair:{k:'flap',cx:150,cy:560,rx:110,ry:110,v:0,sp:13}}});
@@ -2774,7 +2774,7 @@ to1:{pics:['1a','1b'],plate:'1a',sfx:['howl','rattle','tap','rumble'],make(S){
   S.every((t,n)=>{fly.forEach((a,i)=>{if(a.vis&&!a.down){a.y=-14*Math.sin(t*3+i*2)-(wild*16);a.r=.1*Math.sin(t*4+i);}});if(wild>0)wild=Math.max(0,wild-.02);});
   const wail=()=>{S.wave(706,425,'255,244,214',4);wild=1;S.rock(13,1500);S.run(1500,k=>{pans.concat(p1).forEach((a,i)=>{a.r=.34*Math.sin(k*26+i)*(1-k*.8);});});};
   const land=i=>{const a=fly[i],h=home[i],[dx,dy]=drop[i];a.down=1;return S.to(a,{x:h.c[4]+h.c[2]/2-a.c[4]-a.c[2]/2,y:h.c[5]+h.c[3]-a.c[5]-a.c[3],r:0},430,'drop').then(()=>{S.swap([a],[h]);S.play('rattle',.8);S.poof(...S.at(h),4);return S.squash(h,.8);});};
-  return [{async gold(){S.play('howl',.55);S.play('rumble',.5);S.swap([moon,pans[0],c2,c1,sp,boy],[moonB,p1,c2b,c1b,spb,boyB]);boyB.d.hair.v=9;S.lean(boyB,-46,260);S.squash(moonB,.7);wail();S.zoom(620,480,1.18,300);await S.wait(1900);S.wide(700);S.to(boyB.d.hair,{v:3},900);}},
+  return [{async gold(){S.play('wail',.6);S.play('rumble',.5);S.swap([moon,pans[0],c2,c1,sp,boy],[moonB,p1,c2b,c1b,spb,boyB]);boyB.d.hair.v=9;S.lean(boyB,-46,260);S.squash(moonB,.7);wail();S.zoom(620,480,1.18,300);await S.wait(1900);S.wide(700);S.to(boyB.d.hair,{v:3},900);}},
     {on(){S.swap([moon,pans[0],c2,c1,sp,boy],[moonB,p1,c2b,c1b,spb,boyB]);moonB.tap=()=>{};},
      act:()=>S.taps([c1b,c2b,spb,moonB],async(i,a)=>{if(i<3)return land(i);S.play('pop',.8);await S.to(moonB,{sx:.1},110);S.swap([moonB],[moon]);moon.sx=.1;S.to(moon,{sx:1},260,'back');S.stars(798,280,9,200);S.chime(4);await S.wait(1100);}),
      fin(){fly.forEach((a,i)=>{a.vis=false;home[i].vis=true;});S.swap([moonB],[moon]);moon.sx=1;boyB.d.hair.v=0;}}];}},
@@ -2891,18 +2891,18 @@ to12:{pics:['11a','12a','12b'],plate:'11a',plates:['12b'],sfx:['rumble','thump',
     {on(){there();climb=6;kong.y=102;S.cam={x:540,y:820,z:1.62};},act:()=>S.tapN(k=>k%2?[745,455+climb*17]:[690,715+climb*17],6,grab).then(()=>{S.wide(900);S.stars(690,230,16);S.chime(5);S.hop(boy,20);}),fin:top},
     {on(){there();top();S.wide(500);},act:()=>S.tapN(()=>[430,600],3,boom)}];}},
 
-to13:{pics:['13a','13b'],plate:'13a',sfx:['bonk','burp','pop','squelch','rumble'],make(S){
+to13:{pics:['13a','13b'],plate:'13a',sfx:['giggle','hiccup','bonk','burp','pop','squelch','rumble'],make(S){
   S.strings('13a');const A=(p,k,o)=>S.add(p,k,o),kA=A('13a','kong',{talk:'k',tag:'Kong',depth:.3}),hA=A('13a','hand',{idle:.5,tag:'hand'}),bA=A('13a','baby',{talk:'b',tag:'princess',d:{arms:{k:'turn',px:830,py:670,cx:740,cy:635,rx:110,ry:120,v:0}}}),boy=A('13a','sonny',{talk:'s',tag:'Sonny',px:350,d:{f:{k:'flap',cx:110,cy:760,rx:170,ry:150,v:5,sp:5}}}),sp=A('13a','spoon',{idle:0,tag:'spoon'});
   const kB=A('13b','kong',{vis:false,talk:'k',tag:'Kong',depth:.3}),hB=A('13b','hand',{vis:false,idle:.5,tag:'hand'}),sB=A('13b','sonny',{vis:false,talk:'s',tag:'Sonny',px:350,d:{f:{k:'flap',cx:110,cy:760,rx:170,ry:150,v:5,sp:5}}}),bB=A('13b','baby',{vis:false,talk:'b',tag:'princess',d:{arm:{k:'turn',px:752,py:622,limb:85,wide:72,an:-2.485,v:0}}}),sts=['st1','st2','st3'].map(k=>A('13b',k,{vis:false,idle:0,ghost:true}));
   S.lights=[[820,620,330,.14]];S.snow(8);let n=0,laugh=0,busy=false;
   S.every(t=>{if(!bB.vis)bA.d.arms.v=.1*Math.sin(t*5);if(laugh>0){laugh--;bB.y=-7*Math.abs(Math.sin(t*12));sB.y=-5*Math.abs(Math.cos(t*11));kB.r=.02*Math.sin(t*13);}});
-  const swapB=()=>S.swap([kA,hA,bA,boy,sp],[kB,hB,sB,bB]),ha=[()=>sfx.giggle(),()=>{sfx.giggle();later(()=>sfx.giggle(),380);},()=>{S.play('burp',.5);later(()=>sfx.giggle(),450);},()=>{sfx.boing();later(()=>sfx.giggle(),200);}];
+  const swapB=()=>S.swap([kA,hA,bA,boy,sp],[kB,hB,sB,bB]),ha=[()=>S.play('giggle',.6,sfx.giggle),()=>{S.play('giggle',.6,sfx.giggle);later(()=>S.play('giggle',.6,sfx.giggle),380);},()=>{S.play('burp',.5);later(()=>S.play('giggle',.6,sfx.giggle),450);},()=>{sfx.boing();later(()=>S.play('giggle',.6,sfx.giggle),200);}];
   const bonk=async()=>{if(busy)return;busy=true;await S.bend(bB,'arm',.4,260);await S.wait(130);await S.bend(bB,'arm',-.06,90,'in');S.play('bonk',1);S.rock(13,260);S.bend(bB,'arm',0,300);sB.sy=.8;sB.sx=1.13;S.to(sB,{sy:1,sx:1},700,'boing');S.stars(420,340,12);sts.forEach((s,i)=>{s.vis=true;s.a=1;s.s=.2;s.y=30;S.to(s,{s:1.15,y:-14},260,'back').then(()=>S.to(s,{a:0,y:-50},500,'in',500));});laugh=22;ha[n++%4]();await S.wait(480);busy=false;};
-  const hic=async()=>{S.play('pop',.7);S.hop(bB,34);await S.wait(700);};bB.tap=sB.tap=bonk;kB.tap=()=>{S.hop(kB,14);S.play('rumble',.4);};
-  return [{act:()=>S.drags([[sp,[740,600],170,async()=>{S.to(sp,{x:742-619,y:600-598,r:-.5},200,'back');sp.on=bA;S.hop(bA,26);S.chime(3);sfx.giggle();S.stars(760,560,10);await S.wait(900);}]]),fin(){sp.x=123;sp.y=2;sp.r=-.5;},async gold(){await S.wait(900);swapB();bB.d.arm.v=.36;S.zoom(520,520,1.12,200);await bonk();await S.wait(700);S.wide();}},
+  const hic=async()=>{S.play('hiccup',.6);S.hop(bB,34);await S.wait(700);};bB.tap=sB.tap=bonk;kB.tap=()=>{S.hop(kB,14);S.play('rumble',.4);};
+  return [{act:()=>S.drags([[sp,[740,600],170,async()=>{S.to(sp,{x:742-619,y:600-598,r:-.5},200,'back');sp.on=bA;S.hop(bA,26);S.chime(3);S.play('giggle',.6,sfx.giggle);S.stars(760,560,10);await S.wait(900);}]]),fin(){sp.x=123;sp.y=2;sp.r=-.5;},async gold(){await S.wait(900);swapB();bB.d.arm.v=.36;S.zoom(520,520,1.12,200);await bonk();await S.wait(700);S.wide();}},
     {on(){swapB();later(hic,2600);later(hic,4300);},act:()=>S.tapN(()=>[430,470],3,()=>bonk())}];}},
 
-to14:{pics:['14a','14b','5a','7a'],plate:'14a',sfx:['snore','fire','roar','howl','jump','pop','lava','gas'],make(S){
+to14:{pics:['14a','14b','5a','7a'],plate:'14a',sfx:['giggle','snore','fire','roar','howl','jump','pop','lava','gas'],make(S){
   const A=(p,k,o)=>S.add(p,k,o),tow=A('14a','tower',{idle:0,tag:'tower',d:{lean:{k:'lean',v:0}}}),big=A('5a','trex',{vis:false,ghost:true,s:1,x:-280,y:-30,a:0,tint:[2.3,2.1,1.6],d:{jaw:{k:'turn',px:705,py:592,cx:640,cy:655,rx:100,ry:66,v:0,rest:.16,open:-.16}}}),sha=A('7a','shadow',{vis:false,ghost:true,a:0,x:-250,y:190,s:1.05,tint:[2.4,2.2,2.2]}),lump=A('14a','lump',{px:470,py:720,idle:0,tag:'blanket',d:{b:{k:'swell',cx:430,cy:640,rx:420,ry:330,v:0}}}),pap=A('14b','dada',{vis:false,talk:'d',px:480,tag:'Dada',d:{kid:{k:'push',cx:440,cy:390,rx:130,ry:190,dy:-1,v:0},head:{k:'turn',px:230,py:470,cx:210,cy:370,rx:150,ry:140,v:0}}});
   const pil=['pill3','pill4','pill1','pill2'].map(k=>A('14a',k,{idle:0,tag:'cushion'})),gr=A('14a','grumble',{talk:'g',tag:'Grumble'}),rex=A('14a','trex',{talk:'t',tag:'T. rex'}),boy=A('14a','sonny',{talk:'s',tag:'Sonny'}),boyB=A('14b','sonny',{vis:false,talk:'s',tag:'Sonny',d:{arm:{k:'turn',px:215,py:740,cx:235,cy:660,rx:60,ry:80,v:0}}});
   S.lights=[[740,150,330,.1],[325,90,160,.1]];let snore=true,last=-9,show=false;
@@ -2913,9 +2913,9 @@ to14:{pics:['14a','14b','5a','7a'],plate:'14a',sfx:['snore','fire','roar','howl'
   const spook=()=>magic(gr,()=>{S.front(sha);S.front(gr);sha.vis=true;S.play('howl',.4);S.to(sha,{a:.95},250).then(()=>S.to(sha,{a:0},260,'in',900)).then(()=>{sha.vis=false;});S.hop(gr,34);});
   const castle=()=>magic(tow,(x,y)=>{S.run(1400,k=>{tow.d.lean.v=14*Math.sin(k*18);});S.stars(948,450,20);});
   pil.forEach(p=>{p.tap=()=>lava(p);});rex.tap=roar;gr.tap=spook;tow.tap=castle;lump.tap=()=>{S.play('gas',.6);S.squash(lump,.94);S.rock(6,300);};
-  const up=()=>S.swap([lump,boy],[pap,boyB]);pap.tap=()=>{S.hop(pap,18);sfx.giggle();};
+  const up=()=>S.swap([lump,boy],[pap,boyB]);pap.tap=()=>{S.hop(pap,18);S.play('giggle',.6,sfx.giggle);};
   return [{act:()=>S.taps([pil[0],rex,gr],(i,a)=>[()=>lava(a),roar,spook][i]())},
-    {on(){S.zoom(470,560,1.2,1400);},async gold(){S.run(700,k=>{lump.r=.03*Math.sin(k*40);});S.play('jump',.9);await S.wait(700);up();S.poof(300,420,26,'150,105,80');S.stars(430,330,16);pap.sy=.8;S.to(pap,{sy:1},800,'boing');S.rock(10,350);S.hop(boyB,70);sfx.giggle();S.run(1800,k=>{boyB.d.arm.v=.3*Math.sin(k*30);});S.zoom(420,520,1.3,400);await S.wait(1900);S.wide(900);},after(){boyB.tap=()=>S.hop(boyB,50);}}];}},
+    {on(){S.zoom(470,560,1.2,1400);},async gold(){S.run(700,k=>{lump.r=.03*Math.sin(k*40);});S.play('jump',.9);await S.wait(700);up();S.poof(300,420,26,'150,105,80');S.stars(430,330,16);pap.sy=.8;S.to(pap,{sy:1},800,'boing');S.rock(10,350);S.hop(boyB,70);S.play('giggle',.6,sfx.giggle);S.run(1800,k=>{boyB.d.arm.v=.3*Math.sin(k*30);});S.zoom(420,520,1.3,400);await S.wait(1900);S.wide(900);},after(){boyB.tap=()=>S.hop(boyB,50);}}];}},
 
 to15:{pics:['15a','15b'],plate:'15a',plates:['15b'],sfx:['purr','swish','pop'],make(S){
   const A=(p,k,o)=>S.add(p,k,o),hang=a=>{a.py=a.c[5]+16;a.idle=0;a.tap=()=>{S.run(1500,k=>{a.r=.3*Math.sin(k*17)*(1-k);});S.play('tap',.4);};return a;};
