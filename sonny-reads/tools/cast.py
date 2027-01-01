@@ -1,5 +1,5 @@
 """Records a stage book (beats with several speakers). Every storyteller reads the narration; each character has one voice,
-recorded once and shared. Usage:
+recorded once and shared. A direction that ends in # keeps its first take, whatever the listener heard. Usage:
   python3 tools/cast.py book/<book>/book.json book/<book>/acting.json voices.json cast.json cache_dir book/<book>/voice [--dry]
 cast.json maps speaker letters to voice ids. Each beat becomes one clip per storyteller with word times and who speaks when."""
 import sys,os,json,re
@@ -21,12 +21,13 @@ voice=lambda w,f:V[f] if w=='n' else CAST[w]
 todo=list(dict.fromkeys((voice(w,f),a) for f in V for _,S in jobs for w,a,_ in S))
 if dry:
     by={}
-    for v,a in todo:R['tts'](v,a);by[v]=by.get(v,0)+len(a)
+    for v,a in todo:R['tts'](v,a.rstrip('#'));by[v]=by.get(v,0)+len(a)
     print('lines',len(todo),'characters to send:',R['spent'][0],by);sys.exit()
-with R['ThreadPoolExecutor'](3) as ex:list(ex.map(lambda t:R['tts'](*t),todo))
+with R['ThreadPoolExecutor'](3) as ex:list(ex.map(lambda t:R['tts'](t[0],t[1].rstrip('#')),todo))
 np,SR,gap=R['np'],R['SR'],R['gap'];made={};idx={}
 for v,a in todo:
-    r,x,s0=R['best'](v,a,len(bare(a).split())==1);made[v,a]=(r,R['level'](x),s0)
+    if a[-1]=='#':r=R['tts'](v,a[:-1]);x,s0=R['trim'](R['pcm'](R['base64'].b64decode(r['audio_base64'])))
+    else:r,x,s0=R['best'](v,a,len(bare(a).split())==1);made[v,a]=(r,R['level'](x),s0)
 for f in V:
     parts=[gap(.2)];at=len(parts[0]);d={'bits':{},'times':{},'who':{}}
     for key,S in jobs:
